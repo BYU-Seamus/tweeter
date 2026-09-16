@@ -103,7 +103,7 @@ const UserItemScroller = ({ retrieveMore, featurePath }: Props) => {
             key={index}
             className="row mb-3 mx-0 px-0 border rounded bg-white"
           >
-            <UserItem user={item} featurePath={featurePath}/>
+            <UserItem user={item} featurePath={featurePath} />
           </div>
         ))}
       </InfiniteScroll>

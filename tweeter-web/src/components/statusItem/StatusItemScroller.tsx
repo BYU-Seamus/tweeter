@@ -101,7 +101,7 @@ const StatusItemScroller = ({ retrieveMore, featurePath }: Props) => {
             key={index}
             className="row mb-3 mx-0 px-0 border rounded bg-white"
           >
-            <StatusItem status={item} featurePath={featurePath}/>
+            <StatusItem status={item} featurePath={featurePath} />
           </div>
         ))}
       </InfiniteScroll>
