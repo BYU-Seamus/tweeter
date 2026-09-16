@@ -1,12 +1,11 @@
 import { useState, useEffect, useContext } from "react";
 import { useParams } from "react-router-dom";
 import { Status, AuthToken, User, FakeData } from "tweeter-shared";
-import { ToastType } from "../toaster/Toast";
-import { ToastActionsContext } from "../toaster/ToastContexts";
 import { UserInfoContext, UserInfoActionsContext } from "../userInfo/UserInfoContexts";
 import { PAGE_SIZE } from "../userItem/UserItemScroller";
 import InfiniteScroll from "react-infinite-scroll-component";
 import StatusItem from "./StatusItem";
+import { useMessageActions } from "../toaster/MessageHooks";
 
 interface Props {
   retrieveMore: (
@@ -19,7 +18,7 @@ interface Props {
 }
 
 const StatusItemScroller = ({ retrieveMore, featurePath }: Props) => {
-  const { displayToast } = useContext(ToastActionsContext);
+  const { displayErrorMessage } = useMessageActions();
   const [items, setItems] = useState<Status[]>([]);
   const [hasMoreItems, setHasMoreItems] = useState(true);
   const [lastItem, setLastItem] = useState<Status | null>(null);
@@ -79,10 +78,8 @@ const StatusItemScroller = ({ retrieveMore, featurePath }: Props) => {
       setLastItem(() => newItems[newItems.length - 1]);
       addItems(newItems);
     } catch (error) {
-      displayToast(
-        ToastType.Error,
+      displayErrorMessage(
         `Failed to load status items (${featurePath}) because of exception: ${error}`,
-        0
       );
     }
   };

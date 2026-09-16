@@ -2,12 +2,11 @@ import "./PostStatus.css";
 import { useState } from "react";
 import { useContext } from "react";
 import { UserInfoContext } from "../userInfo/UserInfoContexts";
-import { ToastActionsContext } from "../toaster/ToastContexts";
 import { AuthToken, Status } from "tweeter-shared";
-import { ToastType } from "../toaster/Toast";
+import { useMessageActions } from "../toaster/MessageHooks";
 
 const PostStatus = () => {
-  const { displayToast, deleteToast } = useContext(ToastActionsContext);
+  const { displayInfoMessage, displayErrorMessage, deleteMessage } = useMessageActions();
 
   const { currentUser, authToken } = useContext(UserInfoContext);
   const [post, setPost] = useState("");
@@ -16,12 +15,11 @@ const PostStatus = () => {
   const submitPost = async (event: React.MouseEvent) => {
     event.preventDefault();
 
-    var postingStatusToastId = "";
+    var postingStatusMessageId = "";
 
     try {
       setIsLoading(true);
-      postingStatusToastId = displayToast(
-        ToastType.Info,
+      postingStatusMessageId = displayInfoMessage(
         "Posting status...",
         0,
       );
@@ -31,15 +29,13 @@ const PostStatus = () => {
       await postStatus(authToken!, status);
 
       setPost("");
-      displayToast(ToastType.Info, "Status posted!", 2000);
+      displayInfoMessage("Status posted!", 2000);
     } catch (error) {
-      displayToast(
-        ToastType.Error,
+      displayErrorMessage(
         `Failed to post the status because of exception: ${error}`,
-        0,
       );
     } finally {
-      deleteToast(postingStatusToastId);
+      deleteMessage(postingStatusMessageId);
       setIsLoading(false);
     }
   };

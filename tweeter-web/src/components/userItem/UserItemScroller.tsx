@@ -3,9 +3,8 @@ import { AuthToken, FakeData, User } from "tweeter-shared";
 import UserItem from "./UserItem";
 import { useContext, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { ToastType } from "../toaster/Toast";
 import { UserInfoContext, UserInfoActionsContext } from "../userInfo/UserInfoContexts";
-import { ToastActionsContext } from "../toaster/ToastContexts";
+import { useMessageActions } from "../toaster/MessageHooks";
 
 export const PAGE_SIZE = 10;
 
@@ -20,7 +19,7 @@ interface Props {
 }
 
 const UserItemScroller = ({ retrieveMore, featurePath }: Props) => {
-  const { displayToast } = useContext(ToastActionsContext);
+  const { displayErrorMessage } = useMessageActions();
 
   const [lastItem, setLastItem] = useState<User | null>(null);
   const [hasMoreItems, setHasMoreItems] = useState(true);
@@ -81,10 +80,8 @@ const UserItemScroller = ({ retrieveMore, featurePath }: Props) => {
       setLastItem(() => newItems[newItems.length - 1]);
       addItems(newItems);
     } catch (error) {
-      displayToast(
-        ToastType.Error,
+      displayErrorMessage(
         `Failed to load user items (${featurePath}) because of exception: ${error}`,
-        0
       );
     }
   };
