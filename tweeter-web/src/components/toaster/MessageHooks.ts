@@ -28,6 +28,7 @@ export const useMessageActions = (): MessageActions => {
       ToastType.Info,
       message,
       duration,
+      undefined,
       bootstrapClasses
     ),
     displayErrorMessage: (
@@ -37,6 +38,7 @@ export const useMessageActions = (): MessageActions => {
       ToastType.Error,
       message,
       0,
+      undefined,
       bootstrapClasses
     ),
     deleteMessage: (messageId: string) => deleteToast(messageId),
