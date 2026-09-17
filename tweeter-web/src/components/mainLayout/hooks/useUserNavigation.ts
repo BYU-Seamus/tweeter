@@ -19,7 +19,6 @@ export const useUserNavigation = (): (
     try {
       const alias = extractAlias(event.target.toString());
       const featurePath = extractFeaturePath(event.target.toString());
-      console.log(featurePath);
 
       const toUser = await getUser(authToken!, alias);
 
