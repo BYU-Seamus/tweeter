@@ -9,7 +9,7 @@ import { useUserInfo, useUserInfoActions } from "../userInfo/UserInfoHooks";
 export const PAGE_SIZE = 10;
 
 interface Props {
-  retrieveMore: (
+  loadMore: (
     authToken: AuthToken,
     userAlias: string,
     pageSize: number,
@@ -18,7 +18,7 @@ interface Props {
   featurePath: string,
 }
 
-const UserItemScroller = ({ retrieveMore, featurePath }: Props) => {
+const UserItemScroller = ({ loadMore, featurePath }: Props) => {
   const { displayErrorMessage } = useMessageActions();
 
   const [lastItem, setLastItem] = useState<User | null>(null);
@@ -69,7 +69,7 @@ const UserItemScroller = ({ retrieveMore, featurePath }: Props) => {
 
   const loadMoreItems = async (lastItem: User | null) => {
     try {
-      const [newItems, hasMore] = await retrieveMore(
+      const [newItems, hasMore] = await loadMore(
         authToken!,
         displayedUser!.alias,
         PAGE_SIZE,

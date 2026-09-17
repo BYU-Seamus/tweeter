@@ -8,7 +8,7 @@ import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserInfo, useUserInfoActions } from "../userInfo/UserInfoHooks";
 
 interface Props {
-  retrieveMore: (
+  loadMore: (
     authToken: AuthToken,
     userAlias: string,
     pageSize: number,
@@ -17,7 +17,7 @@ interface Props {
   featurePath: string
 }
 
-const StatusItemScroller = ({ retrieveMore, featurePath }: Props) => {
+const StatusItemScroller = ({ loadMore, featurePath }: Props) => {
   const { displayErrorMessage } = useMessageActions();
   const [items, setItems] = useState<Status[]>([]);
   const [hasMoreItems, setHasMoreItems] = useState(true);
@@ -67,7 +67,7 @@ const StatusItemScroller = ({ retrieveMore, featurePath }: Props) => {
 
   const loadMoreItems = async (lastItem: Status | null) => {
     try {
-      const [newItems, hasMore] = await retrieveMore(
+      const [newItems, hasMore] = await loadMore(
         authToken!,
         displayedUser!.alias,
         PAGE_SIZE,
