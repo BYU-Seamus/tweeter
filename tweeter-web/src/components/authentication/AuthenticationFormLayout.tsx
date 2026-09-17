@@ -1,4 +1,7 @@
+import { Tooltip } from "react-bootstrap";
+import { useMessageActions } from "../toaster/MessageHooks";
 import OAuth from "./OAuth";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 interface Props {
   headingText: string;
@@ -13,6 +16,16 @@ interface Props {
 }
 
 const AuthenticationFormLayout = (props: Props) => {
+  const { displayInfoMessage } = useMessageActions();
+
+  const displayInfoMessageWithDarkBackground = (message: string): void => {
+    displayInfoMessage(
+      message,
+      3000,
+      "text-white bg-primary"
+    );
+  };
+
   return (
     <div className="center">
       <div className="form-main w-100 m-auto rounded">
@@ -31,7 +44,46 @@ const AuthenticationFormLayout = (props: Props) => {
           <h1 className="h4 mb-3 fw-normal">Or</h1>
           <h1 className="h5 mb-3 fw-normal">{props.oAuthHeading}</h1>
 
-          <OAuth />
+          <OAuth
+            onClick={() => {
+              displayInfoMessageWithDarkBackground(
+                "Google registration is not implemented."
+              )}}
+            overlay={<Tooltip id="googleTooltip">Google</Tooltip>}
+            icon={<FontAwesomeIcon icon={["fab", "google"]} />}
+            />
+          <OAuth
+            onClick={() => {
+              displayInfoMessageWithDarkBackground(
+                "Google registration is not implemented."
+              )}}
+            overlay={<Tooltip id="facebookTooltip">Google</Tooltip>}
+            icon={<FontAwesomeIcon icon={["fab", "facebook"]} />}
+            />
+          <OAuth
+            onClick={() => {
+              displayInfoMessageWithDarkBackground(
+                "Google registration is not implemented."
+              )}}
+            overlay={<Tooltip id="twitterTooltip">Google</Tooltip>}
+            icon={<FontAwesomeIcon icon={["fab", "twitter"]} />}
+            />
+          <OAuth
+            onClick={() => {
+              displayInfoMessageWithDarkBackground(
+                "Google registration is not implemented."
+              )}}
+            overlay={<Tooltip id="linkedinTooltip">Google</Tooltip>}
+            icon={<FontAwesomeIcon icon={["fab", "linkedin"]} />}
+            />
+          <OAuth
+            onClick={() => {
+              displayInfoMessageWithDarkBackground(
+                "Google registration is not implemented."
+              )}}
+            overlay={<Tooltip id="githubTooltip">Google</Tooltip>}
+            icon={<FontAwesomeIcon icon={["fab", "github"]} />}
+            />
 
           <div className="checkbox mb-3">
             <label>
