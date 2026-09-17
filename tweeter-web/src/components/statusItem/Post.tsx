@@ -29,7 +29,7 @@ const Post = (props: Props) => {
       if (toUser) {
         if (!toUser.equals(displayedUser!)) {
           setDisplayedUser(toUser);
-          navigate(`/${props.featurePath}/${toUser.alias}`);
+          navigate(`${props.featurePath}/${toUser.alias}`);
         }
       }
     } catch (error) {
@@ -58,7 +58,7 @@ const Post = (props: Props) => {
         segment.type === Type.alias ? (
           <Link
             key={index}
-            to={`/${props.featurePath}/${segment.text}`}
+            to={`${props.featurePath}/${segment.text}`}
             onClick={navigateToUser}
           >
             {segment.text}

@@ -34,7 +34,7 @@ const StatusItem = (props: Props) => {
       if (toUser) {
         if (!toUser.equals(displayedUser!)) {
           setDisplayedUser(toUser);
-          navigate(`/${props.featurePath}/${toUser.alias}`);
+          navigate(`${props.featurePath}/${toUser.alias}`);
         }
       }
     } catch (error) {
@@ -71,7 +71,7 @@ const StatusItem = (props: Props) => {
               </b>{" "}
               -{" "}
               <Link
-                to={`/${props.featurePath}/${props.status.user.alias}`}
+                to={`${props.featurePath}/${props.status.user.alias}`}
                 onClick={navigateToUser}
               >
                 {props.status.user.alias}

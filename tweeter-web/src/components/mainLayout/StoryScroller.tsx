@@ -15,7 +15,7 @@ const StoryScroller = () => {
   };
 
   return (
-    <StatusItemScroller retrieveMore={loadMoreStoryItems} featurePath="story" />
+    <StatusItemScroller retrieveMore={loadMoreStoryItems} featurePath="/story" />
   );
 };
 

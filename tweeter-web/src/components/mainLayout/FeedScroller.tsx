@@ -15,7 +15,7 @@ const FeedScroller = () => {
   };
 
   return (
-    <StatusItemScroller retrieveMore={loadMoreFeedItems} featurePath="feed" />
+    <StatusItemScroller retrieveMore={loadMoreFeedItems} featurePath="/feed" />
   );
 };
 
