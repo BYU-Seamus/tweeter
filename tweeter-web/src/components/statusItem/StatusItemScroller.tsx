@@ -1,11 +1,11 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { Status, AuthToken, User, FakeData } from "tweeter-shared";
-import { UserInfoContext, UserInfoActionsContext } from "../userInfo/UserInfoContexts";
 import { PAGE_SIZE } from "../userItem/UserItemScroller";
 import InfiniteScroll from "react-infinite-scroll-component";
 import StatusItem from "./StatusItem";
 import { useMessageActions } from "../toaster/MessageHooks";
+import { useUserInfo, useUserInfoActions } from "../userInfo/UserInfoHooks";
 
 interface Props {
   retrieveMore: (
@@ -26,8 +26,8 @@ const StatusItemScroller = ({ retrieveMore, featurePath }: Props) => {
   const addItems = (newItems: Status[]) =>
     setItems((previousItems) => [...previousItems, ...newItems]);
 
-  const { displayedUser, authToken } = useContext(UserInfoContext);
-  const { setDisplayedUser } = useContext(UserInfoActionsContext);
+  const { displayedUser, authToken } = useUserInfo();
+  const { setDisplayedUser } = useUserInfoActions();
   const { displayedUser: displayedUserAliasParam } = useParams();
 
   const getUser = async (
