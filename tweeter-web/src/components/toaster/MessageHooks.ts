@@ -1,7 +1,8 @@
 import { useContext } from "react";
-import { ToastActionsContext } from "./ToastContexts";
+import { ToastActionsContext, ToastListContext } from "./ToastContexts";
 import { ToastType } from "./Toast";
 
+// -- Message Actions -- //
 interface MessageActions {
   displayInfoMessage: (
     message: string,
@@ -44,5 +45,10 @@ export const useMessageActions = (): MessageActions => {
     deleteMessage: (messageId: string) => deleteToast(messageId),
     deleteAllMessages: () => deleteAllToasts()
   };
+}
+
+// -- Message List -- //
+export const useMessageList = () => {
+  return useContext(ToastListContext);
 }
 
