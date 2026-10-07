@@ -2,7 +2,6 @@ import { AuthToken } from "tweeter-shared";
 import { FollowService } from "../model.service/FollowService";
 import { UserItemObserver, UserItemPresenter } from "./UserItemPresenter";
 
-export const PAGE_SIZE = 10;
 
 export class FolloweePresenter extends UserItemPresenter {
   private followService: FollowService;
@@ -20,7 +19,7 @@ export class FolloweePresenter extends UserItemPresenter {
       const [newItems, hasMore] = await this.followService.loadMoreFollowees(
         authToken,
         userAlias,
-        PAGE_SIZE,
+        UserItemPresenter.PAGE_SIZE,
         this.lastItem
       );
 

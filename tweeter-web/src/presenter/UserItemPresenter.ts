@@ -7,6 +7,8 @@ export interface UserItemObserver {
 }
 
 export abstract class UserItemPresenter {
+  static readonly PAGE_SIZE = 10;
+
   private userService: UserService;
 
   private _observer: UserItemObserver;

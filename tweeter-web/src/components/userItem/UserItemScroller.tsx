@@ -7,8 +7,6 @@ import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserInfo, useUserInfoActions } from "../userInfo/UserInfoHooks";
 import { UserItemObserver, UserItemPresenter } from "../../presenter/UserItemPresenter";
 
-export const PAGE_SIZE = 10;
-
 interface Props {
   featurePath: string,
   presenterFactory: (observer: UserItemObserver) => UserItemPresenter,
