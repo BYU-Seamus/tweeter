@@ -14,6 +14,9 @@ import { useUserInfo } from "./components/userInfo/UserInfoHooks";
 import StatusItemScroller from "./components/statusItem/StatusItemScroller";
 import UserItemScroller from "./components/userItem/UserItemScroller";
 import { AuthToken, Status, FakeData, User } from "tweeter-shared";
+import { FolloweePresenter } from "./presenter/FolloweePresenter";
+import { UserItemObserver } from "./presenter/UserItemPresenter";
+import { FollowerPresenter } from "./presenter/FollowerPresenter";
 
 const App = () => {
   const { currentUser, authToken } = useUserInfo();
@@ -59,26 +62,6 @@ const AuthenticatedRoutes = () => {
     return FakeData.instance.getPageOfStatuses(lastItem, pageSize);
   };
 
-  const loadMoreFollowers = async (
-    authToken: AuthToken,
-    userAlias: string,
-    pageSize: number,
-    lastFollower: User | null
-  ): Promise<[User[], boolean]> => {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfUsers(lastFollower, pageSize, userAlias);
-  };
-
-  const loadMoreFollowees = async (
-    authToken: AuthToken,
-    userAlias: string,
-    pageSize: number,
-    lastFollowee: User | null
-  ): Promise<[User[], boolean]> => {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfUsers(lastFollowee, pageSize, userAlias);
-  };
-
   return (
     <Routes>
       <Route element={<MainLayout />}>
@@ -100,15 +83,15 @@ const AuthenticatedRoutes = () => {
         <Route path="followees/:displayedUser" element={
           <UserItemScroller
             key={`followees-${displayedUser!.alias}`}
-            loadMore={loadMoreFollowees}
             featurePath="/followees"
+            presenterFactory={(observer: UserItemObserver) => new FolloweePresenter(observer)}
           />
         } />
         <Route path="followers/:displayedUser" element={
           <UserItemScroller
             key={`followers-${displayedUser!.alias}`}
-            loadMore={loadMoreFollowers}
             featurePath="/followers"
+            presenterFactory={(observer: UserItemObserver) => new FollowerPresenter(observer)}
           />
         } />
         <Route path="logout" element={<Navigate to="/login" />} />

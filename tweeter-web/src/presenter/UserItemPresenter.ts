@@ -1,0 +1,57 @@
+import { AuthToken, User } from "tweeter-shared";
+import { UserService } from "../model.service/UserService";
+
+export interface UserItemObserver {
+  addItems: (items: User[]) => void;
+  displayErrorMessage: (message: string) => void;
+}
+
+export abstract class UserItemPresenter {
+  private userService: UserService;
+
+  private _observer: UserItemObserver;
+  private _hasMoreItems: boolean = true;
+  private _lastItem: User | null = null;
+
+
+  protected constructor(observer: UserItemObserver) {
+    this._observer = observer;
+    this.userService = new UserService();
+  }
+
+  public reset() {
+    this.hasMoreItems = true;
+    this.lastItem = null;
+  }
+
+  public async getUser(
+    authToken: AuthToken,
+    alias: string
+  ): Promise<User | null> {
+    return this.userService.getUser(authToken, alias);
+  };
+
+  public abstract loadMoreItems(authToken: AuthToken, userAlias: string): void;
+
+  // ----[ getters and setters ]---- //
+  protected get observer() {
+    return this._observer;
+  }
+
+  public get hasMoreItems(): boolean {
+    return this._hasMoreItems;
+  }
+
+  protected set hasMoreItems(value: boolean) {
+    this._hasMoreItems = value;
+  }
+
+  public get lastItem(): User | null {
+    return this._lastItem;
+  }
+
+  protected set lastItem(value: User | null) {
+    this._lastItem = value;
+  }
+
+}
