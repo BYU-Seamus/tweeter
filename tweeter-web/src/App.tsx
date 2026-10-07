@@ -17,6 +17,9 @@ import { AuthToken, Status, FakeData } from "tweeter-shared";
 import { FolloweePresenter } from "./presenter/FolloweePresenter";
 import { UserItemObserver } from "./presenter/UserItemPresenter";
 import { FollowerPresenter } from "./presenter/FollowerPresenter";
+import { StatusItemObserver, StatusItemPresenter } from "./presenter/StatusItemPresenter";
+import { FeedPresenter } from "./presenter/FeedPresenter";
+import { StoryPresenter } from "./presenter/StoryPresenter";
 
 const App = () => {
   const { currentUser, authToken } = useUserInfo();
@@ -42,26 +45,6 @@ const App = () => {
 const AuthenticatedRoutes = () => {
   const { displayedUser } = useUserInfo();
 
-  const loadMoreFeedItems = async (
-    authToken: AuthToken,
-    userAlias: string,
-    pageSize: number,
-    lastItem: Status | null
-  ): Promise<[Status[], boolean]> => {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfStatuses(lastItem, pageSize);
-  };
-
-  const loadMoreStoryItems = async (
-    authToken: AuthToken,
-    userAlias: string,
-    pageSize: number,
-    lastItem: Status | null
-  ): Promise<[Status[], boolean]> => {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfStatuses(lastItem, pageSize);
-  };
-
   return (
     <Routes>
       <Route element={<MainLayout />}>
@@ -69,15 +52,15 @@ const AuthenticatedRoutes = () => {
         <Route path="feed/:displayedUser" element={
           <StatusItemScroller
             key={`feed-${displayedUser!.alias}`}
-            loadMore={loadMoreFeedItems}
             featurePath="/feed"
+            presenterFactory={(observer: StatusItemObserver) => new FeedPresenter(observer)}
           />
         } />
         <Route path="story/:displayedUser" element={
           <StatusItemScroller
             key={`story-${displayedUser!.alias}`}
-            loadMore={loadMoreStoryItems}
             featurePath="/story"
+            presenterFactory={(observer: StatusItemObserver) => new StoryPresenter(observer)}
           />
         } />
         <Route path="followees/:displayedUser" element={

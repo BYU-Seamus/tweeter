@@ -1,6 +1,5 @@
 import { AuthToken } from "tweeter-shared";
-import { FollowService } from "../model.service/FollowService";
-import { UserItemObserver, UserItemPresenter } from "./UserItemPresenter";
+import { UserItemPresenter } from "./UserItemPresenter";
 
 export class FollowerPresenter extends UserItemPresenter {
   public async loadMoreItems(authToken: AuthToken, userAlias: string) {
