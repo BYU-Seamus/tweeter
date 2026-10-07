@@ -1,6 +1,6 @@
 import { AuthToken, User } from "tweeter-shared";
-import { UserService } from "../model.service/UserService";
-import { FollowService } from "../model.service/FollowService";
+import { UserService } from "../../model.service/UserService";
+import { FollowService } from "../../model.service/FollowService";
 
 export interface UserItemObserver {
   addItems: (items: User[]) => void;

@@ -1,6 +1,6 @@
 import { AuthToken, Status, User } from "tweeter-shared";
-import { UserService } from "../model.service/UserService";
-import { StatusService } from "../model.service/StatusService";
+import { UserService } from "../../model.service/UserService";
+import { StatusService } from "../../model.service/StatusService";
 
 export interface StatusItemObserver {
   addItems: (newItems: Status[]) => void;

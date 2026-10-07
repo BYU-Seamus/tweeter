@@ -13,12 +13,12 @@ import Toaster from "./components/toaster/Toaster";
 import { useUserInfo } from "./components/userInfo/UserInfoHooks";
 import StatusItemScroller from "./components/statusItem/StatusItemScroller";
 import UserItemScroller from "./components/userItem/UserItemScroller";
-import { FolloweePresenter } from "./presenter/FolloweePresenter";
-import { UserItemObserver } from "./presenter/UserItemPresenter";
-import { FollowerPresenter } from "./presenter/FollowerPresenter";
-import { StatusItemObserver } from "./presenter/StatusItemPresenter";
-import { FeedPresenter } from "./presenter/FeedPresenter";
-import { StoryPresenter } from "./presenter/StoryPresenter";
+import { FolloweePresenter } from "./presenter/UserItem/FolloweePresenter";
+import { UserItemObserver } from "./presenter/UserItem/UserItemPresenter";
+import { FollowerPresenter } from "./presenter/UserItem/FollowerPresenter";
+import { StatusItemObserver } from "./presenter/StatusItem/StatusItemPresenter";
+import { FeedPresenter } from "./presenter/StatusItem/FeedPresenter";
+import { StoryPresenter } from "./presenter/StatusItem/StoryPresenter";
 
 const App = () => {
   const { currentUser, authToken } = useUserInfo();
