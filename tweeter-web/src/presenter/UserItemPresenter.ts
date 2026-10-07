@@ -16,8 +16,7 @@ export abstract class UserItemPresenter {
   private _hasMoreItems: boolean = true;
   private _lastItem: User | null = null;
 
-
-  protected constructor(observer: UserItemObserver) {
+  public constructor(observer: UserItemObserver) {
     this._observer = observer;
     this.userService = new UserService();
     this._followService = new FollowService();
