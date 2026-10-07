@@ -1,8 +1,8 @@
-import InfiniteScroll from "react-infinite-scroll-component";
-import { AuthToken, User } from "tweeter-shared";
-import UserItem from "./UserItem";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
+import { User } from "tweeter-shared";
+import InfiniteScroll from "react-infinite-scroll-component";
+import UserItem from "./UserItem";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserInfo, useUserInfoActions } from "../userInfo/UserInfoHooks";
 import { UserItemObserver, UserItemPresenter } from "../../presenter/UserItemPresenter";
@@ -26,7 +26,7 @@ const UserItemScroller = (props: Props) => {
     displayErrorMessage: displayErrorMessage,
   };
 
-  const presenterRef = useRef<UserItemPresenter|null>(null);
+  const presenterRef = useRef<UserItemPresenter | null>(null);
   if (!presenterRef.current) {
     presenterRef.current = props.presenterFactory(observer);
   }
