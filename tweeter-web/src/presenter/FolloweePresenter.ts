@@ -1,6 +1,5 @@
-import { AuthToken, User } from "tweeter-shared";
+import { AuthToken } from "tweeter-shared";
 import { FollowService } from "../model.service/FollowService";
-import { UserService } from "../model.service/UserService";
 import { UserItemObserver, UserItemPresenter } from "./UserItemPresenter";
 
 export const PAGE_SIZE = 10;

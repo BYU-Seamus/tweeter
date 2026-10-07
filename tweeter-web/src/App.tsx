@@ -13,7 +13,7 @@ import Toaster from "./components/toaster/Toaster";
 import { useUserInfo } from "./components/userInfo/UserInfoHooks";
 import StatusItemScroller from "./components/statusItem/StatusItemScroller";
 import UserItemScroller from "./components/userItem/UserItemScroller";
-import { AuthToken, Status, FakeData, User } from "tweeter-shared";
+import { AuthToken, Status, FakeData } from "tweeter-shared";
 import { FolloweePresenter } from "./presenter/FolloweePresenter";
 import { UserItemObserver } from "./presenter/UserItemPresenter";
 import { FollowerPresenter } from "./presenter/FollowerPresenter";
