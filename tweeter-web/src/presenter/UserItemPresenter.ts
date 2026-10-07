@@ -1,5 +1,6 @@
 import { AuthToken, User } from "tweeter-shared";
 import { UserService } from "../model.service/UserService";
+import { FollowService } from "../model.service/FollowService";
 
 export interface UserItemObserver {
   addItems: (items: User[]) => void;
@@ -10,7 +11,7 @@ export abstract class UserItemPresenter {
   static readonly PAGE_SIZE = 10;
 
   private userService: UserService;
-
+  private _followService: FollowService;
   private _observer: UserItemObserver;
   private _hasMoreItems: boolean = true;
   private _lastItem: User | null = null;
@@ -19,6 +20,7 @@ export abstract class UserItemPresenter {
   protected constructor(observer: UserItemObserver) {
     this._observer = observer;
     this.userService = new UserService();
+    this._followService = new FollowService();
   }
 
   public reset() {
@@ -54,6 +56,10 @@ export abstract class UserItemPresenter {
 
   protected set lastItem(value: User | null) {
     this._lastItem = value;
+  }
+
+  public get followService(): FollowService {
+    return this._followService;
   }
 
 }

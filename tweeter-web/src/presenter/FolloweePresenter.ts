@@ -4,16 +4,6 @@ import { UserItemObserver, UserItemPresenter } from "./UserItemPresenter";
 
 
 export class FolloweePresenter extends UserItemPresenter {
-  private followService: FollowService;
-
-
-  public constructor(
-    observer: UserItemObserver
-  ) {
-    super(observer)
-    this.followService = new FollowService();
-  }
-
   public async loadMoreItems(authToken: AuthToken, userAlias: string) {
     try {
       const [newItems, hasMore] = await this.followService.loadMoreFollowees(
