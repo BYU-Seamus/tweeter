@@ -1,17 +1,11 @@
 import { UserService } from "../../model.service/UserService";
-import { AuthObserver } from "./AuthPresenter";
+import { AuthObserver, AuthPresenter } from "./AuthPresenter";
 
-export class LoginPresenter {
-  private observer: AuthObserver;
-  private userService: UserService;
-
-  private _isLoading = false;
-
+export class LoginPresenter extends AuthPresenter {
   public constructor(
     observer: AuthObserver
   ) {
-    this.observer = observer;
-    this.userService = new UserService();
+    super(observer);
   }
 
   public async login(
@@ -39,12 +33,5 @@ export class LoginPresenter {
     } finally {
       this.isLoading = false;
     }
-  }
-
-  public get isLoading() {
-    return this._isLoading;
-  }
-  private set isLoading(value) {
-    this._isLoading = value;
   }
 }

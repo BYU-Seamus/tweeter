@@ -1,6 +1,5 @@
-import { UserService } from "../../model.service/UserService";
 import { Buffer } from "buffer";
-import { AuthObserver } from "./AuthPresenter";
+import { AuthObserver, AuthPresenter } from "./AuthPresenter";
 
 type Image = {
   url: string,
@@ -8,12 +7,7 @@ type Image = {
   bytes: Uint8Array,
 }
 
-export class RegisterPresenter {
-  private observer: AuthObserver;
-  private userService: UserService;
-
-  private _isLoading: boolean = true;
-
+export class RegisterPresenter extends AuthPresenter {
   private _image: Image = {
     url: "",
     ext: "",
@@ -23,8 +17,7 @@ export class RegisterPresenter {
   public constructor(
     observer: AuthObserver
   ) {
-    this.observer = observer;
-    this.userService = new UserService();
+    super(observer);
   }
 
   public hasImage() {
@@ -105,11 +98,5 @@ export class RegisterPresenter {
   }
   private set image(value: Image) {
     this._image = value;
-  }
-  public get isLoading(): boolean {
-    return this._isLoading;
-  }
-  private set isLoading(value: boolean) {
-    this._isLoading = value;
   }
 }
