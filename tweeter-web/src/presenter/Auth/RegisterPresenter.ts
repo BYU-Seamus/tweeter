@@ -1,14 +1,6 @@
-import { AuthToken, User } from "tweeter-shared";
 import { UserService } from "../../model.service/UserService";
-import { NavigateFunction } from "react-router-dom";
 import { Buffer } from "buffer";
-
-export interface RegisterObserver {
-  updateUserInfo: (currentUser: User, displayedUser: User | null, authToken: AuthToken, remember: boolean) => void;
-  displayErrorMessage: (message: string, bootstrapClasses?: string | undefined) => string;
-  navigate: NavigateFunction;
-
-}
+import { AuthObserver } from "./AuthPresenter";
 
 type Image = {
   url: string,
@@ -17,7 +9,7 @@ type Image = {
 }
 
 export class RegisterPresenter {
-  private observer: RegisterObserver;
+  private observer: AuthObserver;
   private userService: UserService;
 
   private _isLoading: boolean = true;
@@ -29,7 +21,7 @@ export class RegisterPresenter {
   };
 
   public constructor(
-    observer: RegisterObserver
+    observer: AuthObserver
   ) {
     this.observer = observer;
     this.userService = new UserService();

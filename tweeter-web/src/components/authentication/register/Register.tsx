@@ -6,7 +6,8 @@ import AuthenticationFormLayout from "../AuthenticationFormLayout";
 import AuthenticationFields from "../AuthenticationFields";
 import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserInfoActions } from "../../userInfo/UserInfoHooks";
-import { RegisterObserver, RegisterPresenter } from "../../../presenter/Auth/RegisterPresenter";
+import { RegisterPresenter } from "../../../presenter/Auth/RegisterPresenter";
+import { AuthObserver } from "../../../presenter/Auth/AuthPresenter";
 
 const Register = () => {
   const [firstName, setFirstName] = useState("");
@@ -19,7 +20,7 @@ const Register = () => {
   const { updateUserInfo } = useUserInfoActions();
   const { displayErrorMessage } = useMessageActions();
 
-  const observer: RegisterObserver = {
+  const observer: AuthObserver = {
     updateUserInfo: updateUserInfo,
     displayErrorMessage: displayErrorMessage,
     navigate: navigate
