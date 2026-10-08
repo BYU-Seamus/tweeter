@@ -1,7 +1,6 @@
 import { AuthToken } from "tweeter-shared";
 import { UserItemPresenter } from "./UserItemPresenter";
 
-
 export class FolloweePresenter extends UserItemPresenter {
   public async loadMoreItems(authToken: AuthToken, userAlias: string) {
     try {
