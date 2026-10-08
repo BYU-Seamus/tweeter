@@ -1,4 +1,3 @@
-import { UserService } from "../../model.service/UserService";
 import { AuthObserver, AuthPresenter } from "./AuthPresenter";
 
 export class LoginPresenter extends AuthPresenter {
