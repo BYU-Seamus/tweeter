@@ -14,7 +14,7 @@ export class LoginPresenter extends AuthPresenter {
     originalUrl?: string,
   ) {
     try {
-      this.isLoading = true;
+      this.observer.setLoading(true);
 
       const [user, authToken] = await this.userService.login(alias, password);
 
@@ -30,7 +30,7 @@ export class LoginPresenter extends AuthPresenter {
         `Failed to log user in because of exception: ${error}`
       );
     } finally {
-      this.isLoading = false;
+      this.observer.setLoading(false);
     }
   }
 }

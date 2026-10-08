@@ -1,11 +1,16 @@
 import "./UserInfoComponent.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserInfo, useUserInfoActions } from "./UserInfoHooks";
 import { UserInfoObserver, UserInfoPresenter } from "../../presenter/UserInfoPresenter";
 
 const UserInfo = () => {
+  const [isLoading, setLoading] = useState(false);
+  const [isFollower, setIsFollower] = useState(false);
+  const [followeeCount, setFolloweeCount] = useState(-1);
+  const [followerCount, setFollowerCount] = useState(-1);
+
   const { displayInfoMessage, displayErrorMessage, deleteMessage } = useMessageActions();
 
   const { currentUser, authToken, displayedUser } = useUserInfo();
@@ -18,6 +23,18 @@ const UserInfo = () => {
   }
 
   const observer: UserInfoObserver = {
+    setLoading(loading: boolean) {
+      setLoading(loading);
+    },
+    setIsFollower(isFollower: boolean) {
+      setIsFollower(isFollower);
+    },
+    setFolloweeCount(followeeCount: number) {
+      setFolloweeCount(followeeCount);
+    },
+    setFollowerCount(followerCount: number) {
+      setFollowerCount(followerCount);
+    },
     setDisplayedUser: setDisplayedUser,
     navigate: navigate,
     displayErrorMessage: displayErrorMessage,
@@ -100,25 +117,25 @@ const UserInfo = () => {
               </h2>
               <h3>{displayedUser.alias}</h3>
               <br />
-              {presenterRef.current!.followeeCount > -1 && presenterRef.current!.followerCount > -1 && (
+              {followeeCount > -1 && followerCount > -1 && (
                 <div>
-                  Followees: {presenterRef.current!.followeeCount} Followers: {presenterRef.current!.followerCount}
+                  Followees: {followeeCount} Followers: {followerCount}
                 </div>
               )}
             </div>
             <form>
               {!displayedUser.equals(currentUser) && (
                 <div className="form-group">
-                  {presenterRef.current!.isFollower ? (
+                  {isFollower ? (
                     <button
                       id="unFollowButton"
                       className="btn btn-md btn-secondary me-1"
                       type="submit"
                       style={{ width: "6em" }}
-                      disabled={presenterRef.current!.isLoading}
+                      disabled={isLoading}
                       onClick={unfollowDisplayedUser}
                     >
-                      {presenterRef.current!.isLoading ? (
+                      {isLoading ? (
                         <span
                           className="spinner-border spinner-border-sm"
                           role="status"
@@ -134,10 +151,10 @@ const UserInfo = () => {
                       className="btn btn-md btn-primary me-1"
                       type="submit"
                       style={{ width: "6em" }}
-                      disabled={presenterRef.current!.isLoading}
+                      disabled={isLoading}
                       onClick={followDisplayedUser}
                     >
-                      {presenterRef.current!.isLoading ? (
+                      {isLoading ? (
                         <span
                           className="spinner-border spinner-border-sm"
                           role="status"

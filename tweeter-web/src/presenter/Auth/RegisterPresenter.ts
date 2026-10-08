@@ -1,30 +1,17 @@
 import { Buffer } from "buffer";
 import { AuthObserver, AuthPresenter } from "./AuthPresenter";
 
-type Image = {
-  url: string,
-  ext: string,
-  bytes: Uint8Array,
+export interface RegisterObserver extends AuthObserver {
+  setImageUrl: (imageUrl: string) => void;
+  setImageExtension: (imageExtension: string) => void;
+  setImageBytes: (imageBytes: Uint8Array) => void;
 }
 
-export class RegisterPresenter extends AuthPresenter {
-  private _image: Image = {
-    url: "",
-    ext: "",
-    bytes: new Uint8Array(),
-  };
-
+export class RegisterPresenter extends AuthPresenter<RegisterObserver> {
   public constructor(
-    observer: AuthObserver
+    observer: RegisterObserver
   ) {
     super(observer);
-  }
-
-  public hasImage() {
-    return (
-      this.image.url &&
-      this.image.ext
-    );
   }
 
   public async register(
@@ -32,18 +19,20 @@ export class RegisterPresenter extends AuthPresenter {
     lastName: string,
     alias: string,
     password: string,
-    rememberMe: boolean
+    rememberMe: boolean,
+    imageBytes: Uint8Array,
+    imageExtension: string,
   ) {
     try {
-      this.isLoading = true;
+      this.observer.setLoading(true);
 
       const [user, authToken] = await this.userService.register(
         firstName,
         lastName,
         alias,
         password,
-        this.image.bytes,
-        this.image.ext
+        imageBytes,
+        imageExtension
       );
 
       this.observer.updateUserInfo(user, user, authToken, rememberMe);
@@ -53,13 +42,13 @@ export class RegisterPresenter extends AuthPresenter {
         `Failed to register user because of exception: ${error}`,
       );
     } finally {
-      this.isLoading = false;
+      this.observer.setLoading(false);
     }
   };
 
   public handleImageFile(file: File | undefined) {
     if (file) {
-      this.image.url = URL.createObjectURL(file);
+      this.observer.setImageUrl(URL.createObjectURL(file));
 
       const reader = new FileReader();
       reader.onload = (event: ProgressEvent<FileReader>) => {
@@ -74,18 +63,15 @@ export class RegisterPresenter extends AuthPresenter {
           "base64"
         );
 
-        this.image.bytes = bytes;
+        this.observer.setImageBytes(bytes);
       };
       reader.readAsDataURL(file);
 
-      // Set image file extension (and move to a separate method)
-      const fileExtension = this.getFileExtension(file);
-      if (fileExtension) {
-        this.image.ext = fileExtension;
-      }
+      this.observer.setImageExtension(this.getFileExtension(file) ?? "");
     } else {
-      this.image.url = "";
-      this.image.bytes = new Uint8Array();
+      this.observer.setImageUrl("");
+      this.observer.setImageExtension("");
+      this.observer.setImageBytes(new Uint8Array());
     }
   }
 
@@ -93,10 +79,4 @@ export class RegisterPresenter extends AuthPresenter {
     return file.name.split(".").pop();
   };
 
-  public get image(): Image {
-    return this._image;
-  }
-  private set image(value: Image) {
-    this._image = value;
-  }
 }

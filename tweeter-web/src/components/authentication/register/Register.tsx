@@ -6,8 +6,7 @@ import AuthenticationFormLayout from "../AuthenticationFormLayout";
 import AuthenticationFields from "../AuthenticationFields";
 import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserInfoActions } from "../../userInfo/UserInfoHooks";
-import { RegisterPresenter } from "../../../presenter/Auth/RegisterPresenter";
-import { AuthObserver } from "../../../presenter/Auth/AuthPresenter";
+import { RegisterObserver, RegisterPresenter } from "../../../presenter/Auth/RegisterPresenter";
 
 const Register = () => {
   const [firstName, setFirstName] = useState("");
@@ -15,12 +14,28 @@ const Register = () => {
   const [alias, setAlias] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
+  const [isLoading, setLoading] = useState(false);
+  const [imageUrl, setImageUrl] = useState("");
+  const [imageExtension, setImageExtension] = useState("");
+  const [imageBytes, setImageBytes] = useState<Uint8Array>(new Uint8Array());
 
   const navigate = useNavigate();
   const { updateUserInfo } = useUserInfoActions();
   const { displayErrorMessage } = useMessageActions();
 
-  const observer: AuthObserver = {
+  const observer: RegisterObserver = {
+    setLoading(loading: boolean) {
+      setLoading(loading);
+    },
+    setImageUrl(imageUrl: string) {
+      setImageUrl(imageUrl);
+    },
+    setImageExtension(imageExtension: string) {
+      setImageExtension(imageExtension);
+    },
+    setImageBytes(imageBytes: Uint8Array) {
+      setImageBytes(imageBytes);
+    },
     updateUserInfo: updateUserInfo,
     displayErrorMessage: displayErrorMessage,
     navigate: navigate
@@ -37,7 +52,8 @@ const Register = () => {
       !lastName ||
       !alias ||
       !password ||
-      !presenterRef.current!.hasImage()
+      !imageUrl ||
+      !imageExtension
     );
   };
 
@@ -59,6 +75,8 @@ const Register = () => {
         alias,
         password,
         rememberMe,
+        imageBytes,
+        imageExtension,
     );
   };
 
@@ -102,10 +120,10 @@ const Register = () => {
             onKeyDown={registerOnEnter}
             onChange={handleFileChange}
           />
-          {presenterRef.current!.image.url.length > 0 && (
+          {imageUrl.length > 0 && (
             <>
               <label htmlFor="imageFileInput">User Image</label>
-              <img src={presenterRef.current!.image.url} className="img-thumbnail" alt=""></img>
+              <img src={imageUrl} className="img-thumbnail" alt=""></img>
             </>
           )}
         </div>
@@ -130,7 +148,7 @@ const Register = () => {
       switchAuthenticationMethodFactory={switchAuthenticationMethodFactory}
       setRememberMe={setRememberMe}
       submitButtonDisabled={checkSubmitButtonStatus}
-      isLoading={presenterRef.current!.isLoading}
+      isLoading={isLoading}
       submit={doRegister}
     />
   );
