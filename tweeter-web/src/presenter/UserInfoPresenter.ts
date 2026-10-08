@@ -1,4 +1,3 @@
-import { NavigateFunction } from "react-router-dom";
 import { FollowService } from "../model.service/FollowService";
 import { AuthToken, User } from "tweeter-shared";
 
@@ -8,7 +7,7 @@ export interface UserInfoObserver {
   setFolloweeCount: (followeeCount: number) => void;
   setFollowerCount: (followerCount: number) => void;
   setDisplayedUser: (user: User) => void;
-  navigate: NavigateFunction;
+  navigate: (path: string) => void;
   displayErrorMessage: (message: string, bootstrapClasses?: string | undefined) => string;
   displayInfoMessage: (message: string, duration: number, bootstrapClasses?: string | undefined) => string;
   deleteMessage: (messageId: string) => void;

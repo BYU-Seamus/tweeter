@@ -38,7 +38,9 @@ const Register = () => {
     },
     updateUserInfo: updateUserInfo,
     displayErrorMessage: displayErrorMessage,
-    navigate: navigate
+    navigate(path: string) {
+      navigate(path);
+    },
   };
 
   const presenterRef = useRef<RegisterPresenter | null>(null);

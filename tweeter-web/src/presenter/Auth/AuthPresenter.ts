@@ -1,4 +1,3 @@
-import { NavigateFunction } from "react-router-dom";
 import { User, AuthToken } from "tweeter-shared";
 import { UserService } from "../../model.service/UserService";
 
@@ -6,7 +5,7 @@ export interface AuthObserver {
   setLoading: (loading: boolean) => void;
   updateUserInfo: (currentUser: User, displayedUser: User | null, authToken: AuthToken, remember: boolean) => void;
   displayErrorMessage: (message: string, bootstrapClasses?: string | undefined) => string;
-  navigate: NavigateFunction;
+  navigate: (path: string) => void;
 }
 
 export abstract class AuthPresenter<TObserver extends AuthObserver = AuthObserver> {

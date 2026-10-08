@@ -29,7 +29,9 @@ const Login = (props: Props) => {
     },
     updateUserInfo: updateUserInfo,
     displayErrorMessage: displayErrorMessage,
-    navigate: navigate
+    navigate(path: string) {
+      navigate(path);
+    },
   }
 
   const presenterRef = useRef<LoginPresenter | null>(null);

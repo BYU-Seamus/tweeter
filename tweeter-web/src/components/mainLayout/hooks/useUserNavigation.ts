@@ -16,7 +16,9 @@ export const useUserNavigation = (): (
 
   const observer: UserNavigationObserver = {
     setDisplayedUser: setDisplayedUser,
-    navigate: navigate,
+    navigate(path: string) {
+      navigate(path);
+    },
     displayErrorMessage: displayErrorMessage,
   };
 

@@ -1,10 +1,9 @@
-import { NavigateFunction } from "react-router-dom";
 import { UserService } from "../model.service/UserService";
 import { AuthToken, User } from "tweeter-shared";
 
 export interface UserNavigationObserver {
   setDisplayedUser: (user: User) => void
-  navigate: NavigateFunction;
+  navigate: (path: string) => void;
   displayErrorMessage: (message: string, bootstrapClasses?: string | undefined) => string
 }
 
