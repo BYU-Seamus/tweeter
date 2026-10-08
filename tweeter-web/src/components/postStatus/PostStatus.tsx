@@ -1,8 +1,8 @@
 import "./PostStatus.css";
-import { useState } from "react";
-import { AuthToken, Status } from "tweeter-shared";
+import { useRef, useState } from "react";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserInfo } from "../userInfo/UserInfoHooks";
+import { PostStatusObserver, PostStatusPresenter } from "../../presenter/PostStatusPresenter";
 
 const PostStatus = () => {
   const { displayInfoMessage, displayErrorMessage, deleteMessage } = useMessageActions();
@@ -11,47 +11,37 @@ const PostStatus = () => {
   const [post, setPost] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  const observer: PostStatusObserver = {
+    setLoading(loading: boolean) {
+      setIsLoading(loading);
+    },
+    setPost(post: string) {
+      setPost(post);
+    },
+    displayInfoMessage: displayInfoMessage,
+    displayErrorMessage: displayErrorMessage,
+    deleteMessage: deleteMessage,
+  }
+
+  const presenterRef = useRef<PostStatusPresenter | null>(null);
+  if (!presenterRef.current) {
+    presenterRef.current = new PostStatusPresenter(observer);
+  }
+
   const submitPost = async (event: React.MouseEvent) => {
     event.preventDefault();
 
-    var postingStatusMessageId = "";
-
-    try {
-      setIsLoading(true);
-      postingStatusMessageId = displayInfoMessage(
-        "Posting status...",
-        0,
-      );
-
-      const status = new Status(post, currentUser!, Date.now());
-
-      await postStatus(authToken!, status);
-
-      setPost("");
-      displayInfoMessage("Status posted!", 2000);
-    } catch (error) {
-      displayErrorMessage(
-        `Failed to post the status because of exception: ${error}`,
-      );
-    } finally {
-      deleteMessage(postingStatusMessageId);
-      setIsLoading(false);
-    }
-  };
-
-  const postStatus = async (
-    authToken: AuthToken,
-    newStatus: Status,
-  ): Promise<void> => {
-    // Pause so we can see the logging out message. Remove when connected to the server
-    await new Promise((f) => setTimeout(f, 2000));
-
-    // TODO: Call the server to post the status
+    presenterRef.current!.submitPost(
+      post,
+      currentUser!,
+      authToken!,
+    );
   };
 
   const clearPost = (event: React.MouseEvent) => {
     event.preventDefault();
-    setPost("");
+
+    presenterRef.current!.clearPost();
   };
 
   const checkButtonStatus: () => boolean = () => {
