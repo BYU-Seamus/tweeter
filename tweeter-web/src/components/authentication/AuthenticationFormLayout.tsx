@@ -55,33 +55,33 @@ const AuthenticationFormLayout = (props: Props) => {
           <OAuth
             onClick={() => {
               displayInfoMessageWithDarkBackground(
-                "Google registration is not implemented."
+                "Facebook registration is not implemented."
               )}}
-            overlay={<Tooltip id="facebookTooltip">Google</Tooltip>}
+            overlay={<Tooltip id="facebookTooltip">Facebook</Tooltip>}
             icon={<FontAwesomeIcon icon={["fab", "facebook"]} />}
             />
           <OAuth
             onClick={() => {
               displayInfoMessageWithDarkBackground(
-                "Google registration is not implemented."
+                "Twitter registration is not implemented."
               )}}
-            overlay={<Tooltip id="twitterTooltip">Google</Tooltip>}
+            overlay={<Tooltip id="twitterTooltip">Twitter</Tooltip>}
             icon={<FontAwesomeIcon icon={["fab", "twitter"]} />}
             />
           <OAuth
             onClick={() => {
               displayInfoMessageWithDarkBackground(
-                "Google registration is not implemented."
+                "LinkedIn registration is not implemented."
               )}}
-            overlay={<Tooltip id="linkedinTooltip">Google</Tooltip>}
+            overlay={<Tooltip id="linkedinTooltip">LinkedIn</Tooltip>}
             icon={<FontAwesomeIcon icon={["fab", "linkedin"]} />}
             />
           <OAuth
             onClick={() => {
               displayInfoMessageWithDarkBackground(
-                "Google registration is not implemented."
+                "Github registration is not implemented."
               )}}
-            overlay={<Tooltip id="githubTooltip">Google</Tooltip>}
+            overlay={<Tooltip id="githubTooltip">Github</Tooltip>}
             icon={<FontAwesomeIcon icon={["fab", "github"]} />}
             />
 
