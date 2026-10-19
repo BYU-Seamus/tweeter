@@ -5,7 +5,7 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import UserItem from "./UserItem";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserInfo, useUserInfoActions } from "../userInfo/UserInfoHooks";
-import { UserItemObserver, UserItemPresenter } from "../../presenter/UserItem/UserItemPresenter";
+import { UserItemObserver, UserItemPresenter } from "../../presenter/Paged/UserItem/UserItemPresenter";
 
 interface Props {
   featurePath: string,
