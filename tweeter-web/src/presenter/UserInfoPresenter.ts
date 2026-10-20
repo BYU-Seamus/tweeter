@@ -1,14 +1,13 @@
 import { FollowService } from "../model.service/FollowService";
 import { AuthToken, User } from "tweeter-shared";
-import { MessageObserver, Presenter } from "./Presenter";
+import { MessageObserver, NavigationObserver, Presenter } from "./Presenter";
 
-export interface UserInfoObserver extends MessageObserver {
+export interface UserInfoObserver extends MessageObserver, NavigationObserver {
   setLoading: (loading: boolean) => void;
   setIsFollower: (isFollower: boolean) => void;
   setFolloweeCount: (followeeCount: number) => void;
   setFollowerCount: (followerCount: number) => void;
   setDisplayedUser: (user: User) => void;
-  navigate: (path: string) => void;
 }
 
 export class UserInfoPresenter extends Presenter<UserInfoObserver> {

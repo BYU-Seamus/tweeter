@@ -7,6 +7,10 @@ export interface MessageObserver extends Observer {
   deleteMessage: (messageId: string) => void;
 }
 
+export interface NavigationObserver {
+  navigate: (to: string) => void;
+}
+
 export abstract class Presenter<O extends Observer> {
   public constructor(
     private _observer: O

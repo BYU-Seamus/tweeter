@@ -1,9 +1,8 @@
 import { AuthToken } from "tweeter-shared";
 import { UserService } from "../../model.service/UserService";
-import { MessageObserver, Presenter } from "../Presenter";
+import { MessageObserver, NavigationObserver, Presenter } from "../Presenter";
 
-export interface AppNavbarObserver extends MessageObserver {
-  navigate: (path: string) => void;
+export interface AppNavbarObserver extends MessageObserver, NavigationObserver {
   clearUserInfo: () => void;
 }
 

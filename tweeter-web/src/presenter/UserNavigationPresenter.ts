@@ -1,10 +1,9 @@
 import { UserService } from "../model.service/UserService";
 import { AuthToken, User } from "tweeter-shared";
-import { Observer, Presenter } from "./Presenter";
+import { NavigationObserver, Observer, Presenter } from "./Presenter";
 
-export interface UserNavigationObserver extends Observer {
+export interface UserNavigationObserver extends Observer, NavigationObserver {
   setDisplayedUser: (user: User) => void
-  navigate: (path: string) => void;
 }
 
 export class UserNavigationPresenter extends Presenter<UserNavigationObserver> {
