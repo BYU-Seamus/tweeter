@@ -39,58 +39,53 @@ export class UserInfoPresenter extends Presenter<UserInfoObserver> {
     this.setNumbFollowers(authToken, displayedUser);
   }
 
+  public async doFollowOperation(
+    operation: () => Promise<[followerCount: number, followeeCount: number]>,
+    userName: string,
+    follow: boolean,
+  ) {
+    var userMessage = "";
+
+    await this.doFailureReportingOperation(async () => {
+      this.observer.setLoading(true);
+      userMessage = this.observer.displayInfoMessage(
+        `${follow ? "Following" : "Unfollowing"} ${userName}...`,
+        0,
+      );
+
+      const [followerCount, followeeCount] = await operation();
+
+      this.observer.setIsFollower(follow);
+      this.observer.setFollowerCount(followerCount);
+      this.observer.setFolloweeCount(followeeCount);
+    }, `${follow ? "follow" : "unfollow"} user`, () => {
+      this.observer.deleteMessage(userMessage);
+      this.observer.setLoading(false);
+    });
+  }
+
   public async followDisplayedUser(
     displayedUser: User,
     authToken: AuthToken,
   ) {
-    var followingUserMessage = "";
-
-    await this.doFailureReportingOperation(async () => {
-      this.observer.setLoading(true);
-      followingUserMessage = this.observer.displayInfoMessage(
-        `Following ${displayedUser!.name}...`,
-        0,
-      );
-
-      const [followerCount, followeeCount] = await this.followService.follow(
+    await this.doFollowOperation(async () => {
+      return await this.followService.follow(
         authToken,
-        displayedUser,
+        displayedUser
       );
-
-      this.observer.setIsFollower(true);
-      this.observer.setFollowerCount(followerCount);
-      this.observer.setFolloweeCount(followeeCount);
-    }, "follow user", () => {
-      this.observer.deleteMessage(followingUserMessage);
-      this.observer.setLoading(false);
-    });
+    }, displayedUser.name, true);
   }
 
   public async unfollowDisplayedUser(
     displayedUser: User,
     authToken: AuthToken,
   ) {
-    var unfollowingUserMessage = "";
-
-    await this.doFailureReportingOperation(async () => {
-      this.observer.setLoading(true);
-      unfollowingUserMessage = this.observer.displayInfoMessage(
-        `Unfollowing ${displayedUser!.name}...`,
-        0,
-      );
-
-      const [followerCount, followeeCount] = await this.followService.unfollow(
+    await this.doFollowOperation(async () => {
+      return await this.followService.follow(
         authToken,
-        displayedUser,
+        displayedUser
       );
-
-      this.observer.setIsFollower(false);
-      this.observer.setFollowerCount(followerCount);
-      this.observer.setFolloweeCount(followeeCount);
-    }, "unfollow user", () => {
-      this.observer.deleteMessage(unfollowingUserMessage);
-      this.observer.setLoading(false);
-    });
+    }, displayedUser.name, false);
   }
 
   private async setIsFollowerStatus(
