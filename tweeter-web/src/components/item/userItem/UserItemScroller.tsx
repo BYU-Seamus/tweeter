@@ -1,33 +1,33 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Status } from "tweeter-shared";
+import { User } from "tweeter-shared";
 import InfiniteScroll from "react-infinite-scroll-component";
-import StatusItem from "./StatusItem";
-import { useMessageActions } from "../toaster/MessageHooks";
-import { useUserInfo, useUserInfoActions } from "../userInfo/UserInfoHooks";
-import { StatusItemPresenter } from "../../presenter/Paged/StatusItem/StatusItemPresenter";
-import { PagedItemObserver, PagedItemPresenter } from "../../presenter/Paged/PagedItemPresenter";
+import UserItem from "./UserItem";
+import { useMessageActions } from "../../toaster/MessageHooks";
+import { useUserInfo, useUserInfoActions } from "../../userInfo/UserInfoHooks";
+import { UserItemPresenter } from "../../../presenter/Paged/UserItem/UserItemPresenter";
+import { PagedItemObserver } from "../../../presenter/Paged/PagedItemPresenter";
 
 interface Props {
-  featurePath: string
-  presenterFactory: (observer: PagedItemObserver<Status>) => StatusItemPresenter,
+  featurePath: string,
+  presenterFactory: (observer: PagedItemObserver<User>) => UserItemPresenter,
 }
 
-const StatusItemScroller = (props: Props) => {
+const UserItemScroller = (props: Props) => {
   const { displayErrorMessage } = useMessageActions();
 
-  const [items, setItems] = useState<Status[]>([]);
+  const [items, setItems] = useState<User[]>([]);
 
   const { displayedUser, authToken } = useUserInfo();
   const { setDisplayedUser } = useUserInfoActions();
   const { displayedUser: displayedUserAliasParam } = useParams();
 
-  const observer: PagedItemObserver<Status> = {
-    addItems: (newItems: Status[]) => setItems((previousItems) => [...previousItems, ...newItems]),
+  const observer: PagedItemObserver<User> = {
+    addItems: (newItems: User[]) => setItems((previousItems) => [...previousItems, ...newItems]),
     displayErrorMessage: displayErrorMessage,
   };
 
-  const presenterRef = useRef<StatusItemPresenter | null>(null);
+  const presenterRef = useRef<UserItemPresenter | null>(null);
   if (!presenterRef.current) {
     presenterRef.current = props.presenterFactory(observer);
   }
@@ -76,7 +76,7 @@ const StatusItemScroller = (props: Props) => {
             key={index}
             className="row mb-3 mx-0 px-0 border rounded bg-white"
           >
-            <StatusItem status={item} featurePath={props.featurePath} />
+            <UserItem user={item} featurePath={props.featurePath} />
           </div>
         ))}
       </InfiniteScroll>
@@ -84,4 +84,4 @@ const StatusItemScroller = (props: Props) => {
   );
 }
 
-export default StatusItemScroller;
+export default UserItemScroller;

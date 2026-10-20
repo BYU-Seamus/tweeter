@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import Post from "./Post";
 import { Status } from "tweeter-shared";
-import { useUserNavigation } from "../mainLayout/hooks/useUserNavigation";
+import { useUserNavigation } from "../../mainLayout/hooks/useUserNavigation";
 
 interface Props {
   status: Status,

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { User } from "tweeter-shared";
-import { useUserNavigation } from "../mainLayout/hooks/useUserNavigation";
+import { useUserNavigation } from "../../mainLayout/hooks/useUserNavigation";
 
 interface Props {
   user: User;
