@@ -18,8 +18,7 @@ import { StoryPresenter } from "./presenter/Paged/StatusItem/StoryPresenter";
 import { PagedItemObserver } from "./presenter/Paged/PagedItemPresenter";
 import { Status, User } from "tweeter-shared";
 import ItemScroller from "./components/item/ItemScroller";
-import StatusItem from "./components/item/statusItem/StatusItem";
-import UserItem from "./components/item/userItem/UserItem";
+import Item from "./components/item/Item";
 
 const App = () => {
   const { currentUser, authToken } = useUserInfo();
@@ -45,14 +44,9 @@ const App = () => {
 const AuthenticatedRoutes = () => {
   const { displayedUser } = useUserInfo();
 
-  const statusComponentFactory = (item: Status, featurePath: string) => {
+  const componentFactory = <T extends Status|User>(item: T, featurePath: string) => {
     return (
-      <StatusItem status={item} featurePath={featurePath} />
-    );
-  };
-  const userComponentFactory = (item: User, featurePath: string) => {
-    return (
-      <UserItem user={item} featurePath={featurePath} />
+      <Item item={item} featurePath={featurePath} />
     );
   };
 
@@ -65,7 +59,7 @@ const AuthenticatedRoutes = () => {
             key={`feed-${displayedUser!.alias}`}
             featurePath="/feed"
             presenterFactory={(observer: PagedItemObserver<Status>) => new FeedPresenter(observer)}
-            itemComponentFactory={statusComponentFactory}
+            itemComponentFactory={componentFactory}
           />
         } />
         <Route path="story/:displayedUser" element={
@@ -73,7 +67,7 @@ const AuthenticatedRoutes = () => {
             key={`story-${displayedUser!.alias}`}
             featurePath="/story"
             presenterFactory={(observer: PagedItemObserver<Status>) => new StoryPresenter(observer)}
-            itemComponentFactory={statusComponentFactory}
+            itemComponentFactory={componentFactory}
           />
         } />
         <Route path="followees/:displayedUser" element={
@@ -81,7 +75,7 @@ const AuthenticatedRoutes = () => {
             key={`followees-${displayedUser!.alias}`}
             featurePath="/followees"
             presenterFactory={(observer: PagedItemObserver<User>) => new FolloweePresenter(observer)}
-            itemComponentFactory={userComponentFactory}
+            itemComponentFactory={componentFactory}
           />
         } />
         <Route path="followers/:displayedUser" element={
@@ -89,7 +83,7 @@ const AuthenticatedRoutes = () => {
             key={`followers-${displayedUser!.alias}`}
             featurePath="/followers"
             presenterFactory={(observer: PagedItemObserver<User>) => new FollowerPresenter(observer)}
-            itemComponentFactory={userComponentFactory}
+            itemComponentFactory={componentFactory}
           />
         } />
         <Route path="logout" element={<Navigate to="/login" />} />
