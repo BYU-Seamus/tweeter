@@ -1,5 +1,6 @@
 import { Buffer } from "buffer";
 import { AuthObserver, AuthPresenter } from "./AuthPresenter";
+import { User } from "tweeter-shared";
 
 export interface RegisterObserver extends AuthObserver {
   setImageUrl: (imageUrl: string) => void;
@@ -23,10 +24,8 @@ export class RegisterPresenter extends AuthPresenter<RegisterObserver> {
     imageBytes: Uint8Array,
     imageExtension: string,
   ) {
-    this.doFailureReportingOperation(async () => {
-      this.observer.setLoading(true);
-
-      const [user, authToken] = await this.userService.register(
+    await this.doAuthenticationOperation(async () => {
+      return await this.userService.register(
         firstName,
         lastName,
         alias,
@@ -34,12 +33,9 @@ export class RegisterPresenter extends AuthPresenter<RegisterObserver> {
         imageBytes,
         imageExtension
       );
-
-      this.observer.updateUserInfo(user, user, authToken, rememberMe);
-      this.observer.navigate(`/feed/${user.alias}`);
-    }, "register user", () => {
-      this.observer.setLoading(false);
-    });
+    }, (user: User) => {
+      return `/feed/${user.alias}`;
+    }, "register user", rememberMe);
   };
 
   public handleImageFile(file: File | undefined) {

@@ -18,6 +18,25 @@ export abstract class AuthPresenter<O extends AuthObserver = AuthObserver> exten
     this._userService = new UserService();
   }
 
+  protected async doAuthenticationOperation(
+    doAuthentication: () => Promise<[User, AuthToken]>,
+    navigateTo: (user: User) => string,
+    operationDescription: string,
+    rememberMe: boolean,
+  ) {
+    await this.doFailureReportingOperation(async () => {
+      this.observer.setLoading(true);
+
+      const [user, authToken] = await doAuthentication();
+
+      this.observer.updateUserInfo(user, user, authToken, rememberMe);
+
+      this.observer.navigate(navigateTo(user));
+    }, operationDescription, () => {
+      this.observer.setLoading(false);
+    });
+  }
+
   protected get userService(): UserService {
     return this._userService;
   }

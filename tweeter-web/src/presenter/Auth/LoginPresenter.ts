@@ -1,3 +1,4 @@
+import { User } from "tweeter-shared";
 import { AuthObserver, AuthPresenter } from "./AuthPresenter";
 
 export class LoginPresenter extends AuthPresenter {
@@ -13,20 +14,10 @@ export class LoginPresenter extends AuthPresenter {
     rememberMe: boolean,
     originalUrl?: string,
   ) {
-    this.doFailureReportingOperation(async () => {
-      this.observer.setLoading(true);
-
-      const [user, authToken] = await this.userService.login(alias, password);
-
-      this.observer.updateUserInfo(user, user, authToken, rememberMe);
-
-      if (!!originalUrl) {
-        this.observer.navigate(originalUrl);
-      } else {
-        this.observer.navigate(`/feed/${user.alias}`);
-      }
-    }, "log user in", () => {
-      this.observer.setLoading(false);
-    });
+    await this.doAuthenticationOperation(async () => {
+      return await this.userService.login(alias, password);
+    }, (user: User) => {
+      return !!originalUrl ? originalUrl : `/feed/${user.alias}`;
+    }, "log user in", rememberMe);
   }
 }
