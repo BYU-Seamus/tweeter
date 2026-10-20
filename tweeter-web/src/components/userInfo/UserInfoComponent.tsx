@@ -128,45 +128,24 @@ const UserInfo = () => {
             <form>
               {!displayedUser.equals(currentUser) && (
                 <div className="form-group">
-                  {isFollower ? (
-                    <button
-                      id="unFollowButton"
-                      className="btn btn-md btn-secondary me-1"
-                      type="submit"
-                      style={{ width: "6em" }}
-                      disabled={isLoading}
-                      onClick={unfollowDisplayedUser}
-                    >
-                      {isLoading ? (
-                        <span
-                          className="spinner-border spinner-border-sm"
-                          role="status"
-                          aria-hidden="true"
-                        ></span>
-                      ) : (
-                        <div>Unfollow</div>
-                      )}
-                    </button>
-                  ) : (
-                    <button
-                      id="followButton"
-                      className="btn btn-md btn-primary me-1"
-                      type="submit"
-                      style={{ width: "6em" }}
-                      disabled={isLoading}
-                      onClick={followDisplayedUser}
-                    >
-                      {isLoading ? (
-                        <span
-                          className="spinner-border spinner-border-sm"
-                          role="status"
-                          aria-hidden="true"
-                        ></span>
-                      ) : (
-                        <div>Follow</div>
-                      )}
-                    </button>
-                  )}
+                  <button
+                    id={isFollower ? "unFollowButton" : "followButton"}
+                    className={`btn btn-md btn-${isFollower ? "secondary" : "primary"} me-1`}
+                    type="submit"
+                    style={{ width: "6em" }}
+                    disabled={isLoading}
+                    onClick={isFollower ? unfollowDisplayedUser : followDisplayedUser}
+                  >
+                    {isLoading ? (
+                      <span
+                        className="spinner-border spinner-border-sm"
+                        role="status"
+                        aria-hidden="true"
+                      ></span>
+                    ) : (
+                      <div>{isFollower ? "Unfollow" : "Follow"}</div>
+                    )}
+                  </button>
                 </div>
               )}
             </form>
