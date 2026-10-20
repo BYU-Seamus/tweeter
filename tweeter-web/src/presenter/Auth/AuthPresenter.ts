@@ -1,6 +1,6 @@
 import { User, AuthToken } from "tweeter-shared";
 import { UserService } from "../../model.service/UserService";
-import { NavigationObserver, Observer, Presenter } from "../Presenter";
+import { NavigationObserver, Observer } from "../Presenter";
 import { LoadingObserver, LoadingPresenter } from "../LoadingPresenter";
 
 export interface AuthObserver extends Observer, NavigationObserver, LoadingObserver {

@@ -1,6 +1,6 @@
 import { AuthToken, Status, User } from "tweeter-shared";
 import { StatusService } from "../model.service/StatusService";
-import { MessageObserver, Presenter } from "./Presenter";
+import { MessageObserver } from "./Presenter";
 import { LoadingObserver, LoadingPresenter } from "./LoadingPresenter";
 
 export interface PostStatusObserver extends MessageObserver, LoadingObserver {
