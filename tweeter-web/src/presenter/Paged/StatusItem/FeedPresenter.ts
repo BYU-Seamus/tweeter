@@ -3,7 +3,7 @@ import { StatusItemPresenter } from "./StatusItemPresenter";
 
 export class FeedPresenter extends StatusItemPresenter {
   public async loadMoreItems(authToken: AuthToken, userAlias: string) {
-    try {
+    this.doFailureReportingOperation(async () => {
       const [newItems, hasMore] = await this.statusService.loadMoreFeedItems(
         authToken,
         userAlias,
@@ -14,11 +14,6 @@ export class FeedPresenter extends StatusItemPresenter {
       this.hasMoreItems = hasMore;
       this.lastItem = newItems.length > 0 ? newItems[newItems.length - 1] : null;
       this.observer.addItems(newItems);
-    } catch (error) {
-      this.observer.displayErrorMessage(
-        `Failed to load feed because of exception: ${error}`,
-      );
-    }
+    }, "load feed");
   }
-
 }

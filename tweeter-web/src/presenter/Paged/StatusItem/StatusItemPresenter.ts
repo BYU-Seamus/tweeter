@@ -1,25 +1,22 @@
 import { AuthToken, Status, User } from "tweeter-shared";
 import { UserService } from "../../../model.service/UserService";
 import { StatusService } from "../../../model.service/StatusService";
+import { Observer, Presenter } from "../../Presenter";
 
-export interface StatusItemObserver {
+export interface StatusItemObserver extends Observer {
   addItems: (newItems: Status[]) => void;
-  displayErrorMessage: (message: string) => void;
 }
 
-export abstract class StatusItemPresenter {
+export abstract class StatusItemPresenter extends Presenter<StatusItemObserver> {
   static readonly PAGE_SIZE = 10;
 
   private userService: UserService;
   private _statusService: StatusService;
-  private _observer: StatusItemObserver;
-
   private _hasMoreItems: boolean = true;
   private _lastItem: Status | null = null;
-  public constructor(
-    observer: StatusItemObserver
-  ) {
-    this._observer = observer;
+
+  public constructor(observer: StatusItemObserver) {
+    super(observer);
     this.userService = new UserService();
     this._statusService = new StatusService();
   }
@@ -49,9 +46,6 @@ export abstract class StatusItemPresenter {
   }
   protected set lastItem(value: Status | null) {
     this._lastItem = value;
-  }
-  protected get observer(): StatusItemObserver {
-    return this._observer;
   }
   protected get statusService(): StatusService {
     return this._statusService;

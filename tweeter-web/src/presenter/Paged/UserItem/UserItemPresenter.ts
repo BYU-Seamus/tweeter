@@ -35,25 +35,19 @@ export abstract class UserItemPresenter extends Presenter<UserItemObserver> {
 
   public abstract loadMoreItems(authToken: AuthToken, userAlias: string): void;
 
-  // ----[ getters and setters ]---- //
   public get hasMoreItems(): boolean {
     return this._hasMoreItems;
   }
-
   protected set hasMoreItems(value: boolean) {
     this._hasMoreItems = value;
   }
-
   public get lastItem(): User | null {
     return this._lastItem;
   }
-
   protected set lastItem(value: User | null) {
     this._lastItem = value;
   }
-
   public get followService(): FollowService {
     return this._followService;
   }
-
 }
