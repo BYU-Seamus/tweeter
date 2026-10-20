@@ -13,7 +13,7 @@ export class LoginPresenter extends AuthPresenter {
     rememberMe: boolean,
     originalUrl?: string,
   ) {
-    try {
+    this.doFailureReportingOperation(async () => {
       this.observer.setLoading(true);
 
       const [user, authToken] = await this.userService.login(alias, password);
@@ -25,12 +25,8 @@ export class LoginPresenter extends AuthPresenter {
       } else {
         this.observer.navigate(`/feed/${user.alias}`);
       }
-    } catch (error) {
-      this.observer.displayErrorMessage(
-        `Failed to log user in because of exception: ${error}`
-      );
-    } finally {
+    }, "log user in", () => {
       this.observer.setLoading(false);
-    }
+    });
   }
 }

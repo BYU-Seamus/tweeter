@@ -1,28 +1,24 @@
 import { User, AuthToken } from "tweeter-shared";
 import { UserService } from "../../model.service/UserService";
+import { Observer, Presenter } from "../Presenter";
 
-export interface AuthObserver {
+export interface AuthObserver extends Observer {
   setLoading: (loading: boolean) => void;
   updateUserInfo: (currentUser: User, displayedUser: User | null, authToken: AuthToken, remember: boolean) => void;
-  displayErrorMessage: (message: string, bootstrapClasses?: string | undefined) => string;
   navigate: (path: string) => void;
 }
 
-export abstract class AuthPresenter<TObserver extends AuthObserver = AuthObserver> {
-  private _observer: TObserver;
+export abstract class AuthPresenter<O extends AuthObserver = AuthObserver> extends Presenter<O> {
   private _userService: UserService;
 
   public constructor(
-    observer: TObserver
+    observer: O
   ) {
-    this._observer = observer;
+    super(observer);
     this._userService = new UserService();
   }
 
   protected get userService(): UserService {
     return this._userService;
-  }
-  protected get observer(): TObserver {
-    return this._observer;
   }
 }

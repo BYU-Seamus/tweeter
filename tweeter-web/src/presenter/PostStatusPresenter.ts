@@ -1,22 +1,19 @@
 import { AuthToken, Status, User } from "tweeter-shared";
 import { StatusService } from "../model.service/StatusService";
+import { MessageObserver, Presenter } from "./Presenter";
 
-export interface PostStatusObserver {
+export interface PostStatusObserver extends MessageObserver {
   setLoading: (loading: boolean) => void;
   setPost: (post: string) => void;
-  displayErrorMessage: (message: string, bootstrapClasses?: string | undefined) => string;
-  displayInfoMessage: (message: string, duration: number, bootstrapClasses?: string | undefined) => string;
-  deleteMessage: (messageId: string) => void;
 }
 
-export class PostStatusPresenter {
-  private observer: PostStatusObserver;
+export class PostStatusPresenter extends Presenter<PostStatusObserver> {
   private statusService: StatusService;
 
   public constructor(
     observer: PostStatusObserver
   ) {
-    this.observer = observer;
+    super(observer);
     this.statusService = new StatusService();
   }
   public async submitPost(
@@ -26,7 +23,7 @@ export class PostStatusPresenter {
   ) {
     var postingStatusMessageId = "";
 
-    try {
+    this.doFailureReportingOperation(async () => {
       this.observer.setLoading(true);
       postingStatusMessageId = this.observer.displayInfoMessage(
         "Posting status...",
@@ -39,14 +36,10 @@ export class PostStatusPresenter {
 
       this.observer.setPost("");
       this.observer.displayInfoMessage("Status posted!", 2000);
-    } catch (error) {
-      this.observer.displayErrorMessage(
-        `Failed to post the status because of exception: ${error}`,
-      );
-    } finally {
+    }, "post status", () => {
       this.observer.deleteMessage(postingStatusMessageId);
       this.observer.setLoading(false);
-    }
+    });
   }
 
   public clearPost() {

@@ -23,7 +23,7 @@ export class RegisterPresenter extends AuthPresenter<RegisterObserver> {
     imageBytes: Uint8Array,
     imageExtension: string,
   ) {
-    try {
+    this.doFailureReportingOperation(async () => {
       this.observer.setLoading(true);
 
       const [user, authToken] = await this.userService.register(
@@ -37,13 +37,9 @@ export class RegisterPresenter extends AuthPresenter<RegisterObserver> {
 
       this.observer.updateUserInfo(user, user, authToken, rememberMe);
       this.observer.navigate(`/feed/${user.alias}`);
-    } catch (error) {
-      this.observer.displayErrorMessage(
-        `Failed to register user because of exception: ${error}`,
-      );
-    } finally {
+    }, "register user", () => {
       this.observer.setLoading(false);
-    }
+    });
   };
 
   public handleImageFile(file: File | undefined) {

@@ -1,20 +1,19 @@
 import { UserService } from "../model.service/UserService";
 import { AuthToken, User } from "tweeter-shared";
+import { Observer, Presenter } from "./Presenter";
 
-export interface UserNavigationObserver {
+export interface UserNavigationObserver extends Observer {
   setDisplayedUser: (user: User) => void
   navigate: (path: string) => void;
-  displayErrorMessage: (message: string, bootstrapClasses?: string | undefined) => string
 }
 
-export class UserNavigationPresenter {
-  private observer: UserNavigationObserver;
+export class UserNavigationPresenter extends Presenter<UserNavigationObserver> {
   private userService: UserService;
 
   public constructor(
     observer: UserNavigationObserver
   ) {
-    this.observer = observer;
+    super(observer);
     this.userService = new UserService();
   }
 
@@ -23,7 +22,7 @@ export class UserNavigationPresenter {
     authToken: AuthToken,
     displayedUser: User,
   ) {
-    try {
+    this.doFailureReportingOperation(async () => {
       const alias = this.extractAlias(path);
       const featurePath = this.extractFeaturePath(path);
 
@@ -36,11 +35,7 @@ export class UserNavigationPresenter {
           this.observer.navigate(`${featurePath}/${toUser.alias}`);
         }
       }
-    } catch (error) {
-      this.observer.displayErrorMessage(
-        `Failed to get user because of exception: ${error}`,
-      );
-    }
+    }, "get user");
   }
 
   private extractAlias(value: string): string {

@@ -1,22 +1,19 @@
 import { AuthToken } from "tweeter-shared";
 import { UserService } from "../../model.service/UserService";
+import { MessageObserver, Presenter } from "../Presenter";
 
-export interface AppNavbarObserver {
+export interface AppNavbarObserver extends MessageObserver {
   navigate: (path: string) => void;
   clearUserInfo: () => void;
-  displayErrorMessage: (message: string, bootstrapClasses?: string | undefined) => string;
-  displayInfoMessage: (message: string, duration: number, bootstrapClasses?: string | undefined) => string;
-  deleteMessage: (messageId: string) => void;
 }
 
-export class AppNavbarPresenter {
-  private observer: AppNavbarObserver;
+export class AppNavbarPresenter extends Presenter<AppNavbarObserver> {
   private userService: UserService;
 
   public constructor(
     observer: AppNavbarObserver
   ) {
-    this.observer = observer;
+    super(observer);
     this.userService = new UserService();
   }
 
@@ -25,17 +22,12 @@ export class AppNavbarPresenter {
   ) {
     const loggingOutMessageId = this.observer.displayInfoMessage("Logging Out...", 0);
 
-    try {
+    this.doFailureReportingOperation(async () => {
       await this.userService.logout(authToken);
 
       this.observer.deleteMessage(loggingOutMessageId);
       this.observer.clearUserInfo();
       this.observer.navigate("/login");
-    } catch (error) {
-      this.observer.displayErrorMessage(
-        `Failed to log user out because of exception: ${error}`,
-      );
-    }
-
+    }, "log user out");
   }
 }

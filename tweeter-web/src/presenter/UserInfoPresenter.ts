@@ -1,26 +1,23 @@
 import { FollowService } from "../model.service/FollowService";
 import { AuthToken, User } from "tweeter-shared";
+import { MessageObserver, Presenter } from "./Presenter";
 
-export interface UserInfoObserver {
+export interface UserInfoObserver extends MessageObserver {
   setLoading: (loading: boolean) => void;
   setIsFollower: (isFollower: boolean) => void;
   setFolloweeCount: (followeeCount: number) => void;
   setFollowerCount: (followerCount: number) => void;
   setDisplayedUser: (user: User) => void;
   navigate: (path: string) => void;
-  displayErrorMessage: (message: string, bootstrapClasses?: string | undefined) => string;
-  displayInfoMessage: (message: string, duration: number, bootstrapClasses?: string | undefined) => string;
-  deleteMessage: (messageId: string) => void;
 }
 
-export class UserInfoPresenter {
-  private observer: UserInfoObserver;
+export class UserInfoPresenter extends Presenter<UserInfoObserver> {
   private followService: FollowService;
 
   public constructor(
     observer: UserInfoObserver
   ) {
-    this.observer = observer;
+    super(observer);
     this.followService = new FollowService();
   }
 
@@ -48,7 +45,7 @@ export class UserInfoPresenter {
   ) {
     var followingUserMessage = "";
 
-    try {
+    this.doFailureReportingOperation(async () => {
       this.observer.setLoading(true);
       followingUserMessage = this.observer.displayInfoMessage(
         `Following ${displayedUser!.name}...`,
@@ -63,22 +60,19 @@ export class UserInfoPresenter {
       this.observer.setIsFollower(true);
       this.observer.setFollowerCount(followerCount);
       this.observer.setFolloweeCount(followeeCount);
-    } catch (error) {
-      this.observer.displayErrorMessage(
-        `Failed to follow user because of exception: ${error}`,
-      );
-    } finally {
+    }, "follow user", () => {
       this.observer.deleteMessage(followingUserMessage);
       this.observer.setLoading(false);
-    }
+    });
   }
+
   public async unfollowDisplayedUser(
     displayedUser: User,
     authToken: AuthToken,
   ) {
     var unfollowingUserMessage = "";
 
-    try {
+    this.doFailureReportingOperation(async () => {
       this.observer.setLoading(true);
       unfollowingUserMessage = this.observer.displayInfoMessage(
         `Unfollowing ${displayedUser!.name}...`,
@@ -93,14 +87,10 @@ export class UserInfoPresenter {
       this.observer.setIsFollower(false);
       this.observer.setFollowerCount(followerCount);
       this.observer.setFolloweeCount(followeeCount);
-    } catch (error) {
-      this.observer.displayErrorMessage(
-        `Failed to unfollow user because of exception: ${error}`,
-      );
-    } finally {
+    }, "unfollow user", () => {
       this.observer.deleteMessage(unfollowingUserMessage);
       this.observer.setLoading(false);
-    }
+    });
   }
 
   private async setIsFollowerStatus(
@@ -108,7 +98,7 @@ export class UserInfoPresenter {
     currentUser: User,
     displayedUser: User,
   ) {
-    try {
+    this.doFailureReportingOperation(async () => {
       if (currentUser === displayedUser) {
         this.observer.setIsFollower(false);
       } else {
@@ -116,11 +106,7 @@ export class UserInfoPresenter {
           await this.followService.getIsFollowerStatus(authToken!, currentUser!, displayedUser!)
         );
       }
-    } catch (error) {
-      this.observer.displayErrorMessage(
-        `Failed to determine follower status because of exception: ${error}`,
-      );
-    }
+    }, "determine follower status");
   }
 
 
@@ -128,30 +114,22 @@ export class UserInfoPresenter {
     authToken: AuthToken,
     displayedUser: User,
   ) {
-    try {
+    this.doFailureReportingOperation(async () => {
       this.observer.setFolloweeCount(
         await this.followService.getFolloweeCount(authToken, displayedUser)
       );
-    } catch (error) {
-      this.observer.displayErrorMessage(
-        `Failed to get followees count because of exception: ${error}`,
-      );
-    }
+    }, "get followees count");
   }
 
   private async setNumbFollowers(
     authToken: AuthToken,
     displayedUser: User,
   ) {
-    try {
+    this.doFailureReportingOperation(async () => {
       this.observer.setFollowerCount(
         await this.followService.getFollowerCount(authToken, displayedUser)
       );
-    } catch (error) {
-      this.observer.displayErrorMessage(
-        `Failed to get followers count because of exception: ${error}`,
-      );
-    }
+    }, "get followers count");
   }
 
   private getBaseUrl(pathname: string): string {

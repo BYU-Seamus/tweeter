@@ -10,19 +10,25 @@ export interface MessageObserver extends Observer {
 export abstract class Presenter<O extends Observer> {
   public constructor(
     private _observer: O
-  ) {}
+  ) { }
 
-  protected async doFailureReportingOperation(operation: () => Promise<void>, operationDescription: string) {
+  protected async doFailureReportingOperation(
+    operation: () => Promise<void>,
+    operationDescription: string,
+    cleanup: () => void = () => {}
+  ) {
     try {
       await operation();
     } catch (error) {
       this.observer.displayErrorMessage(
         `Failed to do ${operationDescription} because of exception: ${error}`
       );
+    } finally {
+      cleanup();
     }
   }
 
   protected get observer() {
-      return this._observer;
+    return this._observer;
   }
 }
