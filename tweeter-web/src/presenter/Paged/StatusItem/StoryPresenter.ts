@@ -2,18 +2,13 @@ import { AuthToken } from "tweeter-shared";
 import { StatusItemPresenter } from "./StatusItemPresenter";
 
 export class StoryPresenter extends StatusItemPresenter {
-  public async loadMoreItems(authToken: AuthToken, userAlias: string) {
-    this.doFailureReportingOperation(async () => {
-      const [newItems, hasMore] = await this.statusService.loadMoreStoryItems(
-        authToken,
-        userAlias,
-        StatusItemPresenter.PAGE_SIZE,
-        this.lastItem
-      );
-
-      this.hasMoreItems = hasMore;
-      this.lastItem = newItems.length > 0 ? newItems[newItems.length - 1] : null;
-      this.observer.addItems(newItems);
-    }, "load stories");
+  protected async loadMore(authToken: AuthToken, userAlias: string) {
+    return await this.itemService.loadMoreStoryItems(
+      authToken,
+      userAlias,
+      StatusItemPresenter.PAGE_SIZE,
+      this.lastItem
+    );
   }
+  protected getLoadMoreDescription() { return "load stories"; }
 }

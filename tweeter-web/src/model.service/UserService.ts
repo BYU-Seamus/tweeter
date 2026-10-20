@@ -1,7 +1,8 @@
 import { Buffer } from "buffer";
 import { User, FakeData, AuthToken } from "tweeter-shared";
+import { Service } from "./Service";
 
-export class UserService {
+export class UserService implements Service {
   public async getUser(
     authToken: AuthToken,
     alias: string
