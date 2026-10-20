@@ -22,7 +22,7 @@ export class UserNavigationPresenter extends Presenter<UserNavigationObserver> {
     authToken: AuthToken,
     displayedUser: User,
   ) {
-    this.doFailureReportingOperation(async () => {
+    await this.doFailureReportingOperation(async () => {
       const alias = this.extractAlias(path);
       const featurePath = this.extractFeaturePath(path);
 

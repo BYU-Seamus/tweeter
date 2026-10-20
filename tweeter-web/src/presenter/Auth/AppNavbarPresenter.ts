@@ -22,7 +22,7 @@ export class AppNavbarPresenter extends Presenter<AppNavbarObserver> {
   ) {
     const loggingOutMessageId = this.observer.displayInfoMessage("Logging Out...", 0);
 
-    this.doFailureReportingOperation(async () => {
+    await this.doFailureReportingOperation(async () => {
       await this.userService.logout(authToken);
 
       this.observer.deleteMessage(loggingOutMessageId);

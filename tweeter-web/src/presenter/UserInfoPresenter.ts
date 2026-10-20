@@ -45,7 +45,7 @@ export class UserInfoPresenter extends Presenter<UserInfoObserver> {
   ) {
     var followingUserMessage = "";
 
-    this.doFailureReportingOperation(async () => {
+    await this.doFailureReportingOperation(async () => {
       this.observer.setLoading(true);
       followingUserMessage = this.observer.displayInfoMessage(
         `Following ${displayedUser!.name}...`,
@@ -72,7 +72,7 @@ export class UserInfoPresenter extends Presenter<UserInfoObserver> {
   ) {
     var unfollowingUserMessage = "";
 
-    this.doFailureReportingOperation(async () => {
+    await this.doFailureReportingOperation(async () => {
       this.observer.setLoading(true);
       unfollowingUserMessage = this.observer.displayInfoMessage(
         `Unfollowing ${displayedUser!.name}...`,
@@ -98,7 +98,7 @@ export class UserInfoPresenter extends Presenter<UserInfoObserver> {
     currentUser: User,
     displayedUser: User,
   ) {
-    this.doFailureReportingOperation(async () => {
+    await this.doFailureReportingOperation(async () => {
       if (currentUser === displayedUser) {
         this.observer.setIsFollower(false);
       } else {
@@ -114,7 +114,7 @@ export class UserInfoPresenter extends Presenter<UserInfoObserver> {
     authToken: AuthToken,
     displayedUser: User,
   ) {
-    this.doFailureReportingOperation(async () => {
+    await this.doFailureReportingOperation(async () => {
       this.observer.setFolloweeCount(
         await this.followService.getFolloweeCount(authToken, displayedUser)
       );
@@ -125,7 +125,7 @@ export class UserInfoPresenter extends Presenter<UserInfoObserver> {
     authToken: AuthToken,
     displayedUser: User,
   ) {
-    this.doFailureReportingOperation(async () => {
+    await this.doFailureReportingOperation(async () => {
       this.observer.setFollowerCount(
         await this.followService.getFollowerCount(authToken, displayedUser)
       );

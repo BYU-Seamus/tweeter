@@ -23,7 +23,7 @@ export class PostStatusPresenter extends Presenter<PostStatusObserver> {
   ) {
     var postingStatusMessageId = "";
 
-    this.doFailureReportingOperation(async () => {
+    await this.doFailureReportingOperation(async () => {
       this.observer.setLoading(true);
       postingStatusMessageId = this.observer.displayInfoMessage(
         "Posting status...",
