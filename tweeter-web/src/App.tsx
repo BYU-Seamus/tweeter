@@ -11,14 +11,15 @@ import Register from "./components/authentication/register/Register";
 import MainLayout from "./components/mainLayout/MainLayout";
 import Toaster from "./components/toaster/Toaster";
 import { useUserInfo } from "./components/userInfo/UserInfoHooks";
-import StatusItemScroller from "./components/item/statusItem/StatusItemScroller";
-import UserItemScroller from "./components/item/userItem/UserItemScroller";
 import { FolloweePresenter } from "./presenter/Paged/UserItem/FolloweePresenter";
 import { FollowerPresenter } from "./presenter/Paged/UserItem/FollowerPresenter";
 import { FeedPresenter } from "./presenter/Paged/StatusItem/FeedPresenter";
 import { StoryPresenter } from "./presenter/Paged/StatusItem/StoryPresenter";
 import { PagedItemObserver } from "./presenter/Paged/PagedItemPresenter";
 import { Status, User } from "tweeter-shared";
+import ItemScroller from "./components/item/ItemScroller";
+import StatusItem from "./components/item/statusItem/StatusItem";
+import UserItem from "./components/item/userItem/UserItem";
 
 const App = () => {
   const { currentUser, authToken } = useUserInfo();
@@ -44,36 +45,51 @@ const App = () => {
 const AuthenticatedRoutes = () => {
   const { displayedUser } = useUserInfo();
 
+  const statusComponentFactory = (item: Status, featurePath: string) => {
+    return (
+      <StatusItem status={item} featurePath={featurePath} />
+    );
+  };
+  const userComponentFactory = (item: User, featurePath: string) => {
+    return (
+      <UserItem user={item} featurePath={featurePath} />
+    );
+  };
+
   return (
     <Routes>
       <Route element={<MainLayout />}>
         <Route index element={<Navigate to={`/feed/${displayedUser!.alias}`} />} />
         <Route path="feed/:displayedUser" element={
-          <StatusItemScroller
+          <ItemScroller
             key={`feed-${displayedUser!.alias}`}
             featurePath="/feed"
             presenterFactory={(observer: PagedItemObserver<Status>) => new FeedPresenter(observer)}
+            itemComponentFactory={statusComponentFactory}
           />
         } />
         <Route path="story/:displayedUser" element={
-          <StatusItemScroller
+          <ItemScroller
             key={`story-${displayedUser!.alias}`}
             featurePath="/story"
             presenterFactory={(observer: PagedItemObserver<Status>) => new StoryPresenter(observer)}
+            itemComponentFactory={statusComponentFactory}
           />
         } />
         <Route path="followees/:displayedUser" element={
-          <UserItemScroller
+          <ItemScroller
             key={`followees-${displayedUser!.alias}`}
             featurePath="/followees"
             presenterFactory={(observer: PagedItemObserver<User>) => new FolloweePresenter(observer)}
+            itemComponentFactory={userComponentFactory}
           />
         } />
         <Route path="followers/:displayedUser" element={
-          <UserItemScroller
+          <ItemScroller
             key={`followers-${displayedUser!.alias}`}
             featurePath="/followers"
             presenterFactory={(observer: PagedItemObserver<User>) => new FollowerPresenter(observer)}
+            itemComponentFactory={userComponentFactory}
           />
         } />
         <Route path="logout" element={<Navigate to="/login" />} />

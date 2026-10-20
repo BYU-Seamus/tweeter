@@ -1,33 +1,36 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { User } from "tweeter-shared";
+import { Status, User } from "tweeter-shared";
 import InfiniteScroll from "react-infinite-scroll-component";
-import UserItem from "./UserItem";
-import { useMessageActions } from "../../toaster/MessageHooks";
-import { useUserInfo, useUserInfoActions } from "../../userInfo/UserInfoHooks";
-import { UserItemPresenter } from "../../../presenter/Paged/UserItem/UserItemPresenter";
-import { PagedItemObserver } from "../../../presenter/Paged/PagedItemPresenter";
+import { useMessageActions } from "../toaster/MessageHooks";
+import { useUserInfo, useUserInfoActions } from "../userInfo/UserInfoHooks";
+import { UserItemPresenter } from "../../presenter/Paged/UserItem/UserItemPresenter";
+import { PagedItemObserver } from "../../presenter/Paged/PagedItemPresenter";
+import { StatusItemPresenter } from "../../presenter/Paged/StatusItem/StatusItemPresenter";
 
-interface Props {
+type PagedItemPresenter = UserItemPresenter | StatusItemPresenter;
+
+interface Props<T extends Status | User> {
   featurePath: string,
-  presenterFactory: (observer: PagedItemObserver<User>) => UserItemPresenter,
+  presenterFactory: (observer: PagedItemObserver<T>) => PagedItemPresenter,
+  itemComponentFactory: (item: T, featurePath: string) => React.JSX.Element,
 }
 
-const UserItemScroller = (props: Props) => {
+const ItemScroller = <T extends Status | User>(props: Props<T>) => {
   const { displayErrorMessage } = useMessageActions();
 
-  const [items, setItems] = useState<User[]>([]);
+  const [items, setItems] = useState<T[]>([]);
 
   const { displayedUser, authToken } = useUserInfo();
   const { setDisplayedUser } = useUserInfoActions();
   const { displayedUser: displayedUserAliasParam } = useParams();
 
-  const observer: PagedItemObserver<User> = {
-    addItems: (newItems: User[]) => setItems((previousItems) => [...previousItems, ...newItems]),
+  const observer: PagedItemObserver<T> = {
+    addItems: (newItems: T[]) => setItems((previousItems) => [...previousItems, ...newItems]),
     displayErrorMessage: displayErrorMessage,
   };
 
-  const presenterRef = useRef<UserItemPresenter | null>(null);
+  const presenterRef = useRef<PagedItemPresenter | null>(null);
   if (!presenterRef.current) {
     presenterRef.current = props.presenterFactory(observer);
   }
@@ -76,7 +79,7 @@ const UserItemScroller = (props: Props) => {
             key={index}
             className="row mb-3 mx-0 px-0 border rounded bg-white"
           >
-            <UserItem user={item} featurePath={props.featurePath} />
+          {props.itemComponentFactory(item, props.featurePath)}
           </div>
         ))}
       </InfiniteScroll>
@@ -84,4 +87,4 @@ const UserItemScroller = (props: Props) => {
   );
 }
 
-export default UserItemScroller;
+export default ItemScroller;
