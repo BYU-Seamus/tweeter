@@ -5,7 +5,6 @@ import { LoadingObserver, LoadingPresenter } from "../LoadingPresenter";
 
 export interface AuthObserver extends Observer, NavigationObserver, LoadingObserver {
   updateUserInfo: (currentUser: User, displayedUser: User | null, authToken: AuthToken, remember: boolean) => void;
-  navigate: (path: string) => void;
 }
 
 export abstract class AuthPresenter<O extends AuthObserver = AuthObserver> extends LoadingPresenter<O> {

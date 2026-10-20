@@ -78,7 +78,7 @@ export class UserInfoPresenter extends LoadingPresenter<UserInfoObserver> {
     authToken: AuthToken,
   ) {
     await this.doFollowOperation(async () => {
-      return await this.followService.follow(
+      return await this.followService.unfollow(
         authToken,
         displayedUser
       );

@@ -11,10 +11,6 @@ export interface NavigationObserver {
   navigate: (to: string) => void;
 }
 
-export interface LoadingObserver {
-  setLoading: (loading: boolean) => void;
-}
-
 export abstract class Presenter<O extends Observer> {
   public constructor(
     private _observer: O
