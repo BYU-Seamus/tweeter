@@ -1,16 +1,16 @@
 import { FollowService } from "../model.service/FollowService";
 import { AuthToken, User } from "tweeter-shared";
 import { MessageObserver, NavigationObserver, Presenter } from "./Presenter";
+import { LoadingObserver, LoadingPresenter } from "./LoadingPresenter";
 
-export interface UserInfoObserver extends MessageObserver, NavigationObserver {
-  setLoading: (loading: boolean) => void;
+export interface UserInfoObserver extends MessageObserver, NavigationObserver, LoadingObserver {
   setIsFollower: (isFollower: boolean) => void;
   setFolloweeCount: (followeeCount: number) => void;
   setFollowerCount: (followerCount: number) => void;
   setDisplayedUser: (user: User) => void;
 }
 
-export class UserInfoPresenter extends Presenter<UserInfoObserver> {
+export class UserInfoPresenter extends LoadingPresenter<UserInfoObserver> {
   private followService: FollowService;
 
   public constructor(
@@ -45,8 +45,7 @@ export class UserInfoPresenter extends Presenter<UserInfoObserver> {
   ) {
     var userMessage = "";
 
-    await this.doFailureReportingOperation(async () => {
-      this.observer.setLoading(true);
+    await this.doLoadingOperation(async () => {
       userMessage = this.observer.displayInfoMessage(
         `${follow ? "Following" : "Unfollowing"} ${userName}...`,
         0,
@@ -59,7 +58,6 @@ export class UserInfoPresenter extends Presenter<UserInfoObserver> {
       this.observer.setFolloweeCount(followeeCount);
     }, `${follow ? "follow" : "unfollow"} user`, () => {
       this.observer.deleteMessage(userMessage);
-      this.observer.setLoading(false);
     });
   }
 

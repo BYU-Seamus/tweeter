@@ -1,13 +1,13 @@
 import { AuthToken, Status, User } from "tweeter-shared";
 import { StatusService } from "../model.service/StatusService";
 import { MessageObserver, Presenter } from "./Presenter";
+import { LoadingObserver, LoadingPresenter } from "./LoadingPresenter";
 
-export interface PostStatusObserver extends MessageObserver {
-  setLoading: (loading: boolean) => void;
+export interface PostStatusObserver extends MessageObserver, LoadingObserver {
   setPost: (post: string) => void;
 }
 
-export class PostStatusPresenter extends Presenter<PostStatusObserver> {
+export class PostStatusPresenter extends LoadingPresenter<PostStatusObserver> {
   private statusService: StatusService;
 
   public constructor(
@@ -23,8 +23,7 @@ export class PostStatusPresenter extends Presenter<PostStatusObserver> {
   ) {
     var postingStatusMessageId = "";
 
-    await this.doFailureReportingOperation(async () => {
-      this.observer.setLoading(true);
+    await this.doLoadingOperation(async () => {
       postingStatusMessageId = this.observer.displayInfoMessage(
         "Posting status...",
         0,
@@ -38,7 +37,6 @@ export class PostStatusPresenter extends Presenter<PostStatusObserver> {
       this.observer.displayInfoMessage("Status posted!", 2000);
     }, "post status", () => {
       this.observer.deleteMessage(postingStatusMessageId);
-      this.observer.setLoading(false);
     });
   }
 
