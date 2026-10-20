@@ -2,6 +2,7 @@ import { Tooltip } from "react-bootstrap";
 import { useMessageActions } from "../toaster/MessageHooks";
 import OAuth from "./OAuth";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { IconName } from "@fortawesome/fontawesome-svg-core";
 
 interface Props {
   headingText: string;
@@ -44,46 +45,28 @@ const AuthenticationFormLayout = (props: Props) => {
           <h1 className="h4 mb-3 fw-normal">Or</h1>
           <h1 className="h5 mb-3 fw-normal">{props.oAuthHeading}</h1>
 
-          <OAuth
-            onClick={() => {
-              displayInfoMessageWithDarkBackground(
-                "Google registration is not implemented."
-              )}}
-            overlay={<Tooltip id="googleTooltip">Google</Tooltip>}
-            icon={<FontAwesomeIcon icon={["fab", "google"]} />}
-            />
-          <OAuth
-            onClick={() => {
-              displayInfoMessageWithDarkBackground(
-                "Facebook registration is not implemented."
-              )}}
-            overlay={<Tooltip id="facebookTooltip">Facebook</Tooltip>}
-            icon={<FontAwesomeIcon icon={["fab", "facebook"]} />}
-            />
-          <OAuth
-            onClick={() => {
-              displayInfoMessageWithDarkBackground(
-                "Twitter registration is not implemented."
-              )}}
-            overlay={<Tooltip id="twitterTooltip">Twitter</Tooltip>}
-            icon={<FontAwesomeIcon icon={["fab", "twitter"]} />}
-            />
-          <OAuth
-            onClick={() => {
-              displayInfoMessageWithDarkBackground(
-                "LinkedIn registration is not implemented."
-              )}}
-            overlay={<Tooltip id="linkedinTooltip">LinkedIn</Tooltip>}
-            icon={<FontAwesomeIcon icon={["fab", "linkedin"]} />}
-            />
-          <OAuth
-            onClick={() => {
-              displayInfoMessageWithDarkBackground(
-                "Github registration is not implemented."
-              )}}
-            overlay={<Tooltip id="githubTooltip">Github</Tooltip>}
-            icon={<FontAwesomeIcon icon={["fab", "github"]} />}
-            />
+          {
+            [
+              "Google",
+              "Facebook",
+              "Twitter",
+              "LinkedIn",
+              "Github",
+            ].map((oauth: string, i: number) => {
+              return (
+                <OAuth
+                  onClick={() => {
+                    displayInfoMessageWithDarkBackground(
+                      `${oauth} registration is not implemented.`
+                    )
+                  }}
+                  overlay={<Tooltip id="googleTooltip">{oauth}</Tooltip>}
+                  icon={<FontAwesomeIcon icon={["fab", oauth.toLowerCase() as IconName]} />}
+                  key={i}
+                />
+              );
+            })
+          }
 
           <div className="checkbox mb-3">
             <label>

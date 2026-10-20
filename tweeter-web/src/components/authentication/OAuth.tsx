@@ -1,6 +1,4 @@
-import { OverlayTrigger, Tooltip } from "react-bootstrap";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useMessageActions } from "../toaster/MessageHooks";
+import { OverlayTrigger } from "react-bootstrap";
 import { OverlayChildren } from "react-bootstrap/esm/Overlay";
 
 interface Props {
@@ -10,16 +8,6 @@ interface Props {
 }
 
 const OAuth = ({onClick, overlay, icon}: Props) => {
-  const { displayInfoMessage } = useMessageActions();
-
-  const displayInfoMessageWithDarkBackground = (message: string): void => {
-    displayInfoMessage(
-      message,
-      3000,
-      "text-white bg-primary"
-    );
-  };
-
   return (
       <button
         type="button"
