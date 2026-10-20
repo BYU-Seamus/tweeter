@@ -2,6 +2,11 @@ export interface Observer {
   displayErrorMessage: (message: string) => void;
 }
 
+export interface MessageObserver extends Observer {
+  displayInfoMessage: (message: string, duration: number, bootstrapClasses?: string | undefined) => string;
+  deleteMessage: (messageId: string) => void;
+}
+
 export abstract class Presenter<O extends Observer> {
   public constructor(
     private _observer: O

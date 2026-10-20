@@ -5,11 +5,12 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import StatusItem from "./StatusItem";
 import { useMessageActions } from "../toaster/MessageHooks";
 import { useUserInfo, useUserInfoActions } from "../userInfo/UserInfoHooks";
-import { StatusItemObserver, StatusItemPresenter } from "../../presenter/Paged/StatusItem/StatusItemPresenter";
+import { StatusItemPresenter } from "../../presenter/Paged/StatusItem/StatusItemPresenter";
+import { PagedItemObserver, PagedItemPresenter } from "../../presenter/Paged/PagedItemPresenter";
 
 interface Props {
   featurePath: string
-  presenterFactory: (observer: StatusItemObserver) => StatusItemPresenter,
+  presenterFactory: (observer: PagedItemObserver<Status>) => StatusItemPresenter,
 }
 
 const StatusItemScroller = (props: Props) => {
@@ -21,7 +22,7 @@ const StatusItemScroller = (props: Props) => {
   const { setDisplayedUser } = useUserInfoActions();
   const { displayedUser: displayedUserAliasParam } = useParams();
 
-  const observer: StatusItemObserver = {
+  const observer: PagedItemObserver<Status> = {
     addItems: (newItems: Status[]) => setItems((previousItems) => [...previousItems, ...newItems]),
     displayErrorMessage: displayErrorMessage,
   };
