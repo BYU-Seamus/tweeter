@@ -7,13 +7,17 @@ export interface AppNavbarObserver extends MessageObserver, NavigationObserver {
 }
 
 export class AppNavbarPresenter extends Presenter<AppNavbarObserver> {
-  private userService: UserService;
+  private _userService: UserService;
 
   public constructor(
     observer: AppNavbarObserver
   ) {
     super(observer);
-    this.userService = new UserService();
+    this._userService = new UserService();
+  }
+
+  public get userService() {
+    return this._userService;
   }
 
   public async logOut(
