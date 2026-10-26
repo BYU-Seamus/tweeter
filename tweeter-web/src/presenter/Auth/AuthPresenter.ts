@@ -4,7 +4,7 @@ import { NavigationObserver, Observer } from "../Presenter";
 import { LoadingObserver, LoadingPresenter } from "../LoadingPresenter";
 
 export interface AuthObserver extends Observer, NavigationObserver, LoadingObserver {
-  updateUserInfo: (currentUser: User, displayedUser: User | null, authToken: AuthToken, remember: boolean) => void;
+  updateUserInfo: (currentUser: User, displayedUser: User | null, authToken: AuthToken) => void;
 }
 
 export abstract class AuthPresenter<O extends AuthObserver = AuthObserver> extends LoadingPresenter<O> {
@@ -21,12 +21,11 @@ export abstract class AuthPresenter<O extends AuthObserver = AuthObserver> exten
     doAuthentication: () => Promise<[User, AuthToken]>,
     navigateTo: (user: User) => string,
     operationDescription: string,
-    rememberMe: boolean,
   ) {
     await this.doLoadingOperation(async () => {
       const [user, authToken] = await doAuthentication();
 
-      this.observer.updateUserInfo(user, user, authToken, rememberMe);
+      this.observer.updateUserInfo(user, user, authToken);
 
       this.observer.navigate(navigateTo(user));
     }, operationDescription);

@@ -1,6 +1,6 @@
 import "./Login.css";
 import "bootstrap/dist/css/bootstrap.css";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthenticationFormLayout from "../AuthenticationFormLayout";
 import AuthenticationFields from "../AuthenticationFields";
@@ -8,9 +8,11 @@ import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserInfoActions } from "../../userInfo/UserInfoHooks";
 import { AuthObserver } from "../../../presenter/Auth/AuthPresenter";
 import { LoginPresenter } from "../../../presenter/Auth/LoginPresenter";
+import { User, AuthToken } from "tweeter-shared";
 
 interface Props {
   originalUrl?: string;
+  presenter?: LoginPresenter;
 }
 
 const Login = (props: Props) => {
@@ -27,7 +29,9 @@ const Login = (props: Props) => {
     setLoading(loading: boolean) {
       setLoading(loading);
     },
-    updateUserInfo: updateUserInfo,
+    updateUserInfo(currentUser: User, displayedUser: User | null, authToken: AuthToken) {
+      updateUserInfo(currentUser, displayedUser, authToken, rememberMe);
+    },
     displayErrorMessage: displayErrorMessage,
     navigate(path: string) {
       navigate(path);
@@ -36,8 +40,13 @@ const Login = (props: Props) => {
 
   const presenterRef = useRef<LoginPresenter | null>(null);
   if (!presenterRef.current) {
-    presenterRef.current = new LoginPresenter(observer);
+    presenterRef.current = props.presenter ?? new LoginPresenter(observer);
   }
+
+  // Create a new presenter whenver 'rememberMe' changes so it will have a listener with the correct 'rememberMe' value
+  useEffect(() => {
+    presenterRef.current = props.presenter ?? new LoginPresenter(observer);
+  }, [rememberMe]);
 
   const checkSubmitButtonStatus = (): boolean => {
     return !alias || !password;
@@ -53,7 +62,6 @@ const Login = (props: Props) => {
     presenterRef.current!.login(
       alias,
       password,
-      rememberMe,
       props.originalUrl,
     );
   }

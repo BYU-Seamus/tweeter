@@ -20,7 +20,6 @@ export class RegisterPresenter extends AuthPresenter<RegisterObserver> {
     lastName: string,
     alias: string,
     password: string,
-    rememberMe: boolean,
     imageBytes: Uint8Array,
     imageExtension: string,
   ) {
@@ -35,7 +34,7 @@ export class RegisterPresenter extends AuthPresenter<RegisterObserver> {
       );
     }, (user: User) => {
       return `/feed/${user.alias}`;
-    }, "register user", rememberMe);
+    }, "register user");
   };
 
   public handleImageFile(file: File | undefined) {

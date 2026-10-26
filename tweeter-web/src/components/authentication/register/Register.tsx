@@ -7,6 +7,7 @@ import AuthenticationFields from "../AuthenticationFields";
 import { useMessageActions } from "../../toaster/MessageHooks";
 import { useUserInfoActions } from "../../userInfo/UserInfoHooks";
 import { RegisterObserver, RegisterPresenter } from "../../../presenter/Auth/RegisterPresenter";
+import { User, AuthToken } from "tweeter-shared";
 
 const Register = () => {
   const [firstName, setFirstName] = useState("");
@@ -36,7 +37,9 @@ const Register = () => {
     setImageBytes(imageBytes: Uint8Array) {
       setImageBytes(imageBytes);
     },
-    updateUserInfo: updateUserInfo,
+    updateUserInfo(currentUser: User, displayedUser: User|null, authToken: AuthToken) {
+      updateUserInfo(currentUser, displayedUser, authToken, rememberMe);
+    },
     displayErrorMessage: displayErrorMessage,
     navigate(path: string) {
       navigate(path);
@@ -76,7 +79,6 @@ const Register = () => {
         lastName,
         alias,
         password,
-        rememberMe,
         imageBytes,
         imageExtension,
     );

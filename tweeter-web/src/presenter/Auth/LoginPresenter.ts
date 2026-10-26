@@ -11,13 +11,12 @@ export class LoginPresenter extends AuthPresenter {
   public async login(
     alias: string,
     password: string,
-    rememberMe: boolean,
     originalUrl?: string,
   ) {
     await this.doAuthenticationOperation(async () => {
       return await this.userService.login(alias, password);
     }, (user: User) => {
       return !!originalUrl ? originalUrl : `/feed/${user.alias}`;
-    }, "log user in", rememberMe);
+    }, "log user in");
   }
 }
