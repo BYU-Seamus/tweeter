@@ -8,7 +8,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { fab } from "@fortawesome/free-brands-svg-icons";
 import { LoginPresenter } from "../../src/presenter/Auth/LoginPresenter";
 
-import { anything, instance, mock, verify } from "@typestrong/ts-mockito";
+import { instance, mock, verify } from "@typestrong/ts-mockito";
 
 library.add(fab);
 
