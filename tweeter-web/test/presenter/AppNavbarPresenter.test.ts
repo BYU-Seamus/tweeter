@@ -1,7 +1,7 @@
 import { AuthToken } from "tweeter-shared";
-import { AppNavbarObserver, AppNavbarPresenter } from "../../../src/presenter/Auth/AppNavbarPresenter"
+import { AppNavbarObserver, AppNavbarPresenter } from "../../src/presenter/Auth/AppNavbarPresenter"
 import { anything, instance, mock, spy, verify, when } from "@typestrong/ts-mockito";
-import { UserService } from "../../../src/model.service/UserService";
+import { UserService } from "../../src/model.service/UserService";
 
 describe("AppNavbarPresenter", () => {
   let mockAppNavbarObserver: AppNavbarObserver;

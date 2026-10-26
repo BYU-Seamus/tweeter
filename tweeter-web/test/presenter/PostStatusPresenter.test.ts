@@ -1,8 +1,7 @@
-import { AuthToken, Status, User } from "tweeter-shared";
-import { PostStatusObserver, PostStatusPresenter } from "../../../src/presenter/PostStatusPresenter";
+import { AuthToken, User } from "tweeter-shared";
+import { PostStatusObserver, PostStatusPresenter } from "../../src/presenter/PostStatusPresenter";
 import { anything, capture, instance, mock, spy, verify, when } from "@typestrong/ts-mockito";
-import { UserService } from "../../../src/model.service/UserService";
-import { StatusService } from "../../../src/model.service/StatusService";
+import { StatusService } from "../../src/model.service/StatusService";
 
 describe("PostStatusPresenter", () => {
   let mockPostStatusObserver: PostStatusObserver;
