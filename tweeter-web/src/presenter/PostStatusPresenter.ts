@@ -8,13 +8,13 @@ export interface PostStatusObserver extends MessageObserver, LoadingObserver {
 }
 
 export class PostStatusPresenter extends LoadingPresenter<PostStatusObserver> {
-  private statusService: StatusService;
+  private _statusService: StatusService;
 
   public constructor(
     observer: PostStatusObserver
   ) {
     super(observer);
-    this.statusService = new StatusService();
+    this._statusService = new StatusService();
   }
   public async submitPost(
     post: string,
@@ -42,5 +42,9 @@ export class PostStatusPresenter extends LoadingPresenter<PostStatusObserver> {
 
   public clearPost() {
     this.observer.setPost("");
+  }
+
+  public get statusService(): StatusService {
+    return this._statusService;
   }
 }
