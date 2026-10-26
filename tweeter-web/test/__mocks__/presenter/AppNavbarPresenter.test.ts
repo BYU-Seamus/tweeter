@@ -9,9 +9,11 @@ describe("AppNavbarPresenter", () => {
   let mockService: UserService;
 
   const authToken = new AuthToken("abc123", Date.now());
+  const messageId: string = "messageId123";
   beforeEach(() => {
     mockAppNavbarObserver = mock<AppNavbarObserver>();
     const mockAppNavbarObserverInstance = instance(mockAppNavbarObserver);
+    when(mockAppNavbarObserver.displayInfoMessage(anything(), 0)).thenReturn(messageId);
 
     const appNavbarPresenterSpy = spy(new AppNavbarPresenter(mockAppNavbarObserverInstance));
     appNavbarPresenter = instance(appNavbarPresenterSpy);
@@ -33,9 +35,11 @@ describe("AppNavbarPresenter", () => {
   it("tells the view to clear the info message that was displayed previously, clear the user info, and navigate to the login page when logout is successful", async () => {
     await appNavbarPresenter.logOut(authToken);
 
-    verify(mockAppNavbarObserver.deleteMessage(anything())).once();
+    verify(mockAppNavbarObserver.deleteMessage(messageId)).once();
     verify(mockAppNavbarObserver.clearUserInfo()).once();
     verify(mockAppNavbarObserver.navigate("/login")).once();
+
+    verify(mockAppNavbarObserver.displayErrorMessage(anything())).never();
   });
 
   it("tells the view to display an error message and does not tell it to clear the info message, clear the user info or navigate to the login page when logout is unsuccessful", async () => {
