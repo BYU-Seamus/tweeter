@@ -36,7 +36,7 @@ describe("PostStatusPresenter", () => {
 
     const [token, status] = capture(mockService.postStatus).last();
 
-    expect(token).toEqual(token);
+    expect(token).toEqual(authToken);
     expect(status.post).toEqual(post);
     expect(status.user).toEqual(user);
   });
