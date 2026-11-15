@@ -30,3 +30,8 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Tool: OpenAI Codex
 - Task: feat: validate Lambda requests and delegate user operations to server services
 - Review: TODO (student review pending)
+
+## 2026-11-15: tweeter-server/src/service/FollowService.ts, tweeter-server/src/handler/FollowHandlers.ts, tweeter-server/src/lambda.ts
+- Tool: OpenAI Codex
+- Task: feat: implement paginated follow and count Lambda operations
+- Review: TODO (student review pending)
