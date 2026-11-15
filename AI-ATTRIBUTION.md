@@ -60,3 +60,8 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Tool: OpenAI Codex
 - Task: feat: reconstruct feed and story domain objects in the server facade
 - Review: TODO (student review pending)
+
+## 2026-11-15: tweeter-web/src/model.service/UserService.ts, tweeter-web/src/model.service/FollowService.ts, tweeter-web/src/model.service/StatusService.ts, tweeter-web/src/index.tsx, tweeter-web/.env.example
+- Tool: OpenAI Codex
+- Task: refactor: route every client service through the network facade
+- Review: TODO (student review pending)

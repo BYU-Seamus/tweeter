@@ -1,15 +1,18 @@
-import { AuthToken, Status, FakeData } from "tweeter-shared";
+// AI-assisted: see AI-ATTRIBUTION.md
+import { ServerFacade } from "../network/ServerFacade";
+import { AuthToken, Status } from "tweeter-shared";
 import { Service } from "./Service";
 
 export class StatusService implements Service {
+  public constructor(private readonly serverFacade = new ServerFacade()) {}
+
   public async loadMoreFeedItems(
     authToken: AuthToken,
     userAlias: string,
     pageSize: number,
     lastItem: Status | null
   ): Promise<[Status[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfStatuses(lastItem, pageSize);
+    return this.serverFacade.loadMoreFeedItems({ authToken: authToken.dto, userAlias, pageSize, lastItem: lastItem?.dto ?? null });
   }
 
   public async loadMoreStoryItems(
@@ -18,17 +21,13 @@ export class StatusService implements Service {
     pageSize: number,
     lastItem: Status | null
   ): Promise<[Status[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfStatuses(lastItem, pageSize);
+    return this.serverFacade.loadMoreStoryItems({ authToken: authToken.dto, userAlias, pageSize, lastItem: lastItem?.dto ?? null });
   }
 
   public async postStatus(
     authToken: AuthToken,
     newStatus: Status,
   ): Promise<void> {
-    // Pause so we can see the logging out message. Remove when connected to the server
-    await new Promise((f) => setTimeout(f, 2000));
-
-    // TODO: Call the server to post the status
+    await this.serverFacade.postStatus({ authToken: authToken.dto, status: newStatus.dto });
   }
 }

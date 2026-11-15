@@ -1,15 +1,18 @@
-import { AuthToken, FakeData, User } from "tweeter-shared";
+// AI-assisted: see AI-ATTRIBUTION.md
+import { ServerFacade } from "../network/ServerFacade";
+import { AuthToken, User } from "tweeter-shared";
 import { Service } from "./Service";
 
 export class FollowService implements Service {
+  public constructor(private readonly serverFacade = new ServerFacade()) {}
+
   public async loadMoreFollowers(
     authToken: AuthToken,
     userAlias: string,
     pageSize: number,
     lastFollower: User | null
   ): Promise<[User[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfUsers(lastFollower, pageSize, userAlias);
+    return this.serverFacade.loadMoreFollowers({ authToken: authToken.dto, userAlias, pageSize, lastItem: lastFollower?.dto ?? null });
   }
 
   public async loadMoreFollowees(
@@ -18,8 +21,7 @@ export class FollowService implements Service {
     pageSize: number,
     lastFollowee: User | null
   ): Promise<[User[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfUsers(lastFollowee, pageSize, userAlias);
+    return this.serverFacade.loadMoreFollowees({ authToken: authToken.dto, userAlias, pageSize, lastItem: lastFollowee?.dto ?? null });
   }
 
   public async getIsFollowerStatus(
@@ -27,54 +29,35 @@ export class FollowService implements Service {
     user: User,
     selectedUser: User,
   ): Promise<boolean> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.isFollower();
+    return this.serverFacade.getIsFollowerStatus({ authToken: authToken.dto, followerAlias: user.alias, userAlias: selectedUser.alias });
   }
 
   public async getFolloweeCount(
     authToken: AuthToken,
     user: User,
   ): Promise<number> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getFolloweeCount(user.alias);
+    return this.serverFacade.getFolloweeCount({ authToken: authToken.dto, userAlias: user.alias });
   }
 
   public async getFollowerCount(
     authToken: AuthToken,
     user: User,
   ): Promise<number> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getFollowerCount(user.alias);
+    return this.serverFacade.getFollowerCount({ authToken: authToken.dto, userAlias: user.alias });
   }
 
   public async follow(
     authToken: AuthToken,
     userToFollow: User,
   ): Promise<[followerCount: number, followeeCount: number]> {
-    // Pause so we can see the follow message. Remove when connected to the server
-    await new Promise((f) => setTimeout(f, 2000));
-
-    // TODO: Call the server
-
-    const followerCount = await this.getFollowerCount(authToken, userToFollow);
-    const followeeCount = await this.getFolloweeCount(authToken, userToFollow);
-
-    return [followerCount, followeeCount];
+    return this.serverFacade.follow({ authToken: authToken.dto, userAlias: userToFollow.alias });
   }
 
   public async unfollow(
     authToken: AuthToken,
     userToUnfollow: User,
   ): Promise<[followerCount: number, followeeCount: number]> {
-    // Pause so we can see the unfollow message. Remove when connected to the server
-    await new Promise((f) => setTimeout(f, 2000));
-
-    // TODO: Call the server
-
-    const followerCount = await this.getFollowerCount(authToken, userToUnfollow);
-    const followeeCount = await this.getFolloweeCount(authToken, userToUnfollow);
-
-    return [followerCount, followeeCount];
+    return this.serverFacade.unfollow({ authToken: authToken.dto, userAlias: userToUnfollow.alias });
   }
 
 }
