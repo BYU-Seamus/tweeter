@@ -2,6 +2,7 @@
 import {
   AuthResponse, AuthToken, AuthenticatedRequest, Endpoints, LoginRequest,
   RegisterRequest, TweeterResponse, User, UserRequest, UserResponse,
+  Status, StatusDto, PagedStatusRequest, PostStatusRequest,
   CountResponse, FollowResponse, IsFollowerRequest, IsFollowerResponse, PagedResponse, PagedUserRequest, UserDto,
 } from "tweeter-shared";
 import { ClientCommunicator } from "./ClientCommunicator";
@@ -63,4 +64,17 @@ export class ServerFacade {
     return [response.followerCount, response.followeeCount];
   }
 
+  public async loadMoreFeedItems(request: PagedStatusRequest): Promise<[Status[], boolean]> {
+    const response = await this.communicator.doPost<PagedStatusRequest, PagedResponse<StatusDto>>(request, Endpoints.feed);
+    return [response.items.map(dto => Status.fromDto(dto)), response.hasMore];
+  }
+
+  public async loadMoreStoryItems(request: PagedStatusRequest): Promise<[Status[], boolean]> {
+    const response = await this.communicator.doPost<PagedStatusRequest, PagedResponse<StatusDto>>(request, Endpoints.story);
+    return [response.items.map(dto => Status.fromDto(dto)), response.hasMore];
+  }
+
+  public async postStatus(request: PostStatusRequest): Promise<void> {
+    await this.communicator.doPost<PostStatusRequest, TweeterResponse>(request, Endpoints.postStatus);
+  }
 }
