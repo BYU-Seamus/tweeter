@@ -120,3 +120,8 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Tool: OpenAI Codex
 - Task: docs: diagram successful status posting across client and AWS objects
 - Review: TODO (student review pending)
+
+## 2026-11-15: docs/milestone-3/render-sequence.py, docs/milestone-3/post-status-sequence.pdf
+- Tool: OpenAI Codex
+- Task: fix: keep sequence diagram message labels within page margins
+- Review: TODO (student review pending)

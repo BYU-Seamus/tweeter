@@ -80,6 +80,7 @@ def arrow(a,b,y,label,kind):
     if kind=='call':path.close()
     c.drawPath(path,stroke=1,fill=1 if kind=='call' else 0)
     c.setFillColor(navy);c.setFont('Helvetica',10.2)
+    labelx = min(labelx, W-38-stringWidth(label, "Helvetica", 10.2))
     c.drawString(labelx,y+8,label)
 
 for i,(a,b,label,kind) in enumerate(events):
