@@ -50,3 +50,15 @@ describe("Lambda validation and DTO boundaries", () => {
     expect(Status.fromDto(status.dto).equals(status)).toBe(true);
   });
 });
+
+it("maps unexpected service exceptions without exposing their details", async () => {
+  const { handler } = await import("../src/handler/Validation");
+  const log = jest.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    const operation = handler(() => {}, async () => { throw new Error("private implementation detail"); });
+    await expect(operation({})).rejects.toThrow("[internal-server-error] Server operation failed");
+    expect(log).toHaveBeenCalledWith("Server operation failed", "Error");
+  } finally {
+    log.mockRestore();
+  }
+});
