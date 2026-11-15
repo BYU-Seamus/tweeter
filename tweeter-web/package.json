@@ -27,7 +27,8 @@
     "build": "tsc && vite build",
     "serve": "vite preview",
     "reload": "npm run build && npm run serve",
-    "test": "jest --passWithNoTests"
+    "test": "jest --passWithNoTests --testPathIgnorePatterns=/test/integration/",
+    "test:integration": "jest --runInBand --testPathIgnorePatterns=/node_modules/ --testMatch=\"**/test/integration/**/*.test.ts\" --config=jest.integration.json"
   },
   "eslintConfig": {
     "extends": [

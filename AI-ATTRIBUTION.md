@@ -90,3 +90,8 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Tool: OpenAI Codex
 - Task: fix: use the browser global type in client transport tests
 - Review: TODO (student review pending)
+
+## 2026-11-15: tweeter-web/test/integration/Milestone3.test.ts, tweeter-web/jest.integration.json, tweeter-web/package.json, tweeter-shared/src/model/net/Endpoints.ts, tweeter-shared/src/model/net/TweeterRequest.ts, tweeter-shared/src/model/net/TweeterResponse.ts
+- Tool: OpenAI Codex
+- Task: test: add live facade and story service integration tests against AWS
+- Review: TODO (student review pending)

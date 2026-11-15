@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { AuthTokenDto, UserDto } from "../dto/DomainDto";
 
 export interface TweeterResponse { success: boolean; message?: string; }

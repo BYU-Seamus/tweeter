@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 export const Endpoints = {
   register: "/user/register",
   login: "/user/login",

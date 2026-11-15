@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { AuthTokenDto, StatusDto, UserDto } from "../dto/DomainDto";
 
 export interface TweeterRequest {}
