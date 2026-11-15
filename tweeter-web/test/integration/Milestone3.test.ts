@@ -7,11 +7,11 @@ import { StatusService } from "../../src/model.service/StatusService";
 
 // These tests deliberately use real fetch and deployed AWS resources, without mocks.
 const url = process.env.TWEETER_SERVER_URL;
-const live = url ? describe : describe.skip;
+if (!url) { throw new Error("Set TWEETER_SERVER_URL to run the live integration tests"); }
 const facade = new ServerFacade(new ClientCommunicator(url ?? ""));
 const token = new AuthToken("milestone-3-test-session", 1);
 
-live("Milestone 3 live integration", () => {
+describe("Milestone 3 live integration", () => {
   jest.setTimeout(30000);
   it("registers and reconstructs Allen Anderson plus the auth token", async () => {
     const [user, authToken] = await facade.register({ firstName: "Test", lastName: "User", alias: "@integration", password: "dummy-password", imageStringBase64: "aQ==", imageFileExtension: "png" });

@@ -95,3 +95,8 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Tool: OpenAI Codex
 - Task: test: add live facade and story service integration tests against AWS
 - Review: TODO (student review pending)
+
+## 2026-11-15: tweeter-server/scripts/smoke-test.mjs, tweeter-web/test/integration/Milestone3.test.ts
+- Tool: OpenAI Codex
+- Task: test: exercise all deployed endpoints and CORS success and error paths
+- Review: TODO (student review pending)
