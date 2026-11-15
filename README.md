@@ -1,6 +1,19 @@
 # Tweeter-Web
 
-A starter project for the Tweeter Web application.
+A Tweeter client and server implementation for BYU CS 340.
+
+Milestone 3 adds the shared DTO/API contracts, client network facade, 14 AWS Lambda
+features, and an API Gateway REST API returning server-side dummy data.
+
+- [Learn the implementation](docs/milestone-3/README.md)
+- [Build, test, deploy, and submit](docs/milestone-3/RUNBOOK.md)
+- [Exported Swagger](docs/milestone-3/swagger.json)
+- [Status-post sequence diagram](docs/milestone-3/post-status-sequence.pdf)
+- [AI attribution and pending student review](AI-ATTRIBUTION.md)
+
+From the root: `npm ci`, `npm run build`, `npm test`, then
+`npm start --workspace=tweeter-web`. The checked-in client environment points to
+the deployed milestone backend; see the runbook for live tests and overrides.
 
 ## Setting Up the Project
 

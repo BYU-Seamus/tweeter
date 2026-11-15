@@ -4,7 +4,7 @@ Codex was asked to implement Milestone 3 after an approved plan and prepare teac
 materials. Generated work must be reviewed and understood before submission.
 `Review: TODO` means student review is pending; agent checks do not substitute for it.
 No student review, multi-day development, or submission is claimed by this log.
-Entries below are recorded with the actual execution date for each bounded task.
+Entries below use the actual UTC execution date for each bounded task (local Mountain time may be the previous date).
 
 ## 2026-11-15: docs/milestone-3/PLAN.md
 - Tool: OpenAI Codex
@@ -16,7 +16,7 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Task: feat: add explicit DTO conversions for users statuses and auth tokens
 - Review: TODO (student review pending)
 
-## 2026-11-15: tweeter-shared/src/model/net, tweeter-shared/src/index.ts
+## 2026-11-15: tweeter-shared/src/model/net/Endpoints.ts (new file), tweeter-shared/src/model/net/TweeterRequest.ts (new file), tweeter-shared/src/model/net/TweeterResponse.ts (new file), tweeter-shared/src/index.ts
 - Tool: OpenAI Codex
 - Task: feat: define shared request response and endpoint contracts
 - Review: TODO (student review pending)
@@ -139,4 +139,9 @@ Entries below are recorded with the actual execution date for each bounded task.
 ## 2026-11-15: docs/milestone-3/RUNBOOK.md
 - Tool: OpenAI Codex
 - Task: docs: add reproducible run deploy test and submission instructions
+- Review: TODO (student review pending)
+
+## 2026-11-15: README.md, AI-ATTRIBUTION.md, docs/milestone-3/VERIFICATION.md
+- Tool: OpenAI Codex
+- Task: docs: record verification evidence and link milestone learning materials
 - Review: TODO (student review pending)
