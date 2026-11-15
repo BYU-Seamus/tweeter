@@ -150,3 +150,8 @@ Entries below use the actual UTC execution date for each bounded task (local Mou
 - Tool: OpenAI Codex
 - Task: build: preserve generated PDF artifacts as binary files in Git
 - Review: TODO (student review pending)
+
+## 2026-11-15: docs/milestone-3/VERIFICATION.md
+- Tool: OpenAI Codex
+- Task: feat: complete milestone 3 API implementation and submission materials
+- Review: TODO (student review pending)

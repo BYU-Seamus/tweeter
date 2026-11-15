@@ -55,3 +55,10 @@ The private deployment bucket is separate from the application stack.
 
 The two pre-existing test-file cleanups and tweeter-seamus-morrison.zip were not
 staged or committed. The new source archive is created from the milestone-3 tag.
+
+## Completion marker
+
+The implementation completion commit is tagged `milestone-3`, matching the existing
+milestone-1/2a/2b tag convention. The source archive is generated from that tag after
+all implementation and documentation commits. Student review and browser passoff
+are deliberately not represented as completed by this marker.
