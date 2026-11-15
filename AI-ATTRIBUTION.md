@@ -110,3 +110,8 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Tool: OpenAI Codex
 - Task: chore: configure the client to use the deployed milestone 3 API
 - Review: TODO (student review pending)
+
+## 2026-11-15: tweeter-server/scripts/generate-template.py, tweeter-server/template.yaml
+- Tool: OpenAI Codex
+- Task: fix: preserve cursor and nullable user schemas in API Gateway exports
+- Review: TODO (student review pending)

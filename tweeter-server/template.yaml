@@ -2252,11 +2252,7 @@
                   "maximum": 100
                 },
                 "lastItem": {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/UserDto"
-                    }
-                  ],
+                  "$ref": "#/definitions/UserDto",
                   "x-nullable": true
                 }
               },
@@ -2265,7 +2261,8 @@
                 "userAlias",
                 "pageSize",
                 "lastItem"
-              ]
+              ],
+              "description": "Send lastItem as null for the first page, otherwise the last returned item DTO."
             },
             "PagedStatusRequest": {
               "type": "object",
@@ -2283,11 +2280,7 @@
                   "maximum": 100
                 },
                 "lastItem": {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/StatusDto"
-                    }
-                  ],
+                  "$ref": "#/definitions/StatusDto",
                   "x-nullable": true
                 }
               },
@@ -2296,7 +2289,8 @@
                 "userAlias",
                 "pageSize",
                 "lastItem"
-              ]
+              ],
+              "description": "Send lastItem as null for the first page, otherwise the last returned item DTO."
             },
             "PostStatusRequest": {
               "type": "object",
@@ -2359,11 +2353,7 @@
                   "type": "string"
                 },
                 "user": {
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/UserDto"
-                    }
-                  ],
+                  "$ref": "#/definitions/UserDto",
                   "x-nullable": true
                 }
               },

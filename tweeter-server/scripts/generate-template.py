@@ -42,10 +42,10 @@ def response(properties):
 
 def nullable(name):
     # Swagger 2.0 cannot describe null with a union; x-nullable documents it.
-    return {'allOf': [ref(name)], 'x-nullable': True}
+    return {**ref(name), 'x-nullable': True}
 
 def paged(kind):
-    return obj({**user_request, 'pageSize': {'type': 'integer', 'minimum': 1, 'maximum': 100}, 'lastItem': nullable(kind)})
+    return {**obj({**user_request, 'pageSize': {'type': 'integer', 'minimum': 1, 'maximum': 100}, 'lastItem': nullable(kind)}), 'description': 'Send lastItem as null for the first page, otherwise the last returned item DTO.'}
 
 def paged_response(kind):
     return response({'items': {'type': 'array', 'items': ref(kind)}, 'hasMore': boolean})
