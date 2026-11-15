@@ -10,3 +10,6 @@ export { AuthToken } from "./model/domain/AuthToken";
 export { FakeData } from "./util/FakeData";
 
 export type { UserDto, StatusDto, AuthTokenDto } from "./model/dto/DomainDto";
+export type { TweeterRequest, AuthenticatedRequest, LoginRequest, RegisterRequest, UserRequest, IsFollowerRequest, PagedRequest, PagedUserRequest, PagedStatusRequest, PostStatusRequest } from "./model/net/TweeterRequest";
+export type { TweeterResponse, AuthResponse, UserResponse, PagedResponse, CountResponse, IsFollowerResponse, FollowResponse } from "./model/net/TweeterResponse";
+export { Endpoints } from "./model/net/Endpoints";
