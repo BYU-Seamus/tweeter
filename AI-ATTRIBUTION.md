@@ -135,3 +135,8 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Tool: OpenAI Codex
 - Task: test: ensure unexpected server failures do not disclose internal details
 - Review: TODO (student review pending)
+
+## 2026-11-15: docs/milestone-3/RUNBOOK.md
+- Tool: OpenAI Codex
+- Task: docs: add reproducible run deploy test and submission instructions
+- Review: TODO (student review pending)
