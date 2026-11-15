@@ -1,3 +1,5 @@
+// AI-assisted: see AI-ATTRIBUTION.md on the docs branch.
+import { AuthTokenDto } from "../dto/DomainDto";
 import { v4 as uuid } from "uuid";
 export class AuthToken {
   private _token: string;
@@ -47,6 +49,14 @@ export class AuthToken {
 
   public set timestamp(value: number) {
     this._timestamp = value;
+  }
+
+  public get dto(): AuthTokenDto {
+    return { token: this.token, timestamp: this.timestamp };
+  }
+
+  public static fromDto(dto: AuthTokenDto): AuthToken {
+    return new AuthToken(dto.token, dto.timestamp);
   }
 
   public static fromJson(json: string | null | undefined): AuthToken | null {
