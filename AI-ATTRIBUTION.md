@@ -105,3 +105,8 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Tool: OpenAI Codex
 - Task: docs: explain milestone 3 layers data flow and passoff review exercises
 - Review: TODO (student review pending)
+
+## 2026-11-15: tweeter-web/.env
+- Tool: OpenAI Codex
+- Task: chore: configure the client to use the deployed milestone 3 API
+- Review: TODO (student review pending)
