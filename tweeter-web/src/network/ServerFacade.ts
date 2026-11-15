@@ -2,6 +2,7 @@
 import {
   AuthResponse, AuthToken, AuthenticatedRequest, Endpoints, LoginRequest,
   RegisterRequest, TweeterResponse, User, UserRequest, UserResponse,
+  CountResponse, FollowResponse, IsFollowerRequest, IsFollowerResponse, PagedResponse, PagedUserRequest, UserDto,
 } from "tweeter-shared";
 import { ClientCommunicator } from "./ClientCommunicator";
 import { getServerUrl } from "./ServerConfig";
@@ -27,4 +28,39 @@ export class ServerFacade {
     const response = await this.communicator.doPost<UserRequest, UserResponse>(request, Endpoints.getUser);
     return response.user === null ? null : User.fromDto(response.user);
   }
+  public async loadMoreFollowers(request: PagedUserRequest): Promise<[User[], boolean]> {
+    const response = await this.communicator.doPost<PagedUserRequest, PagedResponse<UserDto>>(request, Endpoints.followers);
+    return [response.items.map(dto => User.fromDto(dto)), response.hasMore];
+  }
+
+  public async loadMoreFollowees(request: PagedUserRequest): Promise<[User[], boolean]> {
+    const response = await this.communicator.doPost<PagedUserRequest, PagedResponse<UserDto>>(request, Endpoints.followees);
+    return [response.items.map(dto => User.fromDto(dto)), response.hasMore];
+  }
+
+  public async getFollowerCount(request: UserRequest): Promise<number> {
+    const response = await this.communicator.doPost<UserRequest, CountResponse>(request, Endpoints.followerCount);
+    return response.count;
+  }
+
+  public async getFolloweeCount(request: UserRequest): Promise<number> {
+    const response = await this.communicator.doPost<UserRequest, CountResponse>(request, Endpoints.followeeCount);
+    return response.count;
+  }
+
+  public async getIsFollowerStatus(request: IsFollowerRequest): Promise<boolean> {
+    const response = await this.communicator.doPost<IsFollowerRequest, IsFollowerResponse>(request, Endpoints.isFollower);
+    return response.isFollower;
+  }
+
+  public async follow(request: UserRequest): Promise<[number, number]> {
+    const response = await this.communicator.doPost<UserRequest, FollowResponse>(request, Endpoints.follow);
+    return [response.followerCount, response.followeeCount];
+  }
+
+  public async unfollow(request: UserRequest): Promise<[number, number]> {
+    const response = await this.communicator.doPost<UserRequest, FollowResponse>(request, Endpoints.unfollow);
+    return [response.followerCount, response.followeeCount];
+  }
+
 }

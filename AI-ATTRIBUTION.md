@@ -50,3 +50,8 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Tool: OpenAI Codex
 - Task: feat: add server facade methods for user and session requests
 - Review: TODO (student review pending)
+
+## 2026-11-15: tweeter-web/src/network/ServerFacade.ts
+- Tool: OpenAI Codex
+- Task: feat: add follow pagination count and relationship facade methods
+- Review: TODO (student review pending)
