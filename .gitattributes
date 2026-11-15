@@ -1,0 +1,3 @@
+# AI-assisted: see AI-ATTRIBUTION.md
+# PDF bytes and cross-reference offsets must never be normalized as text.
+*.pdf binary
