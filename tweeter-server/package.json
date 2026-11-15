@@ -1,0 +1,29 @@
+{
+  "name": "tweeter-server",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc && esbuild src/lambda.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/lambda.js",
+    "test": "jest --runInBand",
+    "package": "npm run build && python3 scripts/package.py"
+  },
+  "dependencies": {
+    "tweeter-shared": "file:../tweeter-shared"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.0.2",
+    "@types/aws-lambda": "^8.10.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.1",
+    "@types/jest": "^29.5.8",
+    "@types/node": "^22.0.0"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "testMatch": [
+      "<rootDir>/test/**/*.test.ts"
+    ]
+  }
+}

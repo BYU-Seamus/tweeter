@@ -20,3 +20,8 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Tool: OpenAI Codex
 - Task: feat: define shared request response and endpoint contracts
 - Review: TODO (student review pending)
+
+## 2026-11-15: package.json, package-lock.json, tweeter-server/package.json, tweeter-server/tsconfig.json, tweeter-server/src/lambda.ts, .gitignore
+- Tool: OpenAI Codex
+- Task: feat: add the tweeter-server workspace and bundled Lambda build
+- Review: TODO (student review pending)

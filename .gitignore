@@ -24,3 +24,11 @@ yarn-error.log*
 
 /dist
 project.org
+
+# Workspace build/deployment artifacts
+**/dist/
+**/node_modules/
+**/coverage/
+**/.aws-sam/
+tweeter-server/artifacts/
+output/

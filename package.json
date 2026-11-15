@@ -3,12 +3,17 @@
   "version": "1.0.0",
   "workspaces": [
     "tweeter-shared",
-    "tweeter-web"
+    "tweeter-web",
+    "tweeter-server"
   ],
   "author": "JWilkerson",
   "license": "ISC",
   "dependencies": {
     "rimraf": "^5.0.5",
     "vite-plugin-dts": "^3.7.3"
+  },
+  "scripts": {
+    "build": "npm run build -w tweeter-shared && npm run build -w tweeter-server && npm run build -w tweeter-web",
+    "test": "npm test -w tweeter-web -- --runInBand && npm test -w tweeter-server -- --runInBand"
   }
 }
