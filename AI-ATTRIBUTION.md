@@ -70,3 +70,8 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Tool: OpenAI Codex
 - Task: feat: define 14 documented REST API integrations and scoped Lambda resources
 - Review: TODO (student review pending)
+
+## 2026-11-15: tweeter-server/scripts/package.py, tweeter-server/scripts/deploy.sh
+- Tool: OpenAI Codex
+- Task: build: package self-contained Lambda code and automate SAM deployment
+- Review: TODO (student review pending)
