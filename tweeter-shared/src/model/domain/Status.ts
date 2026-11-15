@@ -1,3 +1,5 @@
+// AI-assisted: see AI-ATTRIBUTION.md
+import { StatusDto } from "../dto/DomainDto";
 import { PostSegment, Type } from "./PostSegment";
 import { User } from "./User";
 import { format } from "date-fns";
@@ -196,6 +198,14 @@ export class Status {
       this._timestamp === other._timestamp &&
       this._post === other.post
     );
+  }
+
+  public get dto(): StatusDto {
+    return { post: this.post, user: this.user.dto, timestamp: this.timestamp };
+  }
+
+  public static fromDto(dto: StatusDto): Status {
+    return new Status(dto.post, User.fromDto(dto.user), dto.timestamp);
   }
 
   public static fromJson(json: string | null | undefined): Status | null {

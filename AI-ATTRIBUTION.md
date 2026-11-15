@@ -10,3 +10,8 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Tool: OpenAI Codex
 - Task: docs: record milestone 3 plan and start AI attribution log
 - Review: TODO (student review pending)
+
+## 2026-11-15: tweeter-shared/src/model/dto/DomainDto.ts, tweeter-shared/src/model/domain/User.ts, tweeter-shared/src/model/domain/Status.ts, tweeter-shared/src/model/domain/AuthToken.ts, tweeter-shared/src/index.ts
+- Tool: OpenAI Codex
+- Task: feat: add explicit DTO conversions for users statuses and auth tokens
+- Review: TODO (student review pending)
