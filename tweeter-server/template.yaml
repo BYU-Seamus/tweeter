@@ -1,0 +1,2682 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Transform": "AWS::Serverless-2016-10-31",
+  "Description": "Tweeter M3: 14 Lambda handlers behind a documented REST API, with server-only dummy data.",
+  "Metadata": {
+    "AWSToolsMetrics": {
+      "AWSAgentToolkit": "aws-cloudformation@3"
+    }
+  },
+  "Globals": {
+    "Function": {
+      "Runtime": "nodejs22.x",
+      "CodeUri": "artifacts/lambda.zip",
+      "Timeout": 10,
+      "MemorySize": 128
+    }
+  },
+  "Resources": {
+    "RegisterFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.register",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/user/register",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "RegisterFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${RegisterFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "LoginFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.login",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/user/login",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "LoginFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${LoginFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "LogoutFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.logout",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/user/logout",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "LogoutFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${LogoutFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "GetUserFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.getUser",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/user/get",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "GetUserFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${GetUserFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "FollowersFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.followers",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/follower/list",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "FollowersFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${FollowersFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "FolloweesFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.followees",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/followee/list",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "FolloweesFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${FolloweesFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "FollowerCountFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.followerCount",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/follower/count",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "FollowerCountFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${FollowerCountFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "FolloweeCountFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.followeeCount",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/followee/count",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "FolloweeCountFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${FolloweeCountFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "IsFollowerFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.isFollower",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/follow/is-follower",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "IsFollowerFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${IsFollowerFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "FollowFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.follow",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/follow/create",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "FollowFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${FollowFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "UnfollowFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.unfollow",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/follow/delete",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "UnfollowFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${UnfollowFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "FeedFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.feed",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/status/feed",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "FeedFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${FeedFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "StoryFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.story",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/status/story",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "StoryFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${StoryFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "PostStatusFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "One Lambda per milestone feature; delegates to a server service.",
+          "must": "Return DTOs and keep FakeData on the server."
+        }
+      },
+      "Properties": {
+        "Handler": "lambda.postStatus",
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole",
+            "Arn"
+          ]
+        },
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/status/post",
+              "Method": "POST"
+            }
+          }
+        }
+      }
+    },
+    "PostStatusFunctionLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep short-lived diagnostic logs without storing request bodies.",
+          "must": "Retain logs on stack deletion."
+        }
+      },
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${PostStatusFunction}"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "LambdaRole": {
+      "Type": "AWS::IAM::Role",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Dummy-data Lambdas need logging only, with no database or storage permissions.",
+          "must": "Do not add FullAccess policies."
+        }
+      },
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "WriteFeatureLogs",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-*:*"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "TweeterApi": {
+      "Type": "AWS::Serverless::Api",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "REST API matches the course direct-integration examples and Swagger export.",
+          "must": "Preserve 14 documented POST methods and error CORS."
+        }
+      },
+      "Properties": {
+        "StageName": "prod",
+        "EndpointConfiguration": "REGIONAL",
+        "DefinitionBody": {
+          "swagger": "2.0",
+          "info": {
+            "title": "Tweeter Milestone 3 API",
+            "version": "1.0.0",
+            "description": "All 14 milestone 3 features. Tokens are carried in JSON bodies. Dummy data is not persisted."
+          },
+          "schemes": [
+            "https"
+          ],
+          "paths": {
+            "/user/register": {
+              "post": {
+                "operationId": "register",
+                "summary": "register",
+                "description": "Register a user with dummy credentials and return the dummy user and auth token.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/RegisterRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/AuthResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${RegisterFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/user/login": {
+              "post": {
+                "operationId": "login",
+                "summary": "login",
+                "description": "Log in with nonempty credentials and return the dummy user and auth token.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/LoginRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/AuthResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LoginFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/user/logout": {
+              "post": {
+                "operationId": "logout",
+                "summary": "logout",
+                "description": "Acknowledge logout; persistent session invalidation is added in milestone 4A.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/AuthenticatedRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LogoutFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/user/get": {
+              "post": {
+                "operationId": "getUser",
+                "summary": "getUser",
+                "description": "Look up a dummy user by alias; return null if the alias is unknown.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/UserRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/UserResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetUserFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/follower/list": {
+              "post": {
+                "operationId": "followers",
+                "summary": "followers",
+                "description": "Return a cursor-based page of dummy followers and a hasMore flag.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/PagedUserRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/PagedUserResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FollowersFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/followee/list": {
+              "post": {
+                "operationId": "followees",
+                "summary": "followees",
+                "description": "Return a cursor-based page of dummy followees and a hasMore flag.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/PagedUserRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/PagedUserResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FolloweesFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/follower/count": {
+              "post": {
+                "operationId": "followerCount",
+                "summary": "followerCount",
+                "description": "Return the dummy follower count, an integer between 1 and 10.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/UserRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/CountResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FollowerCountFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/followee/count": {
+              "post": {
+                "operationId": "followeeCount",
+                "summary": "followeeCount",
+                "description": "Return the dummy followee count, an integer between 1 and 10.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/UserRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/CountResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FolloweeCountFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/follow/is-follower": {
+              "post": {
+                "operationId": "isFollower",
+                "summary": "isFollower",
+                "description": "Return the dummy following relationship between followerAlias and userAlias.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/IsFollowerRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/IsFollowerResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${IsFollowerFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/follow/create": {
+              "post": {
+                "operationId": "follow",
+                "summary": "follow",
+                "description": "Acknowledge following a user and return dummy follower and followee counts.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/UserRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/FollowResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FollowFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/follow/delete": {
+              "post": {
+                "operationId": "unfollow",
+                "summary": "unfollow",
+                "description": "Acknowledge unfollowing a user and return dummy follower and followee counts.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/UserRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/FollowResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UnfollowFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/status/feed": {
+              "post": {
+                "operationId": "feed",
+                "summary": "feed",
+                "description": "Return a cursor-based page of dummy feed statuses and a hasMore flag.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/PagedStatusRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/PagedStatusResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FeedFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/status/story": {
+              "post": {
+                "operationId": "story",
+                "summary": "story",
+                "description": "Return a cursor-based page of dummy story statuses and a hasMore flag.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/PagedStatusRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/PagedStatusResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${StoryFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "/status/post": {
+              "post": {
+                "operationId": "postStatus",
+                "summary": "postStatus",
+                "description": "Acknowledge a valid status post; milestone 3 does not persist posts.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/PostStatusRequest"
+                    }
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Internal server error",
+                    "headers": {
+                      "Access-Control-Allow-Origin": {
+                        "type": "string"
+                      }
+                    },
+                    "schema": {
+                      "$ref": "#/definitions/TweeterResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${PostStatusFunction.Arn}/invocations"
+                  },
+                  "passthroughBehavior": "never",
+                  "requestTemplates": {
+                    "application/json": "$input.json('$')"
+                  },
+                  "responses": {
+                    "default": {
+                      "statusCode": "200",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      }
+                    },
+                    ".*bad-request.*": {
+                      "statusCode": "400",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+                      }
+                    },
+                    "^(?!.*bad-request).*.+": {
+                      "statusCode": "500",
+                      "responseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'"
+                      },
+                      "responseTemplates": {
+                        "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "definitions": {
+            "UserDto": {
+              "type": "object",
+              "properties": {
+                "firstName": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "lastName": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "alias": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "imageUrl": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "firstName",
+                "lastName",
+                "alias",
+                "imageUrl"
+              ]
+            },
+            "AuthTokenDto": {
+              "type": "object",
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "timestamp": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "token",
+                "timestamp"
+              ]
+            },
+            "StatusDto": {
+              "type": "object",
+              "properties": {
+                "post": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "user": {
+                  "$ref": "#/definitions/UserDto"
+                },
+                "timestamp": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "post",
+                "user",
+                "timestamp"
+              ]
+            },
+            "AuthenticatedRequest": {
+              "type": "object",
+              "properties": {
+                "authToken": {
+                  "$ref": "#/definitions/AuthTokenDto"
+                }
+              },
+              "required": [
+                "authToken"
+              ]
+            },
+            "LoginRequest": {
+              "type": "object",
+              "properties": {
+                "alias": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "password": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "alias",
+                "password"
+              ]
+            },
+            "RegisterRequest": {
+              "type": "object",
+              "properties": {
+                "alias": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "password": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "firstName": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "lastName": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "imageStringBase64": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "imageFileExtension": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "alias",
+                "password",
+                "firstName",
+                "lastName",
+                "imageStringBase64",
+                "imageFileExtension"
+              ]
+            },
+            "UserRequest": {
+              "type": "object",
+              "properties": {
+                "authToken": {
+                  "$ref": "#/definitions/AuthTokenDto"
+                },
+                "userAlias": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "authToken",
+                "userAlias"
+              ]
+            },
+            "IsFollowerRequest": {
+              "type": "object",
+              "properties": {
+                "authToken": {
+                  "$ref": "#/definitions/AuthTokenDto"
+                },
+                "userAlias": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "followerAlias": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "authToken",
+                "userAlias",
+                "followerAlias"
+              ]
+            },
+            "PagedUserRequest": {
+              "type": "object",
+              "properties": {
+                "authToken": {
+                  "$ref": "#/definitions/AuthTokenDto"
+                },
+                "userAlias": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "lastItem": {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/UserDto"
+                    }
+                  ],
+                  "x-nullable": true
+                }
+              },
+              "required": [
+                "authToken",
+                "userAlias",
+                "pageSize",
+                "lastItem"
+              ]
+            },
+            "PagedStatusRequest": {
+              "type": "object",
+              "properties": {
+                "authToken": {
+                  "$ref": "#/definitions/AuthTokenDto"
+                },
+                "userAlias": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "lastItem": {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/StatusDto"
+                    }
+                  ],
+                  "x-nullable": true
+                }
+              },
+              "required": [
+                "authToken",
+                "userAlias",
+                "pageSize",
+                "lastItem"
+              ]
+            },
+            "PostStatusRequest": {
+              "type": "object",
+              "properties": {
+                "authToken": {
+                  "$ref": "#/definitions/AuthTokenDto"
+                },
+                "status": {
+                  "$ref": "#/definitions/StatusDto"
+                }
+              },
+              "required": [
+                "authToken",
+                "status"
+              ]
+            },
+            "TweeterResponse": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "success"
+              ]
+            },
+            "AuthResponse": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "user": {
+                  "$ref": "#/definitions/UserDto"
+                },
+                "authToken": {
+                  "$ref": "#/definitions/AuthTokenDto"
+                }
+              },
+              "required": [
+                "success",
+                "user",
+                "authToken"
+              ]
+            },
+            "UserResponse": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "user": {
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/UserDto"
+                    }
+                  ],
+                  "x-nullable": true
+                }
+              },
+              "required": [
+                "success",
+                "user"
+              ]
+            },
+            "PagedUserResponse": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/UserDto"
+                  }
+                },
+                "hasMore": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "success",
+                "items",
+                "hasMore"
+              ]
+            },
+            "PagedStatusResponse": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/StatusDto"
+                  }
+                },
+                "hasMore": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "success",
+                "items",
+                "hasMore"
+              ]
+            },
+            "CountResponse": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              },
+              "required": [
+                "success",
+                "count"
+              ]
+            },
+            "IsFollowerResponse": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "isFollower": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "success",
+                "isFollower"
+              ]
+            },
+            "FollowResponse": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "followerCount": {
+                  "type": "integer"
+                },
+                "followeeCount": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "success",
+                "followerCount",
+                "followeeCount"
+              ]
+            }
+          },
+          "x-amazon-apigateway-documentation": {
+            "version": "1.0.0",
+            "documentationParts": [
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/user/register",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Register a user with dummy credentials and return the dummy user and auth token."
+                }
+              },
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/user/login",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Log in with nonempty credentials and return the dummy user and auth token."
+                }
+              },
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/user/logout",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Acknowledge logout; persistent session invalidation is added in milestone 4A."
+                }
+              },
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/user/get",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Look up a dummy user by alias; return null if the alias is unknown."
+                }
+              },
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/follower/list",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Return a cursor-based page of dummy followers and a hasMore flag."
+                }
+              },
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/followee/list",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Return a cursor-based page of dummy followees and a hasMore flag."
+                }
+              },
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/follower/count",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Return the dummy follower count, an integer between 1 and 10."
+                }
+              },
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/followee/count",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Return the dummy followee count, an integer between 1 and 10."
+                }
+              },
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/follow/is-follower",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Return the dummy following relationship between followerAlias and userAlias."
+                }
+              },
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/follow/create",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Acknowledge following a user and return dummy follower and followee counts."
+                }
+              },
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/follow/delete",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Acknowledge unfollowing a user and return dummy follower and followee counts."
+                }
+              },
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/status/feed",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Return a cursor-based page of dummy feed statuses and a hasMore flag."
+                }
+              },
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/status/story",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Return a cursor-based page of dummy story statuses and a hasMore flag."
+                }
+              },
+              {
+                "location": {
+                  "type": "METHOD",
+                  "path": "/status/post",
+                  "method": "POST"
+                },
+                "properties": {
+                  "description": "Acknowledge a valid status post; milestone 3 does not persist posts."
+                }
+              }
+            ]
+          },
+          "x-amazon-apigateway-gateway-responses": {
+            "DEFAULT_4XX": {
+              "responseParameters": {
+                "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type'"
+              },
+              "responseTemplates": {
+                "application/json": "{\"success\":false,\"message\":\"Invalid request\"}"
+              }
+            },
+            "DEFAULT_5XX": {
+              "responseParameters": {
+                "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type'"
+              },
+              "responseTemplates": {
+                "application/json": "{\"success\":false,\"message\":\"Internal server error\"}"
+              }
+            }
+          }
+        },
+        "Cors": {
+          "AllowMethods": "'POST,OPTIONS'",
+          "AllowHeaders": "'Content-Type'",
+          "AllowOrigin": "'*'"
+        },
+        "MethodSettings": [
+          {
+            "ResourcePath": "/*",
+            "HttpMethod": "*",
+            "ThrottlingBurstLimit": 10,
+            "ThrottlingRateLimit": 5
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "ApiUrl": {
+      "Description": "Set VITE_SERVER_URL to this stage URL.",
+      "Value": {
+        "Fn::Sub": "https://${TweeterApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/prod"
+      }
+    },
+    "RestApiId": {
+      "Description": "REST API ID for smoke tests and Swagger export.",
+      "Value": {
+        "Ref": "TweeterApi"
+      }
+    }
+  }
+}
