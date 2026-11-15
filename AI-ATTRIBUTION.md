@@ -25,3 +25,8 @@ Entries below are recorded with the actual execution date for each bounded task.
 - Tool: OpenAI Codex
 - Task: feat: add the tweeter-server workspace and bundled Lambda build
 - Review: TODO (student review pending)
+
+## 2026-11-15: tweeter-server/src/handler/Validation.ts, tweeter-server/src/handler/UserHandlers.ts, tweeter-server/src/service/UserService.ts, tweeter-server/src/lambda.ts
+- Tool: OpenAI Codex
+- Task: feat: validate Lambda requests and delegate user operations to server services
+- Review: TODO (student review pending)

@@ -1,3 +1,2 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-// Feature handlers will be explicitly exported here.
-export {};
+export { login, register, logout, getUser } from "./handler/UserHandlers";
