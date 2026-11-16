@@ -24,3 +24,8 @@ yarn-error.log*
 
 /dist
 project.org
+
+**/dist/
+**/bundle/
+**/.aws-sam/
+**/node_modules/

@@ -1,0 +1,17 @@
+{
+  "name": "tweeter-server",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc && node build.cjs",
+    "test": "npm run build && node --test test/*.test.cjs"
+  },
+  "dependencies": {
+    "tweeter-shared": "file:../tweeter-shared"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.0.2",
+    "@types/aws-lambda": "^8.10.0"
+  }
+}
