@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 export { Follow } from "./model/domain/Follow";
 export { PostSegment, Type } from "./model/domain/PostSegment";
 export { Status } from "./model/domain/Status";

@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { User, AuthToken, Dto, LoginRequest, RegisterRequest, AuthenticatedRequest, GetUserRequest, AuthResponse, GetUserResponse, TweeterResponse } from "tweeter-shared";
 import { ClientCommunicator } from "./ClientCommunicator";
 

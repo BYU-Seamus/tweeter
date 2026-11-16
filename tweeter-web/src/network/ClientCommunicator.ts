@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { TweeterRequest, TweeterResponse } from "tweeter-shared";
 
 export class ClientCommunicator {

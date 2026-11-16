@@ -33,4 +33,4 @@ November 16: develop follow APIs/client wiring and status APIs/client wiring in 
 
 November 17: add the required deployed Jest integration suite, complete all-feature verification, publish/export complete API documentation, create the post-status sequence diagram PDF and editable source, package source-only submission artifacts, and open the final PR from feature/backend-integration to main. Do not merge the final PR or submit to Canvas.
 
-Continue meaningful commits and attribution entries throughout. Use actual commit dates. Do not claim human review has occurred or put attribution comments in source code.
+Continue meaningful commits and attribution entries throughout. Use actual commit dates. Do not claim human review has occurred. Start every TypeScript file created or modified with `// AI-assisted: see AI-ATTRIBUTION.md`, per the updated project guidance.

@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { User } from "../domain/User";
 import { AuthToken } from "../domain/AuthToken";
 import { Status } from "../domain/Status";

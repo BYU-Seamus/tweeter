@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { AuthToken, User } from "tweeter-shared";
 import { ClientCommunicator } from "../../src/network/ClientCommunicator";
 import { ServerFacade } from "../../src/network/ServerFacade";

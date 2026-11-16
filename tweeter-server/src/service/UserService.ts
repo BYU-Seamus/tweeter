@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { FakeData, User, AuthToken, RegisterRequest } from "tweeter-shared";
 
 export class UserService {

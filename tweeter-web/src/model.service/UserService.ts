@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { Buffer } from "buffer";
 import { User, AuthToken, Dto } from "tweeter-shared";
 import { Service } from "./Service";

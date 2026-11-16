@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { APIGatewayProxyHandler } from "aws-lambda";
 import { Dto, RegisterRequest, TweeterResponse } from "tweeter-shared";
 import { UserService } from "../service/UserService";
