@@ -31,3 +31,8 @@ Entries record Codex contributions. Human review remains TODO until completed by
 - Tool: OpenAI Codex
 - Task: Connect the four user Lambdas to documented POST routes with declared success and error responses.
 - Review: TODO
+
+## 2026-11-15: tweeter-web/src/network/ServerFacade.ts, tweeter-web/src/model.service/UserService.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Route all four client user operations through the facade, encode registration images, and reconstruct domain objects without changing presenter-facing signatures.
+- Review: TODO
