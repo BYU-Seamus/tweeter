@@ -76,3 +76,8 @@ Entries record Codex contributions. Human review remains TODO until completed by
 - Tool: OpenAI Codex
 - Task: Replace Node's CommonJS server tests with TypeScript Jest suites. Use ts-mockito to isolate handler/service interactions, retain real dummy-service and DTO behavior checks, and configure test-only TypeScript compilation without changing production builds.
 - Review: TODO
+
+## 2026-11-15: tweeter-server/README.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Document the server Jest command, ts-mockito's role, local-only test scope, and separate production build verification.
+- Review: TODO
