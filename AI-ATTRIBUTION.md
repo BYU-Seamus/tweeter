@@ -21,3 +21,8 @@ Entries record Codex contributions. Human review remains TODO until completed by
 - Tool: OpenAI Codex
 - Task: Prepare a regional SAM API foundation with CORS gateway errors, isolated deployment settings, and build/configuration instructions. No attribution marker was added to the template per the user's source-code attribution preference.
 - Review: TODO
+
+## 2026-11-15: tweeter-server/src/service/UserService.ts (new file), tweeter-server/src/handler/UserHandler.ts (new file), tweeter-server/src/handler/LoginLambda.ts (new file), tweeter-server/src/handler/RegisterLambda.ts (new file), tweeter-server/src/handler/LogoutLambda.ts (new file), tweeter-server/src/handler/GetUserLambda.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Move dummy user behavior into server services and add four thin Lambda entry points with shared JSON validation, DTO conversion, and CORS error responses.
+- Review: TODO
