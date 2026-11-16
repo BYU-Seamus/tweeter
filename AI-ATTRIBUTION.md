@@ -87,4 +87,29 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 ## 2026-11-15: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Refresh the restart handoff with merged PRs, the Jest/ts-mockito baseline, original schedule, remaining feature groups and resources, and a strict one-PR-at-a-time review workflow. Preserve all completed human-review notes.
-- Review: TODO
+- Review: Just git management stuff, no actual code changes
+
+## 2026-11-16: tweeter-server/src/service/FollowService.ts (new file), tweeter-server/test/FollowService.test.ts (new file), tweeter-shared/src/index.ts, tweeter-shared/src/model/net/FollowApi.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Define follow request/response contracts and move all seven dummy follow operations to a server service; verify alias omission, cursor continuation, dummy counts, and tuple ordering with Jest and ts-mockito.
+- Review: Doing what we did with the UserService but with the FollowService instead + tests. Looks good.
+
+## 2026-11-16: tweeter-server/src/handler/ApiHandler.ts (new file), tweeter-server/src/handler/FollowHandler.ts (new file), tweeter-server/src/handler/FollowLambda.ts (new file), tweeter-server/src/handler/GetFolloweeCountLambda.ts (new file), tweeter-server/src/handler/GetFolloweesLambda.ts (new file), tweeter-server/src/handler/GetFollowerCountLambda.ts (new file), tweeter-server/src/handler/GetFollowersLambda.ts (new file), tweeter-server/src/handler/IsFollowerLambda.ts (new file), tweeter-server/src/handler/UnfollowLambda.ts (new file), tweeter-server/src/handler/UserHandler.ts, tweeter-server/test/FollowHandler.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add seven thin follow Lambda entry points and validated DTO delegation; share user/follow JSON parsing and 200/400/500 CORS handling without changing user behavior. Verify success, malformed input, base64 requests, and masked service failures across 72 passing server tests.
+- Review: We created a FollowHandler, which shares a lot with the UserHandler, so that common code was extracted.
+
+## 2026-11-16: tweeter-web/src/model.service/FollowService.ts, tweeter-web/src/network/ServerFacade.ts, tweeter-web/test/network/FollowApi.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Route all seven client follow operations through ServerFacade and JSON POST transport, removing local FakeData and artificial delays while preserving presenter signatures, explicit DTO conversion, pagination, and count tuples. Add forwarding and transport coverage; 38 web tests and the web build pass.
+- Review: We use the server facade to reach our server from the client. Checks out.
+
+## 2026-11-16: tweeter-server/README.md, tweeter-server/src/handler/UserHandler.ts, tweeter-server/template.json, tweeter-web/src/network/ServerFacade.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Wire seven documented follow POST routes to independent SAM functions, add request/response schemas and API usage/validation documentation, and align handler indentation and facade import formatting. Validate with pinned cfn-lint, SAM build, CloudFormation change-set checks, managed Guard rules, and the complete passing Jest suites; document the four development-configuration Guard failures accurately.
+- Review: I had Codex update the docs based on what's been done so far and tidy up the UserHandler.
+
+## 2026-11-16: DEVELOPMENT-HANDOFF.md, tweeter-server/README.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record the completed in-place follow deployment, successful direct Lambda/API Gateway and actual-client public endpoint verification, 72 server/38 web passing tests, validation and browser/audit limitations, and the mandatory follow PR review gate before status work. Preserve all completed attribution reviews.
+- Review: This is another docs update commit I had Codex author.

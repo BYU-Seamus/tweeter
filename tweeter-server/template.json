@@ -1,7 +1,7 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
   "Transform": "AWS::Serverless-2016-10-31",
-  "Description": "Tweeter development API with separate user-operation Lambdas and fake-data services.",
+  "Description": "Tweeter development API with separate user and follow Lambdas backed by nonpersistent fake data.",
   "Globals": {
     "Function": {
       "Runtime": "nodejs22.x",
@@ -169,6 +169,536 @@
                   }
                 }
               }
+            },
+            "/follow/followers": {
+              "post": {
+                "description": "Return followers after lastUser, omitting userAlias; null starts the first page.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "schema": {
+                      "$ref": "#/definitions/UserPageResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws_proxy",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetFollowersFunction.Arn}/invocations"
+                  }
+                },
+                "operationId": "GetFollowers",
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/UserPageRequest"
+                    }
+                  }
+                ]
+              }
+            },
+            "/follow/followees": {
+              "post": {
+                "description": "Return followees after lastUser, omitting userAlias; null starts the first page.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "schema": {
+                      "$ref": "#/definitions/UserPageResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws_proxy",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetFolloweesFunction.Arn}/invocations"
+                  }
+                },
+                "operationId": "GetFollowees",
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/UserPageRequest"
+                    }
+                  }
+                ]
+              }
+            },
+            "/follow/is-follower": {
+              "post": {
+                "description": "Return whether user follows selectedUser (random dummy status).",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "schema": {
+                      "$ref": "#/definitions/IsFollowerResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws_proxy",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${IsFollowerFunction.Arn}/invocations"
+                  }
+                },
+                "operationId": "IsFollower",
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/IsFollowerRequest"
+                    }
+                  }
+                ]
+              }
+            },
+            "/follow/follower-count": {
+              "post": {
+                "description": "Return the selected user follower count (random dummy count from 1 to 10).",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "schema": {
+                      "$ref": "#/definitions/FollowCountResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws_proxy",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetFollowerCountFunction.Arn}/invocations"
+                  }
+                },
+                "operationId": "GetFollowerCount",
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/FollowUserRequest"
+                    }
+                  }
+                ]
+              }
+            },
+            "/follow/followee-count": {
+              "post": {
+                "description": "Return the selected user followee count (random dummy count from 1 to 10).",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "schema": {
+                      "$ref": "#/definitions/FollowCountResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws_proxy",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetFolloweeCountFunction.Arn}/invocations"
+                  }
+                },
+                "operationId": "GetFolloweeCount",
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/FollowUserRequest"
+                    }
+                  }
+                ]
+              }
+            },
+            "/follow/follow": {
+              "post": {
+                "description": "Follow user and return the selected user follower and followee counts; no relationship is persisted.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "schema": {
+                      "$ref": "#/definitions/FollowResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws_proxy",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FollowFunction.Arn}/invocations"
+                  }
+                },
+                "operationId": "Follow",
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/FollowUserRequest"
+                    }
+                  }
+                ]
+              }
+            },
+            "/follow/unfollow": {
+              "post": {
+                "description": "Unfollow user and return the selected user follower and followee counts; no relationship is persisted.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "schema": {
+                      "$ref": "#/definitions/FollowResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws_proxy",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UnfollowFunction.Arn}/invocations"
+                  }
+                },
+                "operationId": "Unfollow",
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/FollowUserRequest"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "definitions": {
+            "AuthTokenDto": {
+              "type": "object",
+              "required": [
+                "token",
+                "timestamp"
+              ],
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "timestamp": {
+                  "type": "number"
+                }
+              }
+            },
+            "UserDto": {
+              "type": "object",
+              "required": [
+                "firstName",
+                "lastName",
+                "alias",
+                "imageUrl"
+              ],
+              "properties": {
+                "firstName": {
+                  "type": "string"
+                },
+                "lastName": {
+                  "type": "string"
+                },
+                "alias": {
+                  "type": "string"
+                },
+                "imageUrl": {
+                  "type": "string"
+                }
+              }
+            },
+            "UserPageRequest": {
+              "type": "object",
+              "required": [
+                "authToken",
+                "userAlias",
+                "pageSize",
+                "lastUser"
+              ],
+              "properties": {
+                "authToken": {
+                  "$ref": "#/definitions/AuthTokenDto"
+                },
+                "userAlias": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "lastUser": {
+                  "$ref": "#/definitions/UserDto",
+                  "x-nullable": true
+                }
+              }
+            },
+            "FollowUserRequest": {
+              "type": "object",
+              "required": [
+                "authToken",
+                "user"
+              ],
+              "properties": {
+                "authToken": {
+                  "$ref": "#/definitions/AuthTokenDto"
+                },
+                "user": {
+                  "$ref": "#/definitions/UserDto"
+                }
+              }
+            },
+            "IsFollowerRequest": {
+              "type": "object",
+              "required": [
+                "authToken",
+                "user",
+                "selectedUser"
+              ],
+              "properties": {
+                "authToken": {
+                  "$ref": "#/definitions/AuthTokenDto"
+                },
+                "user": {
+                  "$ref": "#/definitions/UserDto"
+                },
+                "selectedUser": {
+                  "$ref": "#/definitions/UserDto"
+                }
+              }
+            },
+            "UserPageResponse": {
+              "type": "object",
+              "required": [
+                "success",
+                "users",
+                "hasMore"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "users": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/UserDto"
+                  }
+                },
+                "hasMore": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "FollowCountResponse": {
+              "type": "object",
+              "required": [
+                "success",
+                "count"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            },
+            "IsFollowerResponse": {
+              "type": "object",
+              "required": [
+                "success",
+                "isFollower"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "isFollower": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "FollowResponse": {
+              "type": "object",
+              "required": [
+                "success",
+                "followerCount",
+                "followeeCount"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "followerCount": {
+                  "type": "integer"
+                },
+                "followeeCount": {
+                  "type": "integer"
+                }
+              }
+            },
+            "ErrorResponse": {
+              "type": "object",
+              "required": [
+                "success",
+                "message"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
             }
           }
         }
@@ -277,6 +807,188 @@
           }
         }
       }
+    },
+    "GetFollowersFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Return followers after lastUser, omitting userAlias; null starts the first page.",
+          "must": [
+            "Delegate to the server FollowService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "GetFollowersLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/follow/followers",
+              "Method": "post"
+            }
+          }
+        }
+      }
+    },
+    "GetFolloweesFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Return followees after lastUser, omitting userAlias; null starts the first page.",
+          "must": [
+            "Delegate to the server FollowService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "GetFolloweesLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/follow/followees",
+              "Method": "post"
+            }
+          }
+        }
+      }
+    },
+    "IsFollowerFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Return whether user follows selectedUser (random dummy status).",
+          "must": [
+            "Delegate to the server FollowService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "IsFollowerLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/follow/is-follower",
+              "Method": "post"
+            }
+          }
+        }
+      }
+    },
+    "GetFollowerCountFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Return the selected user follower count (random dummy count from 1 to 10).",
+          "must": [
+            "Delegate to the server FollowService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "GetFollowerCountLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/follow/follower-count",
+              "Method": "post"
+            }
+          }
+        }
+      }
+    },
+    "GetFolloweeCountFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Return the selected user followee count (random dummy count from 1 to 10).",
+          "must": [
+            "Delegate to the server FollowService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "GetFolloweeCountLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/follow/followee-count",
+              "Method": "post"
+            }
+          }
+        }
+      }
+    },
+    "FollowFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Follow user and return the selected user follower and followee counts; no relationship is persisted.",
+          "must": [
+            "Delegate to the server FollowService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "FollowLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/follow/follow",
+              "Method": "post"
+            }
+          }
+        }
+      }
+    },
+    "UnfollowFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Unfollow user and return the selected user follower and followee counts; no relationship is persisted.",
+          "must": [
+            "Delegate to the server FollowService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "UnfollowLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/follow/unfollow",
+              "Method": "post"
+            }
+          }
+        }
+      }
     }
   },
   "Outputs": {
@@ -285,6 +997,11 @@
       "Value": {
         "Fn::Sub": "https://${TweeterApi}.execute-api.${AWS::Region}.amazonaws.com/dev"
       }
+    }
+  },
+  "Metadata": {
+    "AWSToolsMetrics": {
+      "AWSAgentToolkit": "aws-cloudformation@3"
     }
   }
 }

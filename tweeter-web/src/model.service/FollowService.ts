@@ -1,80 +1,40 @@
-import { AuthToken, FakeData, User } from "tweeter-shared";
+// AI-assisted: see AI-ATTRIBUTION.md
+import { AuthToken, Dto, User } from "tweeter-shared";
 import { Service } from "./Service";
+import { ServerFacade } from "../network/ServerFacade";
 
 export class FollowService implements Service {
-  public async loadMoreFollowers(
-    authToken: AuthToken,
-    userAlias: string,
-    pageSize: number,
-    lastFollower: User | null
-  ): Promise<[User[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfUsers(lastFollower, pageSize, userAlias);
+  public constructor(private readonly server = new ServerFacade()) {}
+
+  public async loadMoreFollowers(authToken: AuthToken, userAlias: string, pageSize: number,
+    lastFollower: User | null): Promise<[User[], boolean]> {
+    return this.server.loadMoreFollowers({ authToken: Dto.token(authToken), userAlias, pageSize,
+      lastUser: lastFollower ? Dto.user(lastFollower) : null });
   }
 
-  public async loadMoreFollowees(
-    authToken: AuthToken,
-    userAlias: string,
-    pageSize: number,
-    lastFollowee: User | null
-  ): Promise<[User[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfUsers(lastFollowee, pageSize, userAlias);
+  public async loadMoreFollowees(authToken: AuthToken, userAlias: string, pageSize: number,
+    lastFollowee: User | null): Promise<[User[], boolean]> {
+    return this.server.loadMoreFollowees({ authToken: Dto.token(authToken), userAlias, pageSize,
+      lastUser: lastFollowee ? Dto.user(lastFollowee) : null });
   }
 
-  public async getIsFollowerStatus(
-    authToken: AuthToken,
-    user: User,
-    selectedUser: User,
-  ): Promise<boolean> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.isFollower();
+  public async getIsFollowerStatus(authToken: AuthToken, user: User, selectedUser: User): Promise<boolean> {
+    return this.server.getIsFollowerStatus({ authToken: Dto.token(authToken), user: Dto.user(user), selectedUser: Dto.user(selectedUser) });
   }
 
-  public async getFolloweeCount(
-    authToken: AuthToken,
-    user: User,
-  ): Promise<number> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getFolloweeCount(user.alias);
+  public async getFollowerCount(authToken: AuthToken, user: User): Promise<number> {
+    return this.server.getFollowerCount({ authToken: Dto.token(authToken), user: Dto.user(user) });
   }
 
-  public async getFollowerCount(
-    authToken: AuthToken,
-    user: User,
-  ): Promise<number> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getFollowerCount(user.alias);
+  public async getFolloweeCount(authToken: AuthToken, user: User): Promise<number> {
+    return this.server.getFolloweeCount({ authToken: Dto.token(authToken), user: Dto.user(user) });
   }
 
-  public async follow(
-    authToken: AuthToken,
-    userToFollow: User,
-  ): Promise<[followerCount: number, followeeCount: number]> {
-    // Pause so we can see the follow message. Remove when connected to the server
-    await new Promise((f) => setTimeout(f, 2000));
-
-    // TODO: Call the server
-
-    const followerCount = await this.getFollowerCount(authToken, userToFollow);
-    const followeeCount = await this.getFolloweeCount(authToken, userToFollow);
-
-    return [followerCount, followeeCount];
+  public async follow(authToken: AuthToken, userToFollow: User): Promise<[followerCount: number, followeeCount: number]> {
+    return this.server.follow({ authToken: Dto.token(authToken), user: Dto.user(userToFollow) });
   }
 
-  public async unfollow(
-    authToken: AuthToken,
-    userToUnfollow: User,
-  ): Promise<[followerCount: number, followeeCount: number]> {
-    // Pause so we can see the unfollow message. Remove when connected to the server
-    await new Promise((f) => setTimeout(f, 2000));
-
-    // TODO: Call the server
-
-    const followerCount = await this.getFollowerCount(authToken, userToUnfollow);
-    const followeeCount = await this.getFolloweeCount(authToken, userToUnfollow);
-
-    return [followerCount, followeeCount];
+  public async unfollow(authToken: AuthToken, userToUnfollow: User): Promise<[followerCount: number, followeeCount: number]> {
+    return this.server.unfollow({ authToken: Dto.token(authToken), user: Dto.user(userToUnfollow) });
   }
-
 }
