@@ -1,6 +1,6 @@
 version = 0.1
 [default.deploy.parameters]
-stack_name = "tweeter-user-api-dev"
+stack_name = "tweeter-users-dev"
 region = "us-east-1"
 profile = "default"
 resolve_s3 = true

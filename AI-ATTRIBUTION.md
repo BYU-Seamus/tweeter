@@ -41,3 +41,8 @@ Entries record Codex contributions. Human review remains TODO until completed by
 - Tool: OpenAI Codex
 - Task: Add focused checks for domain reconstruction, image encoding, user handler results, malformed input, and transport/server errors.
 - Review: TODO
+
+## 2026-11-15: tweeter-server/template.json, tweeter-server/samconfig.toml, tweeter-server/README.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add explicit Swagger Lambda proxy integrations after AWS rejected methods without integrations. Use the new tweeter-users-dev stack because the original attempt rolled back; clarify SAM configuration-path handling.
+- Review: TODO
