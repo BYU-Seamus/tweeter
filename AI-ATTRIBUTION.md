@@ -103,3 +103,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Route all seven client follow operations through ServerFacade and JSON POST transport, removing local FakeData and artificial delays while preserving presenter signatures, explicit DTO conversion, pagination, and count tuples. Add forwarding and transport coverage; 38 web tests and the web build pass.
 - Review: TODO
+
+## 2026-11-16: tweeter-server/README.md, tweeter-server/src/handler/UserHandler.ts, tweeter-server/template.json, tweeter-web/src/network/ServerFacade.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Wire seven documented follow POST routes to independent SAM functions, add request/response schemas and API usage/validation documentation, and align handler indentation and facade import formatting. Validate with pinned cfn-lint, SAM build, CloudFormation change-set checks, managed Guard rules, and the complete passing Jest suites; document the four development-configuration Guard failures accurately.
+- Review: TODO

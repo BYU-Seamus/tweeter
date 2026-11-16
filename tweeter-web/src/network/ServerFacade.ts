@@ -1,5 +1,10 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { User, AuthToken, Dto, LoginRequest, RegisterRequest, AuthenticatedRequest, GetUserRequest, AuthResponse, GetUserResponse, TweeterResponse, UserPageRequest, UserPageResponse, FollowUserRequest, IsFollowerRequest, IsFollowerResponse, FollowCountResponse, FollowResponse } from "tweeter-shared";
+import {
+  User, AuthToken, Dto, LoginRequest, RegisterRequest, AuthenticatedRequest,
+  GetUserRequest, AuthResponse, GetUserResponse, TweeterResponse, UserPageRequest,
+  UserPageResponse, FollowUserRequest, IsFollowerRequest, IsFollowerResponse,
+  FollowCountResponse, FollowResponse,
+} from "tweeter-shared";
 import { ClientCommunicator } from "./ClientCommunicator";
 
 declare const process: { env: { VITE_API_URL?: string } };
