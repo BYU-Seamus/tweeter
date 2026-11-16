@@ -11,3 +11,8 @@ Entries record Codex contributions. Human review remains TODO until completed by
 - Tool: OpenAI Codex
 - Task: Define explicit network DTO conversions and user request/response contracts while preserving local-storage formats.
 - Review: TODO
+
+## 2026-11-15: tweeter-web/src/network/ClientCommunicator.ts (new file), tweeter-web/src/network/ServerFacade.ts (new file), tweeter-web/vite.config.ts, tweeter-web/.env.example (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add JSON POST transport with HTTP/application error handling, an injectable facade foundation, and Vite API URL configuration compatible with Jest.
+- Review: TODO
