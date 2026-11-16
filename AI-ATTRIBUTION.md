@@ -16,3 +16,8 @@ Entries record Codex contributions. Human review remains TODO until completed by
 - Tool: OpenAI Codex
 - Task: Add JSON POST transport with HTTP/application error handling, an injectable facade foundation, and Vite API URL configuration compatible with Jest.
 - Review: TODO
+
+## 2026-11-15: tweeter-server/template.json (new file), tweeter-server/samconfig.toml (new file), tweeter-server/README.md (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Prepare a regional SAM API foundation with CORS gateway errors, isolated deployment settings, and build/configuration instructions. No attribution marker was added to the template per the user's source-code attribution preference.
+- Review: TODO

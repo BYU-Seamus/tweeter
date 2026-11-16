@@ -1,0 +1,69 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Transform": "AWS::Serverless-2016-10-31",
+  "Description": "Tweeter development API with separate user-operation Lambdas and fake-data services.",
+  "Globals": {
+    "Function": {
+      "Runtime": "nodejs22.x",
+      "Timeout": 10,
+      "MemorySize": 256,
+      "CodeUri": "bundle/"
+    }
+  },
+  "Resources": {
+    "TweeterApi": {
+      "Type": "AWS::Serverless::Api",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "REST API supports documented POST operations from the web client.",
+          "must": [
+            "Preserve POST JSON contracts and CORS error responses."
+          ]
+        }
+      },
+      "Properties": {
+        "StageName": "dev",
+        "EndpointConfiguration": "REGIONAL",
+        "Cors": {
+          "AllowMethods": "'POST,OPTIONS'",
+          "AllowHeaders": "'Content-Type'",
+          "AllowOrigin": "'*'"
+        },
+        "GatewayResponses": {
+          "DEFAULT_4XX": {
+            "ResponseParameters": {
+              "Headers": {
+                "Access-Control-Allow-Origin": "'*'",
+                "Access-Control-Allow-Headers": "'Content-Type'"
+              }
+            }
+          },
+          "DEFAULT_5XX": {
+            "ResponseParameters": {
+              "Headers": {
+                "Access-Control-Allow-Origin": "'*'",
+                "Access-Control-Allow-Headers": "'Content-Type'"
+              }
+            }
+          }
+        },
+        "DefinitionBody": {
+          "swagger": "2.0",
+          "info": {
+            "title": "Tweeter API",
+            "version": "1.0"
+          },
+          "paths": {}
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "ApiUrl": {
+      "Description": "Base URL for VITE_API_URL",
+      "Value": {
+        "Fn::Sub": "https://${TweeterApi}.execute-api.${AWS::Region}.amazonaws.com/dev"
+      }
+    }
+  }
+}
