@@ -98,3 +98,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Add seven thin follow Lambda entry points and validated DTO delegation; share user/follow JSON parsing and 200/400/500 CORS handling without changing user behavior. Verify success, malformed input, base64 requests, and masked service failures across 72 passing server tests.
 - Review: TODO
+
+## 2026-11-16: tweeter-web/src/model.service/FollowService.ts, tweeter-web/src/network/ServerFacade.ts, tweeter-web/test/network/FollowApi.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Route all seven client follow operations through ServerFacade and JSON POST transport, removing local FakeData and artificial delays while preserving presenter signatures, explicit DTO conversion, pagination, and count tuples. Add forwarding and transport coverage; 38 web tests and the web build pass.
+- Review: TODO
