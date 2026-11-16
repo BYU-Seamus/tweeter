@@ -85,6 +85,17 @@ CORS on success and errors; SAM supplies OPTIONS and gateway-error CORS response
   managed public-access and wildcard-principal checks.
 - CloudTrail has no configured trail. Durable audit retention was not verified;
   standard management-event history is not equivalent to a retained trail.
+- Deployment finished `UPDATE_COMPLETE` on the existing `tweeter-users-dev`
+  stack with the same API base URL. All seven follow Lambda invocations and
+  API Gateway test invocations returned successful HTTP 200 responses. Public
+  calls initially returned 403 just after deployment, then succeeded without
+  further infrastructure changes; verify the public stage after stack completion.
+- A temporary runner using the real client services/facade/communicator passed
+  every follow operation, two complete 21-user page chains (five pages each),
+  empty terminal pages, alias omission, DTO reconstruction, dummy counts/status,
+  malformed-JSON and missing-token 400s, invalid page size, CORS and OPTIONS on
+  all seven routes. Existing user registration, login, lookup and logout passed.
+  This smoke runner does not replace the separately scheduled deployed Jest suite.
 - Browser inventory contains no available browsers; UI smoke testing remains
   pending. Existing web builds still emit CommonJS compatibility and large-chunk
   warnings.

@@ -108,3 +108,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Wire seven documented follow POST routes to independent SAM functions, add request/response schemas and API usage/validation documentation, and align handler indentation and facade import formatting. Validate with pinned cfn-lint, SAM build, CloudFormation change-set checks, managed Guard rules, and the complete passing Jest suites; document the four development-configuration Guard failures accurately.
 - Review: TODO
+
+## 2026-11-16: DEVELOPMENT-HANDOFF.md, tweeter-server/README.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record the completed in-place follow deployment, successful direct Lambda/API Gateway and actual-client public endpoint verification, 72 server/38 web passing tests, validation and browser/audit limitations, and the mandatory follow PR review gate before status work. Preserve all completed attribution reviews.
+- Review: TODO
