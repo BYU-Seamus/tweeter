@@ -83,3 +83,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Document the server Jest command, ts-mockito's role, local-only test scope, and separate production build verification.
 - Review: Good docs update with test commands
+
+## 2026-11-15: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Refresh the restart handoff with merged PRs, the Jest/ts-mockito baseline, original schedule, remaining feature groups and resources, and a strict one-PR-at-a-time review workflow. Preserve all completed human-review notes.
+- Review: TODO
