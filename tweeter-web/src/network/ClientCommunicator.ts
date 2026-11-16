@@ -14,6 +14,7 @@ export class ClientCommunicator {
     let body: RES;
     try { body = await response.json(); }
     catch { throw new Error(`Server returned an invalid response (${response.status})`); }
+    if (!body || typeof body !== "object") throw new Error(`Server returned an invalid response (${response.status})`);
     if (!response.ok || body.success !== true) {
       throw new Error(body.message || `Request failed (${response.status})`);
     }
