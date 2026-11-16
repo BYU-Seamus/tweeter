@@ -46,3 +46,8 @@ Entries record Codex contributions. Human review remains TODO until completed by
 - Tool: OpenAI Codex
 - Task: Add explicit Swagger Lambda proxy integrations after AWS rejected methods without integrations. Use the new tweeter-users-dev stack because the original attempt rolled back; clarify SAM configuration-path handling.
 - Review: TODO
+
+## 2026-11-15: tweeter-web/src/network/ClientCommunicator.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Reject null and non-object JSON responses with a meaningful transport error.
+- Review: TODO
