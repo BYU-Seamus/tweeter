@@ -1,6 +1,6 @@
 # AI attribution log
 
-Entries record Codex contributions. Human review remains TODO until completed by the project owner. Attribution is recorded here rather than in source comments, as requested.
+Entries record Codex contributions. Human review remains TODO until completed by the project owner. Changed TypeScript files also start with `// AI-assisted: see AI-ATTRIBUTION.md`, per the updated project guidance.
 
 ## 2026-11-15: package.json, package-lock.json, .gitignore, tweeter-server/package.json (new file), tweeter-server/tsconfig.json (new file), tweeter-server/build.cjs (new file), tweeter-server/src/index.ts (new file), AI-ATTRIBUTION.md (new file)
 - Tool: OpenAI Codex
@@ -20,4 +20,9 @@ Entries record Codex contributions. Human review remains TODO until completed by
 ## 2026-11-15: tweeter-server/template.json (new file), tweeter-server/samconfig.toml (new file), tweeter-server/README.md (new file), AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Prepare a regional SAM API foundation with CORS gateway errors, isolated deployment settings, and build/configuration instructions. No attribution marker was added to the template per the user's source-code attribution preference.
+- Review: TODO
+
+## 2026-11-15: tweeter-server/src/index.ts, tweeter-shared/src/index.ts, tweeter-shared/src/model/net/Dtos.ts, tweeter-shared/src/model/net/UserApi.ts, tweeter-web/src/network/ClientCommunicator.ts, tweeter-web/src/network/ServerFacade.ts, tweeter-web/vite.config.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add the requested attribution header to every TypeScript file introduced or modified by the API foundation and update the attribution policy.
 - Review: TODO

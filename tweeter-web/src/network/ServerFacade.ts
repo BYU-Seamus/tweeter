@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { ClientCommunicator } from "./ClientCommunicator";
 
 declare const process: { env: { VITE_API_URL?: string } };
