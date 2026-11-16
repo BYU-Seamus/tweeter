@@ -12,3 +12,5 @@ export { FakeData } from "./util/FakeData";
 export { Dto } from "./model/net/Dtos";
 export type { UserDto, AuthTokenDto, StatusDto } from "./model/net/Dtos";
 export type { TweeterRequest, TweeterResponse, LoginRequest, RegisterRequest, AuthenticatedRequest, GetUserRequest, AuthResponse, GetUserResponse } from "./model/net/UserApi";
+
+export type { UserPageRequest, FollowUserRequest, IsFollowerRequest, UserPageResponse, IsFollowerResponse, FollowCountResponse, FollowResponse } from "./model/net/FollowApi";

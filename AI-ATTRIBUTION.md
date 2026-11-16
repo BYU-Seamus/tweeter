@@ -88,3 +88,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Refresh the restart handoff with merged PRs, the Jest/ts-mockito baseline, original schedule, remaining feature groups and resources, and a strict one-PR-at-a-time review workflow. Preserve all completed human-review notes.
 - Review: TODO
+
+## 2026-11-16: tweeter-server/src/service/FollowService.ts (new file), tweeter-server/test/FollowService.test.ts (new file), tweeter-shared/src/index.ts, tweeter-shared/src/model/net/FollowApi.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Define follow request/response contracts and move all seven dummy follow operations to a server service; verify alias omission, cursor continuation, dummy counts, and tuple ordering with Jest and ts-mockito.
+- Review: TODO
