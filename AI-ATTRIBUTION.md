@@ -93,3 +93,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Define follow request/response contracts and move all seven dummy follow operations to a server service; verify alias omission, cursor continuation, dummy counts, and tuple ordering with Jest and ts-mockito.
 - Review: TODO
+
+## 2026-11-16: tweeter-server/src/handler/ApiHandler.ts (new file), tweeter-server/src/handler/FollowHandler.ts (new file), tweeter-server/src/handler/FollowLambda.ts (new file), tweeter-server/src/handler/GetFolloweeCountLambda.ts (new file), tweeter-server/src/handler/GetFolloweesLambda.ts (new file), tweeter-server/src/handler/GetFollowerCountLambda.ts (new file), tweeter-server/src/handler/GetFollowersLambda.ts (new file), tweeter-server/src/handler/IsFollowerLambda.ts (new file), tweeter-server/src/handler/UnfollowLambda.ts (new file), tweeter-server/src/handler/UserHandler.ts, tweeter-server/test/FollowHandler.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add seven thin follow Lambda entry points and validated DTO delegation; share user/follow JSON parsing and 200/400/500 CORS handling without changing user behavior. Verify success, malformed input, base64 requests, and masked service failures across 72 passing server tests.
+- Review: TODO
