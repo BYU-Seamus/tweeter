@@ -53,7 +53,200 @@
             "title": "Tweeter API",
             "version": "1.0"
           },
-          "paths": {}
+          "paths": {
+            "/user/register": {
+              "post": {
+                "description": "Register with an image and return a dummy user session.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success"
+                  },
+                  "400": {
+                    "description": "Invalid request"
+                  },
+                  "500": {
+                    "description": "Unexpected server error"
+                  }
+                }
+              }
+            },
+            "/user/login": {
+              "post": {
+                "description": "Sign in and return a dummy user session.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success"
+                  },
+                  "400": {
+                    "description": "Invalid request"
+                  },
+                  "500": {
+                    "description": "Unexpected server error"
+                  }
+                }
+              }
+            },
+            "/user/logout": {
+              "post": {
+                "description": "Sign out using the supplied session token.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success"
+                  },
+                  "400": {
+                    "description": "Invalid request"
+                  },
+                  "500": {
+                    "description": "Unexpected server error"
+                  }
+                }
+              }
+            },
+            "/user/get": {
+              "post": {
+                "description": "Find a user by alias; return null when absent.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success"
+                  },
+                  "400": {
+                    "description": "Invalid request"
+                  },
+                  "500": {
+                    "description": "Unexpected server error"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "RegisterFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Register with an image and return a dummy user session.",
+          "must": [
+            "Delegate to the server UserService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "RegisterLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/user/register",
+              "Method": "post"
+            }
+          }
+        }
+      }
+    },
+    "LoginFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Sign in and return a dummy user session.",
+          "must": [
+            "Delegate to the server UserService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "LoginLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/user/login",
+              "Method": "post"
+            }
+          }
+        }
+      }
+    },
+    "LogoutFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Sign out using the supplied session token.",
+          "must": [
+            "Delegate to the server UserService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "LogoutLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/user/logout",
+              "Method": "post"
+            }
+          }
+        }
+      }
+    },
+    "GetUserFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Find a user by alias; return null when absent.",
+          "must": [
+            "Delegate to the server UserService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "GetUserLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/user/get",
+              "Method": "post"
+            }
+          }
         }
       }
     }

@@ -26,3 +26,8 @@ Entries record Codex contributions. Human review remains TODO until completed by
 - Tool: OpenAI Codex
 - Task: Move dummy user behavior into server services and add four thin Lambda entry points with shared JSON validation, DTO conversion, and CORS error responses.
 - Review: TODO
+
+## 2026-11-15: tweeter-server/template.json, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Connect the four user Lambdas to documented POST routes with declared success and error responses.
+- Review: TODO
