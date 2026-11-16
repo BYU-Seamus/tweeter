@@ -51,3 +51,8 @@ Entries record Codex contributions. Human review remains TODO until completed by
 - Tool: OpenAI Codex
 - Task: Reject null and non-object JSON responses with a meaningful transport error.
 - Review: TODO
+
+## 2026-11-15: DEVELOPMENT-HANDOFF.md (new file), tweeter-web/.env.local (new ignored local file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record deployed configuration, verification evidence, limitations and the next two sessions' work; configure the local web client to use the deployed user API. Keep local environment configuration out of git.
+- Review: TODO
