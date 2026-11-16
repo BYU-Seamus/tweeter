@@ -56,3 +56,8 @@ Entries record Codex contributions. Human review remains TODO until completed by
 - Tool: OpenAI Codex
 - Task: Record deployed configuration, verification evidence, limitations and the next two sessions' work; configure the local web client to use the deployed user API. Keep local environment configuration out of git.
 - Review: TODO
+
+## 2026-11-15: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Correct the handoff to reflect pending feature PR review, preserve the previous merged state on a backup branch, and restore the integration base so both feature groups can be reviewed before merging.
+- Review: TODO

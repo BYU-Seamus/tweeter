@@ -2,7 +2,7 @@
 
 ## Completed
 
-The API foundation and all four user operations are implemented. `feature/api-foundation` and `feature/user-api` are merged into `feature/backend-integration`; main is unchanged. Commit messages follow the existing project conventions. Each implementation task has an entry in AI-ATTRIBUTION.md; human review fields remain TODO.
+The API foundation and all four user operations are implemented. `feature/api-foundation` and `feature/user-api` are submitted as review PRs targeting `feature/backend-integration`; main is unchanged. Review and merge the foundation PR first, then the user API PR. The user API branch includes the foundation as a dependency; its PR diff narrows once foundation is merged. The earlier combined state is preserved on `backup/backend-integration-before-review`. Commit messages follow the existing project conventions. Each implementation task has an entry in AI-ATTRIBUTION.md; human review fields remain TODO.
 
 The client UserService now calls ServerFacade → ClientCommunicator → API Gateway → separate Lambda handlers → server UserService → FakeData. Follow and status client services intentionally retain their existing behavior.
 
