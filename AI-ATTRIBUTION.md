@@ -71,3 +71,8 @@ Entries record Codex contributions. Human review remains TODO until completed by
 - Tool: OpenAI Codex
 - Task: Carry foundation attribution headers into the dependent user API branch, preserve its facade methods during merge, add headers to the remaining changed TypeScript files, and update handoff guidance.
 - Review: TODO
+
+## 2026-11-15: tweeter-server/package.json, package-lock.json, tweeter-server/tsconfig.test.json (new file), tweeter-server/test/user.test.cjs (deleted file), tweeter-server/test/UserHandler.test.ts (new file), tweeter-server/test/UserService.test.ts (new file), tweeter-server/test/Dto.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Replace Node's CommonJS server tests with TypeScript Jest suites. Use ts-mockito to isolate handler/service interactions, retain real dummy-service and DTO behavior checks, and configure test-only TypeScript compilation without changing production builds.
+- Review: TODO
