@@ -36,3 +36,8 @@ Entries record Codex contributions. Human review remains TODO until completed by
 - Tool: OpenAI Codex
 - Task: Route all four client user operations through the facade, encode registration images, and reconstruct domain objects without changing presenter-facing signatures.
 - Review: TODO
+
+## 2026-11-15: tweeter-server/test/user.test.cjs (new file), tweeter-web/test/network/UserApi.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add focused checks for domain reconstruction, image encoding, user handler results, malformed input, and transport/server errors.
+- Review: TODO
