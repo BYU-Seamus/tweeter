@@ -118,3 +118,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Resolve F1 by associating profile reads and follow/unfollow results, errors and loading cleanup with the current profile generation, invalidating pending work on effect cleanup, and adding controlled-promise Jest/ts-mockito regressions for out-of-order responses and navigation. Verify 56 passing web tests and the production build; update the handoff to record merged follow work and the pending fix review gate.
 - Review: There was a race condition error wherein if you load two profiles in quick succession, the results of the former could populate in the view of the latter. I had codex fix this by introducing profile generation.
+
+## 2026-11-16: tweeter-server/src/service/StatusService.ts (new file), tweeter-server/test/StatusService.test.ts (new file), tweeter-shared/src/index.ts, tweeter-shared/src/model/net/StatusApi.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Define shared feed/story/post contracts and move the remaining dummy status operations into a server service. Verify complete serialized-cursor pagination, unknown-cursor fallback, unchanged unfiltered FakeData results, and nonpersistent posting.
+- Review: TODO
