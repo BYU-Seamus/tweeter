@@ -128,3 +128,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Add separate feed, story and post Lambda entry points using the shared JSON/error/CORS wrapper, validate nested status DTOs and page cursors, and verify delegation, serialization, base64 requests, malformed requests and masked failures. All 110 server tests pass.
 - Review: TODO
+
+## 2026-11-16: tweeter-web/src/model.service/StatusService.ts, tweeter-web/src/network/ServerFacade.ts, tweeter-web/test/network/StatusApi.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Route feed pages, story pages and posting through ServerFacade and JSON POST transport, preserving service signatures and status cursors while removing the last client FakeData calls and artificial delay. Verify nested domain/segment reconstruction, cursor serialization, posting and errors; 67 web tests and the production build pass.
+- Review: TODO
