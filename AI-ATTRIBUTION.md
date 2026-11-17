@@ -118,3 +118,28 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Resolve F1 by associating profile reads and follow/unfollow results, errors and loading cleanup with the current profile generation, invalidating pending work on effect cleanup, and adding controlled-promise Jest/ts-mockito regressions for out-of-order responses and navigation. Verify 56 passing web tests and the production build; update the handoff to record merged follow work and the pending fix review gate.
 - Review: There was a race condition error wherein if you load two profiles in quick succession, the results of the former could populate in the view of the latter. I had codex fix this by introducing profile generation.
+
+## 2026-11-16: tweeter-server/src/service/StatusService.ts (new file), tweeter-server/test/StatusService.test.ts (new file), tweeter-shared/src/index.ts, tweeter-shared/src/model/net/StatusApi.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Define shared feed/story/post contracts and move the remaining dummy status operations into a server service. Verify complete serialized-cursor pagination, unknown-cursor fallback, unchanged unfiltered FakeData results, and nonpersistent posting.
+- Review: I had codex create the new status service for the tweeter-server module complete with tests. It follows the same format as the user and follow services.
+
+## 2026-11-16: tweeter-server/src/handler/GetFeedLambda.ts (new file), tweeter-server/src/handler/GetStoryLambda.ts (new file), tweeter-server/src/handler/PostStatusLambda.ts (new file), tweeter-server/src/handler/StatusHandler.ts (new file), tweeter-server/test/StatusHandler.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add separate feed, story and post Lambda entry points using the shared JSON/error/CORS wrapper, validate nested status DTOs and page cursors, and verify delegation, serialization, base64 requests, malformed requests and masked failures. All 110 server tests pass.
+- Review: Had it implement the final 3 of the 14 lambda handlers in the same format as the previous 11. This is along with the accompanying Status Handler that, again, is in the same form as the user and follow handlers.
+
+## 2026-11-16: tweeter-web/src/model.service/StatusService.ts, tweeter-web/src/network/ServerFacade.ts, tweeter-web/test/network/StatusApi.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Route feed pages, story pages and posting through ServerFacade and JSON POST transport, preserving service signatures and status cursors while removing the last client FakeData calls and artificial delay. Verify nested domain/segment reconstruction, cursor serialization, posting and errors; 67 web tests and the production build pass.
+- Review: I had codex link the final 3 endpoints to the client via the server facade (with accompanying tests).
+
+## 2026-11-16: tweeter-server/README.md, tweeter-server/template.json, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add the three documented status POST routes, request/response schemas and independent SAM functions; validate all fourteen bundles and integrations with cfn-lint, SAM build and CloudFormation change-set checks. Document 110 server/67 web passing tests, unchanged managed Guard findings and browser/audit limits.
+- Review: I had codex create the routes in tweeter-server and update the docs.
+
+## 2026-11-16: DEVELOPMENT-HANDOFF.md, tweeter-server/README.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record the completed in-place status deployment and live feed/story/post verification, including two complete 44-status page chains, domain reconstruction, nonpersistent posting, validation/CORS, and passing user/follow regressions. Update merged fix history, test totals, deployment details, limitations and the mandatory status review gate before November 17 final verification/documents.
+- Review: I had codex do a final update on docs and progress before I create PR #9.

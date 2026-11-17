@@ -3,7 +3,7 @@ import {
   User, AuthToken, Dto, LoginRequest, RegisterRequest, AuthenticatedRequest,
   GetUserRequest, AuthResponse, GetUserResponse, TweeterResponse, UserPageRequest,
   UserPageResponse, FollowUserRequest, IsFollowerRequest, IsFollowerResponse,
-  FollowCountResponse, FollowResponse,
+  FollowCountResponse, FollowResponse, Status, StatusPageRequest, StatusPageResponse, PostStatusRequest,
 } from "tweeter-shared";
 import { ClientCommunicator } from "./ClientCommunicator";
 
@@ -63,5 +63,19 @@ export class ServerFacade {
   public async unfollow(request: FollowUserRequest): Promise<[followerCount: number, followeeCount: number]> {
     const response = await this.communicator.doPost<FollowUserRequest, FollowResponse>(request, "/follow/unfollow");
     return [response.followerCount, response.followeeCount];
+  }
+
+  public async loadMoreFeedItems(request: StatusPageRequest): Promise<[Status[], boolean]> {
+    const response = await this.communicator.doPost<StatusPageRequest, StatusPageResponse>(request, "/status/feed");
+    return [response.statuses.map(Dto.toStatus), response.hasMore];
+  }
+
+  public async loadMoreStoryItems(request: StatusPageRequest): Promise<[Status[], boolean]> {
+    const response = await this.communicator.doPost<StatusPageRequest, StatusPageResponse>(request, "/status/story");
+    return [response.statuses.map(Dto.toStatus), response.hasMore];
+  }
+
+  public async postStatus(request: PostStatusRequest): Promise<void> {
+    await this.communicator.doPost<PostStatusRequest, TweeterResponse>(request, "/status/post");
   }
 }

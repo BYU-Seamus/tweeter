@@ -16,7 +16,7 @@ SAM uses the default AWS profile in us-east-1 and creates the isolated `tweeter-
 
 Copy `tweeter-web/.env.example` to `tweeter-web/.env.local` and set VITE_API_URL to the stack's ApiUrl output. Restart Vite after changing it. Never put AWS credentials in frontend configuration.
 
-User and follow operations use the deployed API. Status operations retain their local behavior until their separate implementation.
+User, follow and status operations use the API. All fourteen features have independent Lambda entry points.
 
 ## Server tests
 
@@ -104,3 +104,65 @@ The temporary tool installs are under `/tmp/tweeter-tools`: `venv` holds SAM,
 `lint-venv` holds the independently pinned cfn-lint version (SAM requires an older
 internal dependency), and `guard-rules` holds AWS managed rules. They may disappear
 between sessions. They are not project dependencies or submission files.
+
+## Status endpoints
+
+Status operations follow the same POST, JSON-body token and 200/400/500/CORS
+conventions described above. A status DTO contains `post` (nonblank string),
+`user` (user DTO) and `timestamp` (finite number, including zero). The complete
+status DTO is used as the cursor; generated post segments and private domain
+fields do not travel over the network. The client reconstructs Status and User
+objects, including formatted dates, parsed links, mentions and newline segments.
+
+| Path | Additional request fields | Success fields (along with `success: true`) |
+| --- | --- | --- |
+| `/status/feed` | `userAlias`, positive integer `pageSize`, `lastItem` (status DTO or null) | `statuses` (status DTO array), `hasMore` |
+| `/status/story` | Same page fields | `statuses`, `hasMore` |
+| `/status/post` | `newStatus` (status DTO) | No additional fields |
+
+Start with `lastItem: null`, then send the last returned status as the next
+cursor. Both lists preserve the existing unfiltered FakeData behavior: `userAlias`
+is accepted and forwarded but does not filter dummy statuses. Unknown cursors
+restart at the beginning. Posting acknowledges the supplied status without
+persisting it, so a successful post does not insert an item into subsequent
+feed/story pages. Dummy authentication remains unchanged.
+
+All fourteen client service operations now call ServerFacade and
+ClientCommunicator; no client source uses FakeData or artificial service delays.
+The SAM template documents all fourteen POST routes and their separate Lambda
+proxy integrations. Feed/story/post handler tests cover reconstructed nested
+objects and cursors, empty final pages, base64 requests, invalid input and masked
+service errors. Client tests cover service forwarding, JSON transport, domain
+rehydration, generated segments and HTTP errors.
+
+## Status API validation (November 16, 2026, America/Denver)
+
+- Shared, server and web production builds pass. Jest passes **110 server tests
+  in seven suites** and **67 web tests in eight suites**, including the merged
+  stale-profile response regressions.
+- cfn-lint 1.60.1 reports zero findings; SAM CLI 1.172.1 builds all fourteen
+  bundles. The source template is 42,179 bytes, within the inline template limit.
+- CloudFormation change-set creation succeeds and `DescribeEvents` reports no
+  validation errors. The processed change set adds three status functions and
+  updates the existing API/functions without replacement; only the old API
+  deployment snapshot is replaced.
+- Managed Guard results on the processed template remain **13 pass, 15 skip,
+  four fail**. The same reserved-concurrency, DLQ, VPC and stage access-logging
+  findings described above now cover fourteen functions and the existing stage.
+  This is not a compliance pass. No CloudTrail trail is configured, so durable
+  audit retention remains unavailable.
+- Browser inventory still contains no available browsers. The separately
+  scheduled deployed Jest integration suite, final browser verification and
+  exported documentation remain pending.
+
+- The status update finished `UPDATE_COMPLETE` on the existing stack with the same
+  base URL. Direct Lambda and API Gateway tests passed for feed, story and post.
+  The public stage initially returned 403 just after deployment, then passed
+  without further infrastructure changes.
+- The actual-client smoke runner verified **44 expected statuses across seven
+  pages** for each list, empty final pages, timestamp zero, nested Status/User
+  methods, formatted dates and segments, successful nonpersistent posting,
+  malformed JSON/missing-token validation, blank-post rejection, success/error
+  CORS and OPTIONS for all three routes. The existing user/follow live runner
+  also passed again after the status update. These are temporary smoke checks,
+  separate from the scheduled deployed Jest integration suite.

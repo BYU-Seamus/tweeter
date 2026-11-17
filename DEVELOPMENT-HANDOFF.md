@@ -26,21 +26,19 @@ All of these PRs target feature/backend-integration and are merged:
 - [#5: Server Jest migration](https://github.com/BYU-Seamus/tweeter/pull/5): replaces CommonJS node:test tests with TypeScript Jest and ts-mockito suites. No need to repeat this migration.
 - [#6: Development handoff](https://github.com/BYU-Seamus/tweeter/pull/6): records the schedule, review workflow, resources, and restart procedure.
 - [#7: Follow API](https://github.com/BYU-Seamus/tweeter/pull/7): all seven follow operations use separate Lambda/API routes, with DTO contracts, client forwarding and verification.
+- [#8: Profile response association](https://github.com/BYU-Seamus/tweeter/pull/8): ignores obsolete profile/follow responses, errors and loading cleanup, with controlled-promise regressions.
 - The user's attribution review notes are committed in `cb2c50b` on the integration branch. Retain them.
 - PRs #1 and #2 are closed abandoned attempts; do not resume their branches. `backup/backend-integration-before-review` preserves an earlier merged state and is not a development base. Legacy merge commits in history do not indicate missing implementation.
 
-Current user and follow flow: Presenter → client service → ServerFacade → ClientCommunicator → API Gateway → separate Lambda → server service → FakeData. Both client and server UserService and FollowService classes exist. Client StatusService still uses local dummy behavior. The follow API is merged via PR #7. The F1 profile-response association fix is pending review on `fix/profile-response-races`; finish that review before starting status work.
+Current flow for all fourteen features: Presenter → client service → ServerFacade → ClientCommunicator → API Gateway → separate Lambda → server service → FakeData (or a nonpersistent post/logout acknowledgement). User, follow and status services exist on both sides. No client source uses FakeData or artificial service delays. User/follow APIs and the F1 fix are merged. Status implementation is pending review on `feature/status-api`; do not begin final verification/documents while that PR is open.
 
 ## Remaining work, in order
 
 Original schedule: groups 1–2 were completed November 15, 2026; groups 3–4 are reserved for November 16; group 5 for November 17. Do not implement a later day's work early without an explicit schedule override. "Get started" resumes the next eligible task; if its date has not arrived, explain the schedule and wait. One-PR-at-a-time review takes precedence over completing multiple groups on the same date.
 
-### Current review task: prevent stale profile responses (F1)
+### Completed fix: prevent stale profile responses (F1)
 
-Implemented on `fix/profile-response-races` from integration commit `f0023fb`,
-after PR #7 merged. Its review PR targets `feature/backend-integration`. Check
-GitHub for its state; finish requested revisions or report that it is waiting for
-review. Do not start status work while this fix PR is open.
+Merged via PR #8. The user's completed attribution review is retained verbatim.
 
 UserInfoPresenter now associates profile reads and follow/unfollow operations
 with a profile generation, ignores obsolete results/errors, and prevents stale
@@ -66,13 +64,28 @@ validation, Swagger schemas and SAM routes are included. User and follow handler
 share the JSON/400/500/CORS wrapper; existing user regression tests pass.
 
 The existing `tweeter-users-dev` stack was updated in place on November 16 and is
-`UPDATE_COMPLETE`; the base URL is unchanged. Eleven feature endpoints are now
-deployed (four user, seven follow). Follow status/counts remain random dummy data;
+`UPDATE_COMPLETE`; the base URL is unchanged. That deployment added seven follow
+endpoints to the four user endpoints; the status update below brings the total to fourteen. Follow status/counts remain random dummy data;
 follow/unfollow do not persist relationships. See the verification section below.
 
-### After profile-response fix review/merge: status operations (group 4)
+### Current review task: status operations (group 4)
 
-Create a fresh `feature/status-api` branch from updated integration. Implement feed pages, story pages, and posting through the same full architecture, preserving service signatures and cursor behavior. Remove StatusService's local FakeData calls and artificial delays. There should then be 14 separate feature Lambdas/endpoints and no direct client FakeData usage. Verify, document, open one review PR to integration, and stop.
+Implemented on a fresh `feature/status-api` branch from integration commit
+`1c86175` after PR #8 merged. Its single review PR targets
+`feature/backend-integration`. Check GitHub for its state, finish requested
+revisions or report that it is waiting for review, and stop. Do not start group 5
+while this PR is open.
+
+Feed and story pages now use last-status DTO cursors through the full network
+architecture. Posting sends an explicit status DTO and waits for the server's
+acknowledgement. Presenter-facing service signatures, tuples and cursor fallback
+behavior are unchanged. Both dummy lists remain unfiltered by alias, and posts
+are acknowledged without persistence, matching their previous dummy behavior.
+The client reconstructs nested Status/User domain objects and generated segments.
+
+Three separate Lambdas and documented SAM routes extend the existing stack:
+`/status/feed`, `/status/story`, `/status/post`. There are fourteen feature Lambdas
+and POST routes in total. See deployment and verification details below.
 
 ### After status review/merge: final verification and documents (group 5)
 
@@ -95,12 +108,12 @@ Architecture: client services call ServerFacade, which calls ClientCommunicator;
 
 ## Deployment and tooling
 
-Last verified deployment (November 16):
+Last verified deployment (November 16, America/Denver; November 17 UTC):
 
 - AWS profile default; region us-east-1; account 697589240884.
-- Active stack: `tweeter-users-dev`, verified UPDATE_COMPLETE after the follow API update.
+- Active stack: `tweeter-users-dev`, verified UPDATE_COMPLETE after the status API update; the API URL is unchanged.
 - API base URL: https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev
-- Deployed POST routes: /user/register, /user/login, /user/logout, /user/get; /follow/followers, /follow/followees, /follow/is-follower, /follow/follower-count, /follow/followee-count, /follow/follow, /follow/unfollow.
+- POST routes: /user/register, /user/login, /user/logout, /user/get; /follow/followers, /follow/followees, /follow/is-follower, /follow/follower-count, /follow/followee-count, /follow/follow, /follow/unfollow; /status/feed, /status/story, /status/post.
 - Ignored tweeter-web/.env.local was configured with that URL. For fresh worktrees, copy .env.example and set VITE_API_URL. Vite embeds it at build time; restart Vite/rebuild after changes. Never put AWS credentials in frontend configuration.
 - Extend the existing SAM stack rather than creating a stack per feature. template.json embeds Swagger 2.0 paths and explicit x-amazon-apigateway-integration proxy wiring. API events also establish Lambda invocation permissions. Use tweeter-server/README.md and samconfig.toml for build/deploy commands.
 - Initial stack `tweeter-user-api-dev` rolled back because API methods lacked integrations. The failed stack record remains; its resources rolled back. Do not delete it or other resources as unsolicited cleanup. SAM created a managed artifact bucket.
@@ -119,11 +132,13 @@ npm run build --workspace tweeter-web
 npm test --workspace tweeter-web -- --runInBand
 ```
 
-- Latest server suite: **72 passing tests in five Jest suites**. Latest web suite: **56 passing tests in seven suites**, including the F1 presenter regression suite. Shared, server and web production builds pass. Follow coverage includes mocked handler/service delegation, DTO/HTTP round trips, validation and masked errors, real pagination with serialized cursors, alias omission, and tuple ordering.
-- cfn-lint 1.60.1: zero errors, warnings or info findings. SAM 1.172.1 build passed for all eleven functions. CloudFormation change-set creation succeeded; `DescribeEvents` returned success and no validation errors. Deployment finished UPDATE_COMPLETE.
-- Managed Guard checks now run: untransformed SAM skips all 32 selected Lambda/API Gateway/IAM rules. Against the processed template, **13 pass, 15 skip, four fail**: reserved concurrency, DLQs, VPC attachment (all eleven functions), and API stage access logging. These match the existing development configuration. The Lambdas are invoked synchronously and need no private network for FakeData. No Guard compliance pass is claimed. See tweeter-server/README.md for details. CloudTrail has no configured trail; durable audit retention is unavailable.
+- Latest server suite: **110 passing tests in seven Jest suites**. Latest web suite: **67 passing tests in eight suites**, including F1 and status API regression suites. Shared, server and web production builds pass. Follow coverage includes mocked handler/service delegation, DTO/HTTP round trips, validation and masked errors, real pagination with serialized cursors, alias omission, and tuple ordering.
+- cfn-lint 1.60.1: zero errors, warnings or info findings. SAM 1.172.1 build passed for all fourteen functions. The SAM source template is 42,179 bytes. CloudFormation change-set creation succeeded; `DescribeEvents` returned success and no validation errors. Deployment finished UPDATE_COMPLETE.
+- Managed Guard checks now run: untransformed SAM skips all 32 selected Lambda/API Gateway/IAM rules. Against the processed template, **13 pass, 15 skip, four fail**: reserved concurrency, DLQs, VPC attachment (all fourteen functions), and API stage access logging. These match the existing development configuration. The Lambdas are invoked synchronously and need no private network for FakeData. No Guard compliance pass is claimed. See tweeter-server/README.md for details. CloudTrail has no configured trail; durable audit retention is unavailable.
 - All seven follow Lambda invocations and API Gateway test invocations returned HTTP 200 with successful response bodies and CORS headers. Public-stage verification initially returned 403 Missing Authentication Token just after deployment; the deployed stage snapshot contained all eleven routes. Later public requests succeeded without further infrastructure changes. Always verify public URLs after stack completion rather than relying solely on API Gateway test invocations.
 - A temporary bundled runner using the actual client FollowService/UserService, ServerFacade and ClientCommunicator passed live checks for all seven follow operations, both complete page chains (21 expected aliases across five pages each plus empty terminal pages), domain reconstruction, selected-alias omission, valid dummy counts/boolean status, malformed JSON and missing-token 400s on every follow endpoint, invalid page size, CORS success/error responses and OPTIONS on all seven routes. Existing registration/login, known/missing lookup and logout also passed. Runner: `/tmp/tweeter-follow-live.cjs` and its bundled output; these are temporary smoke checks, not submission artifacts.
+- The status update finished UPDATE_COMPLETE on November 16 (America/Denver; November 17 UTC). All three status Lambda invocations and API Gateway test invocations returned HTTP 200, successful bodies and CORS. The public stage briefly returned 403 just after deployment; its snapshot contained all fourteen routes and later requests passed without further infrastructure changes.
+- A temporary runner using the actual client StatusService, ServerFacade and ClientCommunicator verified feed and story pages against all **44 expected statuses across seven pages each**, empty terminal pages, zero timestamps, nested User/Status reconstruction, formatted dates and generated segments. Posting preserved its void result and left dummy pages unchanged. All three status routes passed malformed JSON/missing-token validation, success/error CORS and preflight; blank posts were rejected. The existing user/follow live runner was rebuilt and passed again after the status update. Runners: `/tmp/tweeter-status-live.cjs`, `/tmp/tweeter-follow-live.cjs` and their bundles; these do not replace the scheduled deployed Jest suite.
 - Browser smoke testing remains pending: the November 16 computer-use inventory again returned no available browsers. Existing web builds still emit CommonJS compatibility and large-chunk warnings; avoid unrelated dependency upgrades.
 - The deployed Jest integration suite is still reserved for group 5 (November 17). Temporary smoke runners and local mock tests do not replace it.
 
