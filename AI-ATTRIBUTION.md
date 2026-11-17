@@ -123,3 +123,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Define shared feed/story/post contracts and move the remaining dummy status operations into a server service. Verify complete serialized-cursor pagination, unknown-cursor fallback, unchanged unfiltered FakeData results, and nonpersistent posting.
 - Review: TODO
+
+## 2026-11-16: tweeter-server/src/handler/GetFeedLambda.ts (new file), tweeter-server/src/handler/GetStoryLambda.ts (new file), tweeter-server/src/handler/PostStatusLambda.ts (new file), tweeter-server/src/handler/StatusHandler.ts (new file), tweeter-server/test/StatusHandler.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add separate feed, story and post Lambda entry points using the shared JSON/error/CORS wrapper, validate nested status DTOs and page cursors, and verify delegation, serialization, base64 requests, malformed requests and masked failures. All 110 server tests pass.
+- Review: TODO
