@@ -117,4 +117,4 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 ## 2026-11-16: tweeter-web/src/presenter/UserInfoPresenter.ts, tweeter-web/src/components/userInfo/UserInfoComponent.tsx, tweeter-web/test/presenter/UserInfoPresenter.test.ts (new file), DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Resolve F1 by associating profile reads and follow/unfollow results, errors and loading cleanup with the current profile generation, invalidating pending work on effect cleanup, and adding controlled-promise Jest/ts-mockito regressions for out-of-order responses and navigation. Verify 56 passing web tests and the production build; update the handoff to record merged follow work and the pending fix review gate.
-- Review: TODO
+- Review: There was a race condition error wherein if you load two profiles in quick succession, the results of the former could populate in the view of the latter. I had codex fix this by introducing profile generation.
