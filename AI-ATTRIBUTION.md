@@ -148,3 +148,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Add a separate Node-environment Jest integration command using native fetch and no mocks. Verify all fourteen deployed feature paths with 15 passing tests, including required facade registration/followers/counts and client StatusService story retrieval, complete cursor chains, domain reconstruction and dummy posting behavior.
 - Review: TODO
+
+## 2026-11-16: docs/api/README.md (new file), docs/api/tweeter-swagger.json (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Publish API Gateway documentation version 2026-11-16-final-api to dev and preserve the deployed Swagger 2.0 export with API Gateway integration extensions. Verify all fourteen method descriptions, AWS proxy integrations and 200/400/500 response definitions; add a human-readable endpoint/DTO reference.
+- Review: TODO
