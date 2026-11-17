@@ -1,7 +1,7 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
   "Transform": "AWS::Serverless-2016-10-31",
-  "Description": "Tweeter development API with separate user and follow Lambdas backed by nonpersistent fake data.",
+  "Description": "Tweeter development API with separate user, follow and status Lambdas backed by nonpersistent fake data.",
   "Globals": {
     "Function": {
       "Runtime": "nodejs22.x",
@@ -512,6 +512,153 @@
                   }
                 ]
               }
+            },
+            "/status/feed": {
+              "post": {
+                "description": "Return dummy feed statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "schema": {
+                      "$ref": "#/definitions/StatusPageResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws_proxy",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetFeedFunction.Arn}/invocations"
+                  }
+                },
+                "operationId": "GetFeed",
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/StatusPageRequest"
+                    }
+                  }
+                ]
+              }
+            },
+            "/status/story": {
+              "post": {
+                "description": "Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "schema": {
+                      "$ref": "#/definitions/StatusPageResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws_proxy",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetStoryFunction.Arn}/invocations"
+                  }
+                },
+                "operationId": "GetStory",
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/StatusPageRequest"
+                    }
+                  }
+                ]
+              }
+            },
+            "/status/post": {
+              "post": {
+                "description": "Accept a status post without persisting it and return success.",
+                "consumes": [
+                  "application/json"
+                ],
+                "produces": [
+                  "application/json"
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Success",
+                    "schema": {
+                      "$ref": "#/definitions/PostStatusResponse"
+                    }
+                  },
+                  "400": {
+                    "description": "Invalid request",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "500": {
+                    "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  }
+                },
+                "x-amazon-apigateway-integration": {
+                  "type": "aws_proxy",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${PostStatusFunction.Arn}/invocations"
+                  }
+                },
+                "operationId": "PostStatus",
+                "parameters": [
+                  {
+                    "in": "body",
+                    "name": "request",
+                    "required": true,
+                    "schema": {
+                      "$ref": "#/definitions/PostStatusRequest"
+                    }
+                  }
+                ]
+              }
             }
           },
           "definitions": {
@@ -697,6 +844,100 @@
                 },
                 "message": {
                   "type": "string"
+                }
+              }
+            },
+            "StatusDto": {
+              "type": "object",
+              "required": [
+                "post",
+                "user",
+                "timestamp"
+              ],
+              "properties": {
+                "post": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "user": {
+                  "$ref": "#/definitions/UserDto"
+                },
+                "timestamp": {
+                  "type": "number"
+                }
+              }
+            },
+            "StatusPageRequest": {
+              "type": "object",
+              "required": [
+                "authToken",
+                "userAlias",
+                "pageSize",
+                "lastItem"
+              ],
+              "properties": {
+                "authToken": {
+                  "$ref": "#/definitions/AuthTokenDto"
+                },
+                "userAlias": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "lastItem": {
+                  "$ref": "#/definitions/StatusDto",
+                  "x-nullable": true
+                }
+              }
+            },
+            "StatusPageResponse": {
+              "type": "object",
+              "required": [
+                "success",
+                "statuses",
+                "hasMore"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                },
+                "statuses": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/StatusDto"
+                  }
+                },
+                "hasMore": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "PostStatusRequest": {
+              "type": "object",
+              "required": [
+                "authToken",
+                "newStatus"
+              ],
+              "properties": {
+                "authToken": {
+                  "$ref": "#/definitions/AuthTokenDto"
+                },
+                "newStatus": {
+                  "$ref": "#/definitions/StatusDto"
+                }
+              }
+            },
+            "PostStatusResponse": {
+              "type": "object",
+              "required": [
+                "success"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean"
                 }
               }
             }
@@ -984,6 +1225,84 @@
                 "Ref": "TweeterApi"
               },
               "Path": "/follow/unfollow",
+              "Method": "post"
+            }
+          }
+        }
+      }
+    },
+    "GetFeedFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Return dummy feed statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+          "must": [
+            "Delegate to the server StatusService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "GetFeedLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/status/feed",
+              "Method": "post"
+            }
+          }
+        }
+      }
+    },
+    "GetStoryFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+          "must": [
+            "Delegate to the server StatusService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "GetStoryLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/status/story",
+              "Method": "post"
+            }
+          }
+        }
+      }
+    },
+    "PostStatusFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Accept a status post without persisting it and return success.",
+          "must": [
+            "Delegate to the server StatusService; return JSON with CORS headers."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "PostStatusLambda.handler",
+        "Events": {
+          "Api": {
+            "Type": "Api",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "TweeterApi"
+              },
+              "Path": "/status/post",
               "Method": "post"
             }
           }

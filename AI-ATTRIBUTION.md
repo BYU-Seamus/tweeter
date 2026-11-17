@@ -133,3 +133,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Route feed pages, story pages and posting through ServerFacade and JSON POST transport, preserving service signatures and status cursors while removing the last client FakeData calls and artificial delay. Verify nested domain/segment reconstruction, cursor serialization, posting and errors; 67 web tests and the production build pass.
 - Review: TODO
+
+## 2026-11-16: tweeter-server/README.md, tweeter-server/template.json, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add the three documented status POST routes, request/response schemas and independent SAM functions; validate all fourteen bundles and integrations with cfn-lint, SAM build and CloudFormation change-set checks. Document 110 server/67 web passing tests, unchanged managed Guard findings and browser/audit limits.
+- Review: TODO
