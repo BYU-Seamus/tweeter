@@ -147,24 +147,24 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 ## 2026-11-16: tweeter-web/integration/DeployedApi.test.ts (new file), tweeter-web/jest.integration.config.cjs (new file), tweeter-web/package.json, tweeter-web/tsconfig.integration.json (new file), AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Add a separate Node-environment Jest integration command using native fetch and no mocks. Verify all fourteen deployed feature paths with 15 passing tests, including required facade registration/followers/counts and client StatusService story retrieval, complete cursor chains, domain reconstruction and dummy posting behavior.
-- Review: TODO
+- Review: I had codex create some tests for the deployed api.
 
 ## 2026-11-16: docs/api/README.md (new file), docs/api/tweeter-swagger.json (new file), AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Publish API Gateway documentation version 2026-11-16-final-api to dev and preserve the deployed Swagger 2.0 export with API Gateway integration extensions. Verify all fourteen method descriptions, AWS proxy integrations and 200/400/500 response definitions; add a human-readable endpoint/DTO reference.
-- Review: TODO
+- Review: This is a docs commit, which consists pretty much of just copying the api schema into the docs folder.
 
 ## 2026-11-16: docs/diagrams/README.md (new file), docs/diagrams/post-status-sequence.puml (new file), output/pdf/post-status-sequence.pdf (new file), scripts/render-sequence.py (new file), AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Create an editable PlantUML status-submission sequence and a vector PDF through the PDF skill. Follow the actual async client/server calls, DTO conversion, API Gateway, Lambda/handler and listener success notification; render and visually verify the final warning-free PDF and document regeneration.
-- Review: TODO
+- Review: I worked together with codex to create a sequence diagram demonstrating what happens when a user successfully sends a status. Codex was especially helpful in making it look very nice. PlantUML is the language I've used for all the previous sequence/class diagrams as well.
 
 ## 2026-11-16: tweeter-web/integration/HttpContract.test.ts (new file), AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Add deployed HTTP contract checks for successful responses, invalid-request 400s and OPTIONS preflight on every feature route. Verify success/error CORS and content-type preflight handling without mocks; the complete deployed Jest suite passes 29 tests across two suites.
-- Review: TODO
+- Review: Codex suggested creating tests for verifying that our HTTP endpoints work with our CORS policy.
 
 ## 2026-11-16: .gitignore, DEVELOPMENT-HANDOFF.md, docs/VERIFICATION.md (new file), scripts/package-source.py (new file), AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Add a reproducible source-only ZIP packager with per-file SHA-256 manifest and verify all 149 archived source files, CRC integrity and runtime/output exclusions. Record final builds, 110 server/67 web local tests, 29 deployed tests, published Swagger and the visually checked PDF; preserve the explicit schedule override and leave the owner’s November 17/browser verification pending.
-- Review: TODO
+- Review: I also had codex write me a script to package everything without including non-version-controlled files (like node_modules etc.)
