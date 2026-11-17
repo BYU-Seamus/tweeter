@@ -153,3 +153,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Publish API Gateway documentation version 2026-11-16-final-api to dev and preserve the deployed Swagger 2.0 export with API Gateway integration extensions. Verify all fourteen method descriptions, AWS proxy integrations and 200/400/500 response definitions; add a human-readable endpoint/DTO reference.
 - Review: TODO
+
+## 2026-11-16: docs/diagrams/README.md (new file), docs/diagrams/post-status-sequence.puml (new file), output/pdf/post-status-sequence.pdf (new file), scripts/render-sequence.py (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Create an editable PlantUML status-submission sequence and a vector PDF through the PDF skill. Follow the actual async client/server calls, DTO conversion, API Gateway, Lambda/handler and listener success notification; render and visually verify the final warning-free PDF and document regeneration.
+- Review: TODO

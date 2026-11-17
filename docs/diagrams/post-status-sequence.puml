@@ -1,0 +1,87 @@
+@startuml
+' AI-assisted: see AI-ATTRIBUTION.md
+hide footbox
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam sequence {
+  ArrowColor #20485C
+  LifeLineBorderColor #66818F
+  ParticipantBorderColor #20485C
+  ParticipantBackgroundColor #EAF2F5
+  ActorBorderColor #20485C
+  GroupBorderColor #B5C8D1
+  NoteBackgroundColor #FFF8E9
+  NoteBorderColor #C7A96B
+}
+title Successful status submission - client to AWS and back
+actor User as Actor
+box "Browser / React client" #F5F9FB
+participant "PostStatus\ncomponent" as Component
+participant "PostStatusPresenter" as Presenter
+participant "listener:\nPostStatusObserver" as Listener
+participant "client\nStatusService" as ClientService
+participant ServerFacade as Facade
+participant ClientCommunicator as Transport
+end box
+box "AWS" #F7F8F9
+participant "API Gateway\nPOST /status/post" as Gateway
+participant "PostStatusLambda\n+ StatusHandler" as Handler
+participant "server\nStatusService" as Service
+end box
+Actor -> Component : submitPost(event)
+activate Component
+Component -> Component : event.preventDefault()
+Component ->> Presenter : submitPost(post, currentUser, authToken)
+activate Presenter
+note over Component, Presenter
+  The component starts the async presenter call
+  and does not await its returned Promise.
+end note
+deactivate Component
+Presenter -> Listener : setLoading(true)
+Presenter -> Listener : displayInfoMessage("Posting status...", 0)
+Listener --> Presenter : postingStatusMessageId
+Presenter -> Presenter : new Status(post, currentUser, Date.now())
+Presenter ->> ClientService : await postStatus(authToken, status)
+activate ClientService
+ClientService -> ClientService : Dto.token(authToken), Dto.status(status)
+ClientService ->> Facade : await postStatus({authToken, newStatus})
+activate Facade
+Facade ->> Transport : await doPost(request, "/status/post")
+activate Transport
+Transport ->> Gateway : await fetch(url, POST, JSON body)
+activate Gateway
+Gateway ->> Handler : invoke handler(event: body, isBase64Encoded)
+activate Handler
+Handler -> Handler : parse JSON; validate token/status;\nreconstruct AuthToken, Status and User
+Handler ->> Service : await postStatus(authToken, newStatus)
+activate Service
+note right of Service
+  Current dummy service accepts
+  the post without persistence.
+end note
+Service --> Handler : Promise<void> fulfilled
+deactivate Service
+Handler --> Gateway : proxy response: statusCode 200, CORS,\nbody = JSON.stringify({success: true})
+deactivate Handler
+Gateway --> Transport : HTTP 200 JSON response
+deactivate Gateway
+Transport -> Transport : await response.json(); check HTTP/success
+Transport --> Facade : Promise<TweeterResponse> fulfilled
+deactivate Transport
+Facade --> ClientService : Promise<void> fulfilled
+deactivate Facade
+ClientService --> Presenter : Promise<void> fulfilled
+deactivate ClientService
+Presenter -> Listener : setPost("")
+Presenter -> Listener : displayInfoMessage("Status posted!", 2000)
+deactivate Presenter
+legend bottom left
+  Solid open arrows: asynchronous calls / awaited work.
+  Dashed arrows: results delivered when the awaited work completes.
+  The required sequence ends at the success notification. Afterwards, finally
+  removes the progress message and clears loading; those cleanup calls are omitted.
+endlegend
+@enduml
