@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import "./UserInfoComponent.css";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -50,12 +51,12 @@ const UserInfo = () => {
   }
 
   useEffect(() => {
-    presenterRef.current!.handleDisplayedUserChange(
-      authToken!,
-      currentUser!,
-      displayedUser!
-    );
-  }, [displayedUser]);
+    const presenter = presenterRef.current!;
+    if (authToken && currentUser && displayedUser) {
+      presenter.handleDisplayedUserChange(authToken, currentUser, displayedUser);
+    }
+    return () => presenter.invalidateDisplayedUserRequests();
+  }, [authToken, currentUser, displayedUser]);
 
   const switchToLoggedInUser = (event: React.MouseEvent): void => {
     event.preventDefault();
