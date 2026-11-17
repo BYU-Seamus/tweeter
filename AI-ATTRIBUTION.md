@@ -138,3 +138,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Add the three documented status POST routes, request/response schemas and independent SAM functions; validate all fourteen bundles and integrations with cfn-lint, SAM build and CloudFormation change-set checks. Document 110 server/67 web passing tests, unchanged managed Guard findings and browser/audit limits.
 - Review: TODO
+
+## 2026-11-16: DEVELOPMENT-HANDOFF.md, tweeter-server/README.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record the completed in-place status deployment and live feed/story/post verification, including two complete 44-status page chains, domain reconstruction, nonpersistent posting, validation/CORS, and passing user/follow regressions. Update merged fix history, test totals, deployment details, limitations and the mandatory status review gate before November 17 final verification/documents.
+- Review: TODO

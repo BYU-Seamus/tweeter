@@ -154,3 +154,15 @@ rehydration, generated segments and HTTP errors.
 - Browser inventory still contains no available browsers. The separately
   scheduled deployed Jest integration suite, final browser verification and
   exported documentation remain pending.
+
+- The status update finished `UPDATE_COMPLETE` on the existing stack with the same
+  base URL. Direct Lambda and API Gateway tests passed for feed, story and post.
+  The public stage initially returned 403 just after deployment, then passed
+  without further infrastructure changes.
+- The actual-client smoke runner verified **44 expected statuses across seven
+  pages** for each list, empty final pages, timestamp zero, nested Status/User
+  methods, formatted dates and segments, successful nonpersistent posting,
+  malformed JSON/missing-token validation, blank-post rejection, success/error
+  CORS and OPTIONS for all three routes. The existing user/follow live runner
+  also passed again after the status update. These are temporary smoke checks,
+  separate from the scheduled deployed Jest integration suite.
