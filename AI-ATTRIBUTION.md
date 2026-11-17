@@ -158,3 +158,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Create an editable PlantUML status-submission sequence and a vector PDF through the PDF skill. Follow the actual async client/server calls, DTO conversion, API Gateway, Lambda/handler and listener success notification; render and visually verify the final warning-free PDF and document regeneration.
 - Review: TODO
+
+## 2026-11-16: tweeter-web/integration/HttpContract.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add deployed HTTP contract checks for successful responses, invalid-request 400s and OPTIONS preflight on every feature route. Verify success/error CORS and content-type preflight handling without mocks; the complete deployed Jest suite passes 29 tests across two suites.
+- Review: TODO
