@@ -163,3 +163,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Add deployed HTTP contract checks for successful responses, invalid-request 400s and OPTIONS preflight on every feature route. Verify success/error CORS and content-type preflight handling without mocks; the complete deployed Jest suite passes 29 tests across two suites.
 - Review: TODO
+
+## 2026-11-16: .gitignore, DEVELOPMENT-HANDOFF.md, docs/VERIFICATION.md (new file), scripts/package-source.py (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add a reproducible source-only ZIP packager with per-file SHA-256 manifest and verify all 149 archived source files, CRC integrity and runtime/output exclusions. Record final builds, 110 server/67 web local tests, 29 deployed tests, published Swagger and the visually checked PDF; preserve the explicit schedule override and leave the owner’s November 17/browser verification pending.
+- Review: TODO
