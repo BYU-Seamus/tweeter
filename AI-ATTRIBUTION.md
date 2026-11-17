@@ -143,3 +143,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Record the completed in-place status deployment and live feed/story/post verification, including two complete 44-status page chains, domain reconstruction, nonpersistent posting, validation/CORS, and passing user/follow regressions. Update merged fix history, test totals, deployment details, limitations and the mandatory status review gate before November 17 final verification/documents.
 - Review: I had codex do a final update on docs and progress before I create PR #9.
+
+## 2026-11-16: tweeter-web/integration/DeployedApi.test.ts (new file), tweeter-web/jest.integration.config.cjs (new file), tweeter-web/package.json, tweeter-web/tsconfig.integration.json (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add a separate Node-environment Jest integration command using native fetch and no mocks. Verify all fourteen deployed feature paths with 15 passing tests, including required facade registration/followers/counts and client StatusService story retrieval, complete cursor chains, domain reconstruction and dummy posting behavior.
+- Review: TODO
