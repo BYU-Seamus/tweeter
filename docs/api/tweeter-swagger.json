@@ -1,0 +1,2422 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "version": "1.0",
+    "title": "Tweeter API"
+  },
+  "host": "sehyctqwy3.execute-api.us-east-1.amazonaws.com",
+  "basePath": "/dev",
+  "schemes": [
+    "https"
+  ],
+  "paths": {
+    "/follow/follow": {
+      "post": {
+        "description": "Follow user and return the selected user follower and followee counts; no relationship is persisted.",
+        "operationId": "Follow",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "FollowUserRequest",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FollowUserRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/FollowResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-FollowFunction-zUk1bgJW53PW/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
+    "/follow/followee-count": {
+      "post": {
+        "description": "Return the selected user followee count (random dummy count from 1 to 10).",
+        "operationId": "GetFolloweeCount",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "FollowUserRequest",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FollowUserRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/FollowCountResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-GetFolloweeCountFunction-8W2lUPnHTRxX/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
+    "/follow/followees": {
+      "post": {
+        "description": "Return followees after lastUser, omitting userAlias; null starts the first page.",
+        "operationId": "GetFollowees",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "UserPageRequest",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UserPageRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/UserPageResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-GetFolloweesFunction-B2BmhWi4zLS2/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
+    "/follow/follower-count": {
+      "post": {
+        "description": "Return the selected user follower count (random dummy count from 1 to 10).",
+        "operationId": "GetFollowerCount",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "FollowUserRequest",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FollowUserRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/FollowCountResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-GetFollowerCountFunction-7rFYs9CbvAaA/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
+    "/follow/followers": {
+      "post": {
+        "description": "Return followers after lastUser, omitting userAlias; null starts the first page.",
+        "operationId": "GetFollowers",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "UserPageRequest",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UserPageRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/UserPageResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-GetFollowersFunction-ZwIBkKO2KY3F/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
+    "/follow/is-follower": {
+      "post": {
+        "description": "Return whether user follows selectedUser (random dummy status).",
+        "operationId": "IsFollower",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "IsFollowerRequest",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/IsFollowerRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/IsFollowerResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-IsFollowerFunction-kbD20SFmX0ax/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
+    "/follow/unfollow": {
+      "post": {
+        "description": "Unfollow user and return the selected user follower and followee counts; no relationship is persisted.",
+        "operationId": "Unfollow",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "FollowUserRequest",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FollowUserRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/FollowResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-UnfollowFunction-AHWG5NZwVK9c/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
+    "/status/feed": {
+      "post": {
+        "description": "Return dummy feed statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+        "operationId": "GetFeed",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "StatusPageRequest",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/StatusPageRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/StatusPageResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-GetFeedFunction-ADztLc4eOYt6/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
+    "/status/post": {
+      "post": {
+        "description": "Accept a status post without persisting it and return success.",
+        "operationId": "PostStatus",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "PostStatusRequest",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PostStatusRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/PostStatusResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-PostStatusFunction-kAJIM4NzOUbL/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
+    "/status/story": {
+      "post": {
+        "description": "Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+        "operationId": "GetStory",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "StatusPageRequest",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/StatusPageRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/StatusPageResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-GetStoryFunction-1VcE6i84sdpG/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
+    "/user/get": {
+      "post": {
+        "description": "Find a user by alias; return null when absent.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-GetUserFunction-T1puHtKsdOrQ/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
+    "/user/login": {
+      "post": {
+        "description": "Sign in and return a dummy user session.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-LoginFunction-QzHzh378Nrva/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
+    "/user/logout": {
+      "post": {
+        "description": "Sign out using the supplied session token.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-LogoutFunction-vGPNHMhT5VSu/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
+    "/user/register": {
+      "post": {
+        "description": "Register with an image and return a dummy user session.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:697589240884:function:tweeter-users-dev-RegisterFunction-XgF5tYm8g7RL/invocations",
+          "httpMethod": "POST",
+          "passthroughBehavior": "when_no_match",
+          "responseTransferMode": "BUFFERED",
+          "type": "aws_proxy"
+        }
+      },
+      "options": {
+        "summary": "CORS support",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default response for CORS method",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Methods": {
+                "type": "string"
+              },
+              "Access-Control-Allow-Headers": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Methods": "'POST,OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'Content-Type'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              },
+              "responseTemplates": {
+                "application/json": "{}\n"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\n  \"statusCode\" : 200\n}\n"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "StatusDto": {
+      "type": "object",
+      "required": [
+        "post",
+        "timestamp",
+        "user"
+      ],
+      "properties": {
+        "post": {
+          "type": "string",
+          "minLength": 1
+        },
+        "user": {
+          "$ref": "#/definitions/UserDto"
+        },
+        "timestamp": {
+          "type": "number"
+        }
+      }
+    },
+    "FollowUserRequest": {
+      "type": "object",
+      "required": [
+        "authToken",
+        "user"
+      ],
+      "properties": {
+        "authToken": {
+          "$ref": "#/definitions/AuthTokenDto"
+        },
+        "user": {
+          "$ref": "#/definitions/UserDto"
+        }
+      }
+    },
+    "UserDto": {
+      "type": "object",
+      "required": [
+        "alias",
+        "firstName",
+        "imageUrl",
+        "lastName"
+      ],
+      "properties": {
+        "lastName": {
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "imageUrl": {
+          "type": "string"
+        },
+        "alias": {
+          "type": "string"
+        }
+      }
+    },
+    "FollowResponse": {
+      "type": "object",
+      "required": [
+        "followeeCount",
+        "followerCount",
+        "success"
+      ],
+      "properties": {
+        "followeeCount": {
+          "type": "integer"
+        },
+        "success": {
+          "type": "boolean"
+        },
+        "followerCount": {
+          "type": "integer"
+        }
+      }
+    },
+    "IsFollowerResponse": {
+      "type": "object",
+      "required": [
+        "isFollower",
+        "success"
+      ],
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "isFollower": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AuthTokenDto": {
+      "type": "object",
+      "required": [
+        "timestamp",
+        "token"
+      ],
+      "properties": {
+        "timestamp": {
+          "type": "number"
+        },
+        "token": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "UserPageRequest": {
+      "type": "object",
+      "required": [
+        "authToken",
+        "lastUser",
+        "pageSize",
+        "userAlias"
+      ],
+      "properties": {
+        "lastUser": {
+          "$ref": "#/definitions/UserDto"
+        },
+        "authToken": {
+          "$ref": "#/definitions/AuthTokenDto"
+        },
+        "userAlias": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pageSize": {
+          "type": "integer",
+          "minimum": 1.0
+        }
+      }
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "required": [
+        "message",
+        "success"
+      ],
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "IsFollowerRequest": {
+      "type": "object",
+      "required": [
+        "authToken",
+        "selectedUser",
+        "user"
+      ],
+      "properties": {
+        "authToken": {
+          "$ref": "#/definitions/AuthTokenDto"
+        },
+        "selectedUser": {
+          "$ref": "#/definitions/UserDto"
+        },
+        "user": {
+          "$ref": "#/definitions/UserDto"
+        }
+      }
+    },
+    "UserPageResponse": {
+      "type": "object",
+      "required": [
+        "hasMore",
+        "success",
+        "users"
+      ],
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "hasMore": {
+          "type": "boolean"
+        },
+        "users": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserDto"
+          }
+        }
+      }
+    },
+    "StatusPageResponse": {
+      "type": "object",
+      "required": [
+        "hasMore",
+        "statuses",
+        "success"
+      ],
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "hasMore": {
+          "type": "boolean"
+        },
+        "statuses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/StatusDto"
+          }
+        }
+      }
+    },
+    "PostStatusResponse": {
+      "type": "object",
+      "required": [
+        "success"
+      ],
+      "properties": {
+        "success": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PostStatusRequest": {
+      "type": "object",
+      "required": [
+        "authToken",
+        "newStatus"
+      ],
+      "properties": {
+        "newStatus": {
+          "$ref": "#/definitions/StatusDto"
+        },
+        "authToken": {
+          "$ref": "#/definitions/AuthTokenDto"
+        }
+      }
+    },
+    "StatusPageRequest": {
+      "type": "object",
+      "required": [
+        "authToken",
+        "lastItem",
+        "pageSize",
+        "userAlias"
+      ],
+      "properties": {
+        "authToken": {
+          "$ref": "#/definitions/AuthTokenDto"
+        },
+        "userAlias": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lastItem": {
+          "$ref": "#/definitions/StatusDto"
+        },
+        "pageSize": {
+          "type": "integer",
+          "minimum": 1.0
+        }
+      }
+    },
+    "FollowCountResponse": {
+      "type": "object",
+      "required": [
+        "count",
+        "success"
+      ],
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "count": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  "x-amazon-apigateway-documentation": {
+    "version": "2026-11-16-final-api",
+    "createdDate": "2026-11-17T03:22:47Z",
+    "documentationParts": [
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/follow",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/follow",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Follow user and return the selected user follower and followee counts; no relationship is persisted."
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/followee-count",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/followee-count",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Return the selected user followee count (random dummy count from 1 to 10)."
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/followees",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/followees",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Return followees after lastUser, omitting userAlias; null starts the first page."
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/follower-count",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/follower-count",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Return the selected user follower count (random dummy count from 1 to 10)."
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/followers",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/followers",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Return followers after lastUser, omitting userAlias; null starts the first page."
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/is-follower",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/is-follower",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Return whether user follows selectedUser (random dummy status)."
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/unfollow",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/follow/unfollow",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Unfollow user and return the selected user follower and followee counts; no relationship is persisted."
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/status/feed",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/status/feed",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Return dummy feed statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias."
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/status/post",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/status/post",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Accept a status post without persisting it and return success."
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/status/story",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/status/story",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias."
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/user/get",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/user/get",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Find a user by alias; return null when absent."
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/user/login",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/user/login",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Sign in and return a dummy user session."
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/user/logout",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/user/logout",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Sign out using the supplied session token."
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/user/register",
+          "method": "OPTIONS"
+        },
+        "properties": {
+          "summary": "CORS support"
+        }
+      },
+      {
+        "location": {
+          "type": "METHOD",
+          "path": "/user/register",
+          "method": "POST"
+        },
+        "properties": {
+          "description": "Register with an image and return a dummy user session."
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follow",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follow",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follow",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follow",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followee-count",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followee-count",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followee-count",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followee-count",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followees",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followees",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followees",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followees",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follower-count",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follower-count",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follower-count",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follower-count",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followers",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followers",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followers",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followers",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/is-follower",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/is-follower",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/is-follower",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/is-follower",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/unfollow",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/unfollow",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/unfollow",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/unfollow",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/feed",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/feed",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/feed",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/feed",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/post",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/post",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/post",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/post",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/story",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/story",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/story",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/story",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/get",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/get",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/get",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/get",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/login",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/login",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/login",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/login",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/logout",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/logout",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/logout",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/logout",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/register",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Default response for CORS method"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/register",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "Success"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/register",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/register",
+          "method": "POST",
+          "statusCode": "500"
+        },
+        "properties": {
+          "description": "Unexpected server error"
+        }
+      }
+    ]
+  },
+  "x-amazon-apigateway-security-policy": "TLS_1_0",
+  "x-amazon-apigateway-gateway-responses": {
+    "DEFAULT_5XX": {
+      "responseParameters": {
+        "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+        "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type'"
+      }
+    },
+    "DEFAULT_4XX": {
+      "responseParameters": {
+        "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+        "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type'"
+      }
+    }
+  }
+}

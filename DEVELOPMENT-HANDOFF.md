@@ -27,14 +27,15 @@ All of these PRs target feature/backend-integration and are merged:
 - [#6: Development handoff](https://github.com/BYU-Seamus/tweeter/pull/6): records the schedule, review workflow, resources, and restart procedure.
 - [#7: Follow API](https://github.com/BYU-Seamus/tweeter/pull/7): all seven follow operations use separate Lambda/API routes, with DTO contracts, client forwarding and verification.
 - [#8: Profile response association](https://github.com/BYU-Seamus/tweeter/pull/8): ignores obsolete profile/follow responses, errors and loading cleanup, with controlled-promise regressions.
+- [#9: Status API](https://github.com/BYU-Seamus/tweeter/pull/9): completes all fourteen API features, including feed/story cursor pages and nonpersistent posting.
 - The user's attribution review notes are committed in `cb2c50b` on the integration branch. Retain them.
 - PRs #1 and #2 are closed abandoned attempts; do not resume their branches. `backup/backend-integration-before-review` preserves an earlier merged state and is not a development base. Legacy merge commits in history do not indicate missing implementation.
 
-Current flow for all fourteen features: Presenter → client service → ServerFacade → ClientCommunicator → API Gateway → separate Lambda → server service → FakeData (or a nonpersistent post/logout acknowledgement). User, follow and status services exist on both sides. No client source uses FakeData or artificial service delays. User/follow APIs and the F1 fix are merged. Status implementation is pending review on `feature/status-api`; do not begin final verification/documents while that PR is open.
+Current flow for all fourteen features: Presenter → client service → ServerFacade → ClientCommunicator → API Gateway → separate Lambda → server service → FakeData (or a nonpersistent post/logout acknowledgement). User, follow and status services exist on both sides. No client source uses FakeData or artificial service delays. User/follow APIs and the F1 fix are merged. Status implementation is merged via PR #9. Final verification/documentation is pending review on `feature/final-verification`; finish that review before the final integration PR.
 
 ## Remaining work, in order
 
-Original schedule: groups 1–2 were completed November 15, 2026; groups 3–4 are reserved for November 16; group 5 for November 17. Do not implement a later day's work early without an explicit schedule override. "Get started" resumes the next eligible task; if its date has not arrived, explain the schedule and wait. One-PR-at-a-time review takes precedence over completing multiple groups on the same date.
+Original schedule: groups 1–2 were completed November 15, 2026; groups 3–4 are reserved for November 16; group 5 for November 17. Do not implement a later day's work early without an explicit schedule override. "Get started" resumes the next eligible task; if its date has not arrived, explain the schedule and wait. One-PR-at-a-time review takes precedence over completing multiple groups on the same date. **Explicit override:** on November 16 the user authorized starting group 5 now and plans additional test verification on November 17. Record that future work only after it actually happens; do not backdate commits or claim the third work day is already complete.
 
 ### Completed fix: prevent stale profile responses (F1)
 
@@ -68,13 +69,9 @@ The existing `tweeter-users-dev` stack was updated in place on November 16 and i
 endpoints to the four user endpoints; the status update below brings the total to fourteen. Follow status/counts remain random dummy data;
 follow/unfollow do not persist relationships. See the verification section below.
 
-### Current review task: status operations (group 4)
+### Completed implementation: status operations (group 4)
 
-Implemented on a fresh `feature/status-api` branch from integration commit
-`1c86175` after PR #8 merged. Its single review PR targets
-`feature/backend-integration`. Check GitHub for its state, finish requested
-revisions or report that it is waiting for review, and stop. Do not start group 5
-while this PR is open.
+Merged via PR #9. The user's completed attribution reviews are retained verbatim.
 
 Feed and story pages now use last-status DTO cursors through the full network
 architecture. Posting sends an explicit status DTO and waits for the server's
@@ -87,11 +84,32 @@ Three separate Lambdas and documented SAM routes extend the existing stack:
 `/status/feed`, `/status/story`, `/status/post`. There are fourteen feature Lambdas
 and POST routes in total. See deployment and verification details below.
 
-### After status review/merge: final verification and documents (group 5)
+### Current review task: final verification and documents (group 5)
 
-Use a fresh branch for the required deployed Jest integration tests: ServerFacade registration, followers, follower/followee counts, and successful story retrieval through client StatusService. Assert correct results, not merely a returned value. Complete all-feature and browser verification; publish API method documentation and export Swagger with API Gateway extensions. Produce a source-only submission ZIP and a PDF UML sequence diagram plus editable source. The diagram starts at the PostStatus component's submitPost(), includes asynchronous client/server calls and API Gateway, and ends with the listener's displayInfoMessage(). Use the PDF skill and visually verify the PDF.
+Prepared on `feature/final-verification` from integration commit `65d0a7e`, with
+an explicit November 16 schedule override. Its single review PR targets
+`feature/backend-integration`. Check GitHub for its current state; address review
+feedback or report that it is waiting for review. Do not start another PR while
+it is open, and do not merge it yourself.
 
-Open one review PR to integration for this group and stop. Only after all feature/review PRs are merged, open the final PR from feature/backend-integration to main. Do not merge it.
+- Required deployed Jest checks and all-feature validation now pass: **29 live
+  tests in two suites**, separate from 110 server and 67 web local tests. The
+  integration command and actual results are in `docs/VERIFICATION.md`.
+- API documentation version `2026-11-16-final-api` is published to `dev`; the
+  Swagger export with API Gateway extensions is `docs/api/tweeter-swagger.json`.
+- The visually verified sequence PDF is `output/pdf/post-status-sequence.pdf`;
+  editable PlantUML and regeneration instructions are in `docs/diagrams/`.
+- The source-only archive is `output/submission/tweeter-source.zip`, with a
+  SHA-256 manifest. It is a rebuildable local output, excluded from Git; run
+  `python3 scripts/package-source.py` to regenerate after source/review changes.
+- **Pending owner work on November 17:** rerun verification and record real
+  results/date in `docs/VERIFICATION.md`. Browser smoke testing could not run
+  because no browser is connected; that document contains the manual checklist.
+  Do not mark these pending items completed without evidence.
+
+After this PR is reviewed/merged and the owner's remaining verification is
+recorded, open the final PR from `feature/backend-integration` to `main` and stop.
+Do not merge it or submit anything to Canvas.
 
 ## Specification and intended techniques
 
@@ -140,6 +158,6 @@ npm test --workspace tweeter-web -- --runInBand
 - The status update finished UPDATE_COMPLETE on November 16 (America/Denver; November 17 UTC). All three status Lambda invocations and API Gateway test invocations returned HTTP 200, successful bodies and CORS. The public stage briefly returned 403 just after deployment; its snapshot contained all fourteen routes and later requests passed without further infrastructure changes.
 - A temporary runner using the actual client StatusService, ServerFacade and ClientCommunicator verified feed and story pages against all **44 expected statuses across seven pages each**, empty terminal pages, zero timestamps, nested User/Status reconstruction, formatted dates and generated segments. Posting preserved its void result and left dummy pages unchanged. All three status routes passed malformed JSON/missing-token validation, success/error CORS and preflight; blank posts were rejected. The existing user/follow live runner was rebuilt and passed again after the status update. Runners: `/tmp/tweeter-status-live.cjs`, `/tmp/tweeter-follow-live.cjs` and their bundles; these do not replace the scheduled deployed Jest suite.
 - Browser smoke testing remains pending: the November 16 computer-use inventory again returned no available browsers. Existing web builds still emit CommonJS compatibility and large-chunk warnings; avoid unrelated dependency upgrades.
-- The deployed Jest integration suite is still reserved for group 5 (November 17). Temporary smoke runners and local mock tests do not replace it.
+- Deployed Jest verification is now implemented and passes 29 tests in two suites, including the required facade registration/followers/counts and client StatusService story retrieval. Repeat it with `TWEETER_API_URL=https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev npm run test:integration --workspace tweeter-web`. The owner's November 17 verification remains pending; see `docs/VERIFICATION.md`.
 
 Keep this handoff current in each implementation PR: record what merged, what is pending review, verification results, deployment changes, and the exact next task.
