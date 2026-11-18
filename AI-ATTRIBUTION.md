@@ -188,3 +188,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Install AWS SDK v3 dependencies and implement conditional account creation, consistent record reads, opaque session digests, TTL conversion, monotonic session refresh, logout deletion, and adapter-neutral failures. Verify eight offline Jest/ts-mockito cases, including expired/deleted/concurrently refreshed sessions; no AWS access used.
 - Review: TODO
+
+## 2026-11-18: tweeter-server/src/dao/aws/Pagination.ts (new file), tweeter-server/src/dao/aws/DynamoFollowDAO.ts (new file), tweeter-server/src/dao/aws/DynamoTimeline.ts (new file), tweeter-server/src/dao/aws/DynamoStoryDAO.ts (new file), tweeter-server/src/dao/aws/DynamoFeedDAO.ts (new file), tweeter-server/test/dao/Relationships.test.ts (new file), tweeter-server/test/dao/Timelines.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add atomic relationship/count transactions, inverse-index paging, scope-bound validated cursors, immutable ordered status identities, conditional story writes, and idempotent feed batches with bounded jittered retries. Verify 19 offline Jest/ts-mockito cases covering transaction conflicts, pagination isolation, equal-time posts, batch limits, unprocessed-only retries, and exhaustion; server build passes. No live AWS integration performed.
+- Review: TODO
