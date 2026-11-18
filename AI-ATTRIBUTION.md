@@ -183,3 +183,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Define database-agnostic DAO and abstract factory contracts, server-only credential/session records, stable timeline identities, opaque page cursors, compensating image cleanup, and adapter-neutral errors. Keep existing runtime services unchanged.
 - Review: TODO
+
+## 2026-11-18: tweeter-server/src/dao/aws/DynamoErrors.ts (new file), tweeter-server/src/dao/aws/DynamoUserDAO.ts (new file), tweeter-server/src/dao/aws/DynamoSessionDAO.ts (new file), tweeter-server/test/dao/Accounts.test.ts (new file), tweeter-server/package.json, package-lock.json, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Install AWS SDK v3 dependencies and implement conditional account creation, consistent record reads, opaque session digests, TTL conversion, monotonic session refresh, logout deletion, and adapter-neutral failures. Verify eight offline Jest/ts-mockito cases, including expired/deleted/concurrently refreshed sessions; no AWS access used.
+- Review: TODO
