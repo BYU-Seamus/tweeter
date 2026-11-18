@@ -37,11 +37,38 @@ GitHub operations via `gh` are still authorized.
 
 ## Current persistence task
 
-Begin PR 1 on `feature/storage-foundation`: database-agnostic contracts and factory,
-DynamoDB adapters, S3 profile-image adapter, and SAM storage resources. Keep current
-services unchanged until the accounts/session PR. Verify everything possible
-locally; explicitly record the deferred AWS checks. See the approved plan for
-five sequential PRs, commit groups, and completion gates.
+PR 1 is prepared on `feature/storage-foundation` targeting
+`feature/persistence-integration`. Its GitHub review PR is the review gate;
+look it up with `gh pr list --head feature/storage-foundation`. Stop for the
+owner's review once it is open. Do not start the accounts/session PR or merge
+anything without the required owner direction.
+
+Implemented: six database-agnostic DAO interfaces, server-only records and abstract
+factory; DynamoDB account/session/relationship/story/feed adapters; validated opaque
+cursors and bounded feed-batch retries; S3 profile images and cleanup; concrete AWS
+factory; five SAM tables, an inverse relationship index, image bucket, TTL,
+environment variables, and per-feature IAM. Existing services/handlers remain
+unchanged and still use FakeData. See `docs/PERSISTENCE-STORAGE.md` for design,
+limitations, local commands and the live verification checklist.
+
+November 18 local evidence: 148 server tests in 11 suites (38 new storage tests),
+67 web tests in eight suites, and all shared/server/web builds pass. The factory
+also bundles independently for Node 22 and imports without configuration.
+cfn-lint 1.60.1 has zero findings. SAM CLI 1.173.0 validates and builds all fourteen
+functions locally; optional home-directory metadata writes emit nonfatal read-only
+warnings. No AWS inspection, credentials setup, deployment, or live tests occurred.
+The larger template needs the packaged/S3 deployment path on the configured device.
+
+Temporary tools: `/tmp/tweeter-storage-lint`, `/tmp/tweeter-storage-sam`; local SAM
+artifacts: `/tmp/tweeter-storage-sam-build`. These are not repository dependencies.
+Live DynamoDB/IAM/S3/CloudFormation and actual-client integration remain deferred
+under the owner's explicit device constraint. Do not count historical checks below
+as verification of the new persistence code.
+
+After this review PR is merged with owner authorization, fetch the updated
+integration branch and begin PR 2 on a fresh `feature/accounts-and-sessions`
+branch. Follow the approved schedule and plan; do not wire production services
+into the storage layer before that reviewed task.
 
 ## Completed and merged
 

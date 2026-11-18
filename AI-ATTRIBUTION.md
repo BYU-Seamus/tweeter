@@ -193,3 +193,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Add atomic relationship/count transactions, inverse-index paging, scope-bound validated cursors, immutable ordered status identities, conditional story writes, and idempotent feed batches with bounded jittered retries. Verify 19 offline Jest/ts-mockito cases covering transaction conflicts, pagination isolation, equal-time posts, batch limits, unprocessed-only retries, and exhaustion; server build passes. No live AWS integration performed.
 - Review: TODO
+
+## 2026-11-18: tweeter-server/src/dao/aws/S3ProfileImageDAO.ts (new file), tweeter-server/src/dao/aws/AwsDAOFactory.ts (new file), tweeter-server/test/dao/ImagesAndFactory.test.ts (new file), tweeter-server/template.json, tweeter-server/README.md, docs/PERSISTENCE-STORAGE.md (new file), DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Implement MIME/signature/size-checked profile-image uploads and compensating cleanup, reusable-client AWS factory/configuration, retained DynamoDB/S3 resources, inverse follow index, TTL and scoped Lambda permissions. Document access patterns, immutable IDs/cursors, retry limits, and owner-deferred live checks; keep existing services unwired. Verify 148 server tests, 67 web tests, all workspace builds, independent Node factory bundling/import, zero cfn-lint findings, and local SAM validation/build for fourteen functions. Rerun the 11 focused image/factory tests and server build after strengthening runtime MIME validation. Record SAM's nonfatal read-only metadata warnings; no credentials configured, AWS deployment or live integration performed.
+- Review: TODO

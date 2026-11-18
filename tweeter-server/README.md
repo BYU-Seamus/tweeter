@@ -1,5 +1,10 @@
 # Tweeter API
 
+The [persistent storage foundation](../docs/PERSISTENCE-STORAGE.md) adds offline-tested
+DynamoDB/S3 adapters and SAM resources. They are not yet connected to services or
+deployed. On this device, AWS deployment and live integration are deferred by the
+owner; the deploy commands below are for a later configured device.
+
 Build shared code, then server bundles from the repository root:
 
 ```sh
