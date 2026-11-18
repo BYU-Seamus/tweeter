@@ -168,3 +168,13 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Add a reproducible source-only ZIP packager with per-file SHA-256 manifest and verify all 149 archived source files, CRC integrity and runtime/output exclusions. Record final builds, 110 server/67 web local tests, 29 deployed tests, published Swagger and the visually checked PDF; preserve the explicit schedule override and leave the owner’s November 17/browser verification pending.
 - Review: I also had codex write me a script to package everything without including non-version-controlled files (like node_modules etc.)
+
+## 2026-11-18: docs/PERSISTENCE-PLAN.md (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Read the existing handoff, attribution history, server architecture, current GitHub PR state, persistence requirements, and course DAO/factory guidance; create a new persistence integration branch and draft an approval-gated implementation plan with storage/session/feed design, sequential review PRs, behavior-focused commit messages, verification, and attribution workflow. No implementation or deployment performed.
+- Review: TODO
+
+## 2026-11-18: docs/PERSISTENCE-PLAN.md, DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record owner approval and the requirement to defer live AWS operations on this unconfigured device; refresh the handoff to the new integration branch, sequential PR workflow, completed prior integration, and first storage task. Preserve historical deployment evidence and completed attribution reviews.
+- Review: TODO

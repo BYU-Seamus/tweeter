@@ -2,20 +2,46 @@
 
 ## Start here
 
-When the user says "Read DEVELOPMENT-HANDOFF.md and get started", read this file and AI-ATTRIBUTION.md, inspect git status, fetch origin, and check GitHub PR state. Resume only the next eligible task below. Preserve all user edits and completed attribution reviews. Do not redo completed work.
+The owner approved `docs/PERSISTENCE-PLAN.md` on November 18, 2026. Read it and
+AI-ATTRIBUTION.md before continuing. The previous backend integration and final
+verification PRs (#10 and #11) are merged into main at `93858b1`. Their old pending
+review/schedule statements below are historical, not the next task.
 
-Use the latest `origin/feature/backend-integration` as the base for new work. The original workspace is `/home/moose/repo/schoolwork/cs340/tweeter`. Check actual branch/worktree state rather than assuming the checkout is the integration branch.
+Current integration branch: `feature/persistence-integration`, based on that main.
+Create fresh topic branches from its latest remote state; all implementation PRs
+target it. Keep main unchanged until the persistence work is complete and the
+owner authorizes the final integration merge.
+
+**Owner constraint:** this device has no AWS configuration. Develop AWS adapters,
+SAM infrastructure, and offline tests, but defer AWS resource inspection,
+deployment, and live integration checks to a configured device. Do not create or
+copy credentials, or treat historical deployment evidence as current verification.
+GitHub operations via `gh` are still authorized.
 
 ## Review and development rules
 
-- **One PR at a time.** If a PR targeting feature/backend-integration is open, finish its requested revisions or report that it is waiting for review. Do not start the next feature branch or open another PR until the current PR is merged or closed and the user's direction is clear.
-- For each task, create a fresh feature/ or fix/ branch from the updated integration branch, make meaningful incremental commits, push it, and open a PR targeting `feature/backend-integration`. Stop for the user's review after opening the PR. **Do not merge PRs or feature branches yourself unless explicitly instructed.**
-- Do not create dependent/stacked feature branches. Once a PR is merged, fetch and create the next branch from the updated integration branch. Do not carry old feature branches forward.
-- Questions are requests for explanation, not permission to edit files, update branches, rebase, or create commits. Explain first; act only when requested. Do not rewrite pushed history or force-push without explicit authorization.
-- Follow existing commit conventions (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). Describe project behavior, not course milestones or specification steps. Commit often, with actual dates; do not manufacture a multi-day history or pad the commit count. The overall specification requests at least 20 substantial commits across 3–5 days.
-- Every TypeScript file created or modified must start with `// AI-assisted: see AI-ATTRIBUTION.md`. Append accurate, dated task entries to AI-ATTRIBUTION.md as you commit, listing every changed/new/deleted file, Tool, Task, and `Review: TODO`. Preserve the user's completed Review entries verbatim; do not claim human review occurred.
-- Use **Jest and @typestrong/ts-mockito**, as established in the web and server suites. Use mocks for isolated collaborator checks and real objects for behavior/serialization checks. Do not introduce another test runner.
-- Keep main unchanged until the user reviews the eventual final integration PR. Do not submit anything to Canvas. Do not spawn subagents unless requested.
+- One PR at a time; check GitHub before starting. Stop after opening a PR for the
+  owner's review. Never merge without explicit authorization, and do not start
+  the next topic branch until the current PR is merged or closed with clear direction.
+- No stacked branches, force-pushes, rewritten pushed history, or fabricated dates.
+- Follow the approved PR/commit plan and existing conventional commit prefixes.
+  Commit messages describe project behavior, never course/milestone/specification steps.
+- Every created/modified TypeScript file starts with
+  `// AI-assisted: see AI-ATTRIBUTION.md`. Every commit appends dated attribution
+  listing all changed/new/deleted files, Tool, Task, and `Review: TODO`. Preserve
+  completed owner reviews verbatim. Never claim human review occurred.
+- Use Jest and @typestrong/ts-mockito. Mock isolated collaborators; use real objects
+  for behavior/serialization. No additional test runner.
+- Update this handoff in each PR with actual evidence and the next eligible task.
+- Do not submit to Canvas or spawn subagents unless requested.
+
+## Current persistence task
+
+Begin PR 1 on `feature/storage-foundation`: database-agnostic contracts and factory,
+DynamoDB adapters, S3 profile-image adapter, and SAM storage resources. Keep current
+services unchanged until the accounts/session PR. Verify everything possible
+locally; explicitly record the deferred AWS checks. See the approved plan for
+five sequential PRs, commit groups, and completion gates.
 
 ## Completed and merged
 
