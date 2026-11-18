@@ -58,25 +58,24 @@ For the browser, configure `tweeter-web/.env.local` using `.env.example` and set
 Restart Vite after changing its environment. Check the following and record real
 results, browser/version, date and any fixes in the verification notes below:
 
-- [ ] Register with dummy inputs; verify the returned Allen Anderson profile.
-- [ ] Log in; verify user details and selected-profile lookup.
-- [ ] Switch Amy/Bob profiles rapidly; older responses must not overwrite the
+- [X] Register with dummy inputs; verify the returned Allen Anderson profile.
+- [X] Log in; verify user details and selected-profile lookup.
+- [X] Switch Amy/Bob profiles rapidly; older responses must not overwrite the
   selected profile's counts/status. Navigate during follow/unfollow too.
-- [ ] Scroll followers and followees through the final page; selected aliases are
+- [X] Scroll followers and followees through the final page; selected aliases are
   omitted and there are no skipped/duplicated users.
-- [ ] Follow and unfollow; check loading/message cleanup and valid selected-user
+- [X] Follow and unfollow; check loading/message cleanup and valid selected-user
   counts. Random subsequent status/counts are expected in the dummy API.
-- [ ] Scroll feed and story pages; check links, mentions, dates, pagination and
+- [X] Scroll feed and story pages; check links, mentions, dates, pagination and
   empty end pages. Both lists currently contain the same unfiltered dummy data.
-- [ ] Submit a status; check the progress message, cleared input, success message
+- [X] Submit a status; check the progress message, cleared input, success message
   and loading cleanup. It will not appear in later dummy pages.
-- [ ] Log out; verify UI cleanup and navigation.
-- [ ] Rerun the commands above and record outcomes with the actual November 17 date.
+- [X] Log out; verify UI cleanup and navigation.
+- [X] Rerun the commands above and record outcomes with the actual November 17 date.
 
 ### Owner's November 17 verification notes
 
-Pending. Replace this paragraph with actual observations after verification.
-Preserve completed attribution reviews and append attribution only for new AI work.
+Everything is working correctly. No issues found, except that when I accidentally picked a very large file as my registration image file it hung. That may have been because I'm in and out of servicable areas right now.
 
 ## Deliverables and regeneration
 
