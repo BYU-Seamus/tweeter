@@ -178,3 +178,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Record owner approval and the requirement to defer live AWS operations on this unconfigured device; refresh the handoff to the new integration branch, sequential PR workflow, completed prior integration, and first storage task. Preserve historical deployment evidence and completed attribution reviews.
 - Review: TODO
+
+## 2026-11-18: tweeter-server/src/dao/Records.ts (new file), tweeter-server/src/dao/UserDAO.ts (new file), tweeter-server/src/dao/SessionDAO.ts (new file), tweeter-server/src/dao/FollowDAO.ts (new file), tweeter-server/src/dao/StoryDAO.ts (new file), tweeter-server/src/dao/FeedDAO.ts (new file), tweeter-server/src/dao/ProfileImageDAO.ts (new file), tweeter-server/src/dao/DAOFactory.ts (new file), tweeter-server/src/dao/Errors.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Define database-agnostic DAO and abstract factory contracts, server-only credential/session records, stable timeline identities, opaque page cursors, compensating image cleanup, and adapter-neutral errors. Keep existing runtime services unchanged.
+- Review: TODO
