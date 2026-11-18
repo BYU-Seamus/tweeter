@@ -1,6 +1,7 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { FollowService } from "../model.service/FollowService";
 import { AuthToken, User } from "tweeter-shared";
-import { MessageObserver, NavigationObserver, Presenter } from "./Presenter";
+import { MessageObserver, NavigationObserver } from "./Presenter";
 import { LoadingObserver, LoadingPresenter } from "./LoadingPresenter";
 
 export interface UserInfoObserver extends MessageObserver, NavigationObserver, LoadingObserver {
@@ -11,13 +12,13 @@ export interface UserInfoObserver extends MessageObserver, NavigationObserver, L
 }
 
 export class UserInfoPresenter extends LoadingPresenter<UserInfoObserver> {
-  private followService: FollowService;
+  private profileGeneration = 0;
 
   public constructor(
-    observer: UserInfoObserver
+    observer: UserInfoObserver,
+    private readonly followService = new FollowService(),
   ) {
     super(observer);
-    this.followService = new FollowService();
   }
 
   public switchToLoggedInUser(
@@ -33,9 +34,26 @@ export class UserInfoPresenter extends LoadingPresenter<UserInfoObserver> {
     currentUser: User,
     displayedUser: User,
   ) {
-    this.setIsFollowerStatus(authToken, currentUser, displayedUser);
-    this.setNumbFollowees(authToken, displayedUser);
-    this.setNumbFollowers(authToken, displayedUser);
+    const generation = ++this.profileGeneration;
+    // A pending action on the previous profile must not keep this profile busy.
+    this.observer.setLoading(false);
+    if (currentUser === displayedUser) {
+      this.observer.setIsFollower(false);
+    } else {
+      void this.updateProfile(generation,
+        () => this.followService.getIsFollowerStatus(authToken, currentUser, displayedUser),
+        value => this.observer.setIsFollower(value), "determine follower status");
+    }
+    void this.updateProfile(generation,
+      () => this.followService.getFolloweeCount(authToken, displayedUser),
+      value => this.observer.setFolloweeCount(value), "get followees count");
+    void this.updateProfile(generation,
+      () => this.followService.getFollowerCount(authToken, displayedUser),
+      value => this.observer.setFollowerCount(value), "get followers count");
+  }
+
+  public invalidateDisplayedUserRequests() {
+    ++this.profileGeneration;
   }
 
   public async doFollowOperation(
@@ -43,21 +61,23 @@ export class UserInfoPresenter extends LoadingPresenter<UserInfoObserver> {
     userName: string,
     follow: boolean,
   ) {
-    var userMessage = "";
+    const generation = this.profileGeneration;
+    let userMessage = "";
 
-    await this.doLoadingOperation(async () => {
+    await this.updateProfile(generation, async () => {
+      this.observer.setLoading(true);
       userMessage = this.observer.displayInfoMessage(
         `${follow ? "Following" : "Unfollowing"} ${userName}...`,
         0,
       );
-
-      const [followerCount, followeeCount] = await operation();
-
+      return operation();
+    }, ([followerCount, followeeCount]) => {
       this.observer.setIsFollower(follow);
       this.observer.setFollowerCount(followerCount);
       this.observer.setFolloweeCount(followeeCount);
     }, `${follow ? "follow" : "unfollow"} user`, () => {
       this.observer.deleteMessage(userMessage);
+      if (generation === this.profileGeneration) this.observer.setLoading(false);
     });
   }
 
@@ -85,43 +105,24 @@ export class UserInfoPresenter extends LoadingPresenter<UserInfoObserver> {
     }, displayedUser.name, false);
   }
 
-  private async setIsFollowerStatus(
-    authToken: AuthToken,
-    currentUser: User,
-    displayedUser: User,
+  private async updateProfile<T>(
+    generation: number,
+    request: () => Promise<T>,
+    update: (value: T) => void,
+    description: string,
+    cleanup: () => void = () => {},
   ) {
     await this.doFailureReportingOperation(async () => {
-      if (currentUser === displayedUser) {
-        this.observer.setIsFollower(false);
-      } else {
-        this.observer.setIsFollower(
-          await this.followService.getIsFollowerStatus(authToken!, currentUser!, displayedUser!)
-        );
+      let result: T;
+      try {
+        result = await request();
+      } catch (error) {
+        // Obsolete requests must not report errors against a different profile.
+        if (generation === this.profileGeneration) throw error;
+        return;
       }
-    }, "determine follower status");
-  }
-
-
-  private async setNumbFollowees(
-    authToken: AuthToken,
-    displayedUser: User,
-  ) {
-    await this.doFailureReportingOperation(async () => {
-      this.observer.setFolloweeCount(
-        await this.followService.getFolloweeCount(authToken, displayedUser)
-      );
-    }, "get followees count");
-  }
-
-  private async setNumbFollowers(
-    authToken: AuthToken,
-    displayedUser: User,
-  ) {
-    await this.doFailureReportingOperation(async () => {
-      this.observer.setFollowerCount(
-        await this.followService.getFollowerCount(authToken, displayedUser)
-      );
-    }, "get followers count");
+      if (generation === this.profileGeneration) update(result);
+    }, description, cleanup);
   }
 
   private getBaseUrl(pathname: string): string {

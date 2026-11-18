@@ -1,0 +1,170 @@
+# AI attribution log
+
+Entries record Codex contributions. Human review remains TODO until completed by the project owner. Changed TypeScript files also start with `// AI-assisted: see AI-ATTRIBUTION.md`.
+
+Note from project owner: I worked through a detailed plan with OpenAI Codex and then reviewed each file with comments to ask questions, clarify understanding, etc., for each commit via a GitHub pull request.
+
+## 2026-11-15: package.json, package-lock.json, .gitignore, tweeter-server/package.json (new file), tweeter-server/tsconfig.json (new file), tweeter-server/build.cjs (new file), tweeter-server/src/index.ts (new file), AI-ATTRIBUTION.md (new file)
+- Tool: OpenAI Codex
+- Task: Add the server workspace and a build that bundles shared dependencies into separate Lambda entry points.
+- Review: In line with project specs, nothing out of the ordinary except I didn't know what a `cjs` file is. Now I do.
+
+## 2026-11-15: tweeter-shared/src/model/net/Dtos.ts (new file), tweeter-shared/src/model/net/UserApi.ts (new file), tweeter-shared/src/index.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Define explicit network DTO conversions and user request/response contracts while preserving local-storage formats.
+- Review: Pretty standard DTO objects as well as a static helper class to translate back and forth between (more) raw data and DTO objects.
+
+## 2026-11-15: tweeter-web/src/network/ClientCommunicator.ts (new file), tweeter-web/src/network/ServerFacade.ts (new file), tweeter-web/vite.config.ts, tweeter-web/.env.example (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add JSON POST transport with HTTP/application error handling, an injectable facade foundation, and Vite API URL configuration compatible with Jest.
+- Review: Provides a ClientCommunicator class for HTTP request transportation and a ServerFacade to call the ClientCommunicator with the appropriate endpoint. I understand the server facade will have more responsibilities in the future.
+
+## 2026-11-15: tweeter-server/template.json (new file), tweeter-server/samconfig.toml (new file), tweeter-server/README.md (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Prepare a regional SAM API foundation with CORS gateway errors, isolated deployment settings, and build/configuration instructions. No attribution marker was added to the template per the user's source-code attribution preference.
+- Review: Introduces a number of boilerplate files and a nice readme for how to build everything.
+
+## 2026-11-15: tweeter-server/src/service/UserService.ts (new file), tweeter-server/src/handler/UserHandler.ts (new file), tweeter-server/src/handler/LoginLambda.ts (new file), tweeter-server/src/handler/RegisterLambda.ts (new file), tweeter-server/src/handler/LogoutLambda.ts (new file), tweeter-server/src/handler/GetUserLambda.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Move dummy user behavior into server services and add four thin Lambda entry points with shared JSON validation, DTO conversion, and CORS error responses.
+- Review: A lot of code moved over from the old `model.service` layer. Functionally still the same except that it runs with AWS Lambda now.
+
+## 2026-11-15: tweeter-server/template.json, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Connect the four user Lambdas to documented POST routes with declared success and error responses.
+- Review: Uses Swagger/OpenAPI description schema along with AWS infastructure to create the POST routes.
+
+## 2026-11-15: tweeter-web/src/network/ServerFacade.ts, tweeter-web/src/model.service/UserService.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Route all four client user operations through the facade, encode registration images, and reconstruct domain objects without changing presenter-facing signatures.
+- Review: We finally replace the code in our `model.service` layer with calls to the server facade that we built earlier. We also create the appropriate "endpoints" or functions on our server facade that our client can call.
+
+## 2026-11-15: tweeter-server/test/user.test.cjs (new file), tweeter-web/test/network/UserApi.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add focused checks for domain reconstruction, image encoding, user handler results, malformed input, and transport/server errors.
+- Review: I checked the tests to make sure they actually test what I want them to. They check out, but I failed to specify that I wanted them written using `ts-mockito` and `jest`. I'll approve the PR for now, but include that in my notes for the next planning session. The server tests aren't strictly required by the spec IIRC, but I think it's good to have them. <!-- TODO: -->
+
+## 2026-11-15: tweeter-server/template.json, tweeter-server/samconfig.toml, tweeter-server/README.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add explicit Swagger Lambda proxy integrations after AWS rejected methods without integrations. Use the new tweeter-users-dev stack because the original attempt rolled back; clarify SAM configuration-path handling.
+- Review: This was some resolving of incorrect names and forgetting to include <!-- TODO: -->
+
+## 2026-11-15: tweeter-web/src/network/ClientCommunicator.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Reject null and non-object JSON responses with a meaningful transport error.
+- Review: This was a nice edge case error fix in line with commandment 10.
+
+## 2026-11-15: DEVELOPMENT-HANDOFF.md (new file), tweeter-web/.env.local (new ignored local file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record deployed configuration, verification evidence, limitations and the next two sessions' work; configure the local web client to use the deployed user API. Keep local environment configuration out of git.
+- Review: I had OpenAI Codex create a development handoff script for the next agent iteration. It mistakenly says to *not* put attribution comments in source code, though, which I need to correct.
+
+## 2026-11-15: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Correct the handoff to reflect pending feature PR review, preserve the previous merged state on a backup branch, and restore the integration base so both feature groups can be reviewed before merging.
+- Review: I had Codex create PRs intead of merging directly so that I could review, comment, &c., but it merged it straight away. I had it undo this. This is just it's note to the next agent about what happened.
+
+## 2026-11-15: tweeter-server/src/index.ts, tweeter-shared/src/index.ts, tweeter-shared/src/model/net/Dtos.ts, tweeter-shared/src/model/net/UserApi.ts, tweeter-web/src/network/ClientCommunicator.ts, tweeter-web/src/network/ServerFacade.ts, tweeter-web/vite.config.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add the requested attribution header to every TypeScript file introduced or modified by the API foundation and update the attribution policy.
+- Review: After I noticed Codex was not adding the AI attribution header to modified typescript files, I went ahead and had it go back to update all these files. Reviewed the changes and it worked as expected, including updating the development handoff file.
+
+## 2026-11-15: tweeter-server/src/handler/GetUserLambda.ts, tweeter-server/src/handler/LoginLambda.ts, tweeter-server/src/handler/LogoutLambda.ts, tweeter-server/src/handler/RegisterLambda.ts, tweeter-server/src/handler/UserHandler.ts, tweeter-server/src/service/UserService.ts, tweeter-web/src/model.service/UserService.ts, tweeter-web/test/network/UserApi.test.ts, tweeter-web/src/network/ServerFacade.ts, DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Carry foundation attribution headers into the dependent user API branch, preserve its facade methods during merge, add headers to the remaining changed TypeScript files, and update handoff guidance.
+- Review: Nothing to review more than the previous commit.
+
+## 2026-11-15: tweeter-server/package.json, package-lock.json, tweeter-server/tsconfig.test.json (new file), tweeter-server/test/user.test.cjs (deleted file), tweeter-server/test/UserHandler.test.ts (new file), tweeter-server/test/UserService.test.ts (new file), tweeter-server/test/Dto.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Replace Node's CommonJS server tests with TypeScript Jest suites. Use ts-mockito to isolate handler/service interactions, retain real dummy-service and DTO behavior checks, and configure test-only TypeScript compilation without changing production builds.
+- Review: Successfully re-implemented the server tests.
+
+## 2026-11-15: tweeter-server/README.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Document the server Jest command, ts-mockito's role, local-only test scope, and separate production build verification.
+- Review: Good docs update with test commands
+
+## 2026-11-15: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Refresh the restart handoff with merged PRs, the Jest/ts-mockito baseline, original schedule, remaining feature groups and resources, and a strict one-PR-at-a-time review workflow. Preserve all completed human-review notes.
+- Review: Just git management stuff, no actual code changes
+
+## 2026-11-16: tweeter-server/src/service/FollowService.ts (new file), tweeter-server/test/FollowService.test.ts (new file), tweeter-shared/src/index.ts, tweeter-shared/src/model/net/FollowApi.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Define follow request/response contracts and move all seven dummy follow operations to a server service; verify alias omission, cursor continuation, dummy counts, and tuple ordering with Jest and ts-mockito.
+- Review: Doing what we did with the UserService but with the FollowService instead + tests. Looks good.
+
+## 2026-11-16: tweeter-server/src/handler/ApiHandler.ts (new file), tweeter-server/src/handler/FollowHandler.ts (new file), tweeter-server/src/handler/FollowLambda.ts (new file), tweeter-server/src/handler/GetFolloweeCountLambda.ts (new file), tweeter-server/src/handler/GetFolloweesLambda.ts (new file), tweeter-server/src/handler/GetFollowerCountLambda.ts (new file), tweeter-server/src/handler/GetFollowersLambda.ts (new file), tweeter-server/src/handler/IsFollowerLambda.ts (new file), tweeter-server/src/handler/UnfollowLambda.ts (new file), tweeter-server/src/handler/UserHandler.ts, tweeter-server/test/FollowHandler.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add seven thin follow Lambda entry points and validated DTO delegation; share user/follow JSON parsing and 200/400/500 CORS handling without changing user behavior. Verify success, malformed input, base64 requests, and masked service failures across 72 passing server tests.
+- Review: We created a FollowHandler, which shares a lot with the UserHandler, so that common code was extracted.
+
+## 2026-11-16: tweeter-web/src/model.service/FollowService.ts, tweeter-web/src/network/ServerFacade.ts, tweeter-web/test/network/FollowApi.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Route all seven client follow operations through ServerFacade and JSON POST transport, removing local FakeData and artificial delays while preserving presenter signatures, explicit DTO conversion, pagination, and count tuples. Add forwarding and transport coverage; 38 web tests and the web build pass.
+- Review: We use the server facade to reach our server from the client. Checks out.
+
+## 2026-11-16: tweeter-server/README.md, tweeter-server/src/handler/UserHandler.ts, tweeter-server/template.json, tweeter-web/src/network/ServerFacade.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Wire seven documented follow POST routes to independent SAM functions, add request/response schemas and API usage/validation documentation, and align handler indentation and facade import formatting. Validate with pinned cfn-lint, SAM build, CloudFormation change-set checks, managed Guard rules, and the complete passing Jest suites; document the four development-configuration Guard failures accurately.
+- Review: I had Codex update the docs based on what's been done so far and tidy up the UserHandler.
+
+## 2026-11-16: DEVELOPMENT-HANDOFF.md, tweeter-server/README.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record the completed in-place follow deployment, successful direct Lambda/API Gateway and actual-client public endpoint verification, 72 server/38 web passing tests, validation and browser/audit limitations, and the mandatory follow PR review gate before status work. Preserve all completed attribution reviews.
+- Review: This is another docs update commit I had Codex author.
+
+## 2026-11-16: tweeter-web/src/presenter/UserInfoPresenter.ts, tweeter-web/src/components/userInfo/UserInfoComponent.tsx, tweeter-web/test/presenter/UserInfoPresenter.test.ts (new file), DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Resolve F1 by associating profile reads and follow/unfollow results, errors and loading cleanup with the current profile generation, invalidating pending work on effect cleanup, and adding controlled-promise Jest/ts-mockito regressions for out-of-order responses and navigation. Verify 56 passing web tests and the production build; update the handoff to record merged follow work and the pending fix review gate.
+- Review: There was a race condition error wherein if you load two profiles in quick succession, the results of the former could populate in the view of the latter. I had codex fix this by introducing profile generation.
+
+## 2026-11-16: tweeter-server/src/service/StatusService.ts (new file), tweeter-server/test/StatusService.test.ts (new file), tweeter-shared/src/index.ts, tweeter-shared/src/model/net/StatusApi.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Define shared feed/story/post contracts and move the remaining dummy status operations into a server service. Verify complete serialized-cursor pagination, unknown-cursor fallback, unchanged unfiltered FakeData results, and nonpersistent posting.
+- Review: I had codex create the new status service for the tweeter-server module complete with tests. It follows the same format as the user and follow services.
+
+## 2026-11-16: tweeter-server/src/handler/GetFeedLambda.ts (new file), tweeter-server/src/handler/GetStoryLambda.ts (new file), tweeter-server/src/handler/PostStatusLambda.ts (new file), tweeter-server/src/handler/StatusHandler.ts (new file), tweeter-server/test/StatusHandler.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add separate feed, story and post Lambda entry points using the shared JSON/error/CORS wrapper, validate nested status DTOs and page cursors, and verify delegation, serialization, base64 requests, malformed requests and masked failures. All 110 server tests pass.
+- Review: Had it implement the final 3 of the 14 lambda handlers in the same format as the previous 11. This is along with the accompanying Status Handler that, again, is in the same form as the user and follow handlers.
+
+## 2026-11-16: tweeter-web/src/model.service/StatusService.ts, tweeter-web/src/network/ServerFacade.ts, tweeter-web/test/network/StatusApi.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Route feed pages, story pages and posting through ServerFacade and JSON POST transport, preserving service signatures and status cursors while removing the last client FakeData calls and artificial delay. Verify nested domain/segment reconstruction, cursor serialization, posting and errors; 67 web tests and the production build pass.
+- Review: I had codex link the final 3 endpoints to the client via the server facade (with accompanying tests).
+
+## 2026-11-16: tweeter-server/README.md, tweeter-server/template.json, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add the three documented status POST routes, request/response schemas and independent SAM functions; validate all fourteen bundles and integrations with cfn-lint, SAM build and CloudFormation change-set checks. Document 110 server/67 web passing tests, unchanged managed Guard findings and browser/audit limits.
+- Review: I had codex create the routes in tweeter-server and update the docs.
+
+## 2026-11-16: DEVELOPMENT-HANDOFF.md, tweeter-server/README.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record the completed in-place status deployment and live feed/story/post verification, including two complete 44-status page chains, domain reconstruction, nonpersistent posting, validation/CORS, and passing user/follow regressions. Update merged fix history, test totals, deployment details, limitations and the mandatory status review gate before November 17 final verification/documents.
+- Review: I had codex do a final update on docs and progress before I create PR #9.
+
+## 2026-11-16: tweeter-web/integration/DeployedApi.test.ts (new file), tweeter-web/jest.integration.config.cjs (new file), tweeter-web/package.json, tweeter-web/tsconfig.integration.json (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add a separate Node-environment Jest integration command using native fetch and no mocks. Verify all fourteen deployed feature paths with 15 passing tests, including required facade registration/followers/counts and client StatusService story retrieval, complete cursor chains, domain reconstruction and dummy posting behavior.
+- Review: I had codex create some tests for the deployed api.
+
+## 2026-11-16: docs/api/README.md (new file), docs/api/tweeter-swagger.json (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Publish API Gateway documentation version 2026-11-16-final-api to dev and preserve the deployed Swagger 2.0 export with API Gateway integration extensions. Verify all fourteen method descriptions, AWS proxy integrations and 200/400/500 response definitions; add a human-readable endpoint/DTO reference.
+- Review: This is a docs commit, which consists pretty much of just copying the api schema into the docs folder.
+
+## 2026-11-16: docs/diagrams/README.md (new file), docs/diagrams/post-status-sequence.puml (new file), output/pdf/post-status-sequence.pdf (new file), scripts/render-sequence.py (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Create an editable PlantUML status-submission sequence and a vector PDF through the PDF skill. Follow the actual async client/server calls, DTO conversion, API Gateway, Lambda/handler and listener success notification; render and visually verify the final warning-free PDF and document regeneration.
+- Review: I worked together with codex to create a sequence diagram demonstrating what happens when a user successfully sends a status. Codex was especially helpful in making it look very nice. PlantUML is the language I've used for all the previous sequence/class diagrams as well.
+
+## 2026-11-16: tweeter-web/integration/HttpContract.test.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add deployed HTTP contract checks for successful responses, invalid-request 400s and OPTIONS preflight on every feature route. Verify success/error CORS and content-type preflight handling without mocks; the complete deployed Jest suite passes 29 tests across two suites.
+- Review: Codex suggested creating tests for verifying that our HTTP endpoints work with our CORS policy.
+
+## 2026-11-16: .gitignore, DEVELOPMENT-HANDOFF.md, docs/VERIFICATION.md (new file), scripts/package-source.py (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add a reproducible source-only ZIP packager with per-file SHA-256 manifest and verify all 149 archived source files, CRC integrity and runtime/output exclusions. Record final builds, 110 server/67 web local tests, 29 deployed tests, published Swagger and the visually checked PDF; preserve the explicit schedule override and leave the owner’s November 17/browser verification pending.
+- Review: I also had codex write me a script to package everything without including non-version-controlled files (like node_modules etc.)

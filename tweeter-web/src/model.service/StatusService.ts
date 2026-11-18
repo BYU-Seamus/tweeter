@@ -1,34 +1,24 @@
-import { AuthToken, Status, FakeData } from "tweeter-shared";
+// AI-assisted: see AI-ATTRIBUTION.md
+import { AuthToken, Dto, Status } from "tweeter-shared";
 import { Service } from "./Service";
+import { ServerFacade } from "../network/ServerFacade";
 
 export class StatusService implements Service {
-  public async loadMoreFeedItems(
-    authToken: AuthToken,
-    userAlias: string,
-    pageSize: number,
-    lastItem: Status | null
-  ): Promise<[Status[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfStatuses(lastItem, pageSize);
+  public constructor(private readonly server = new ServerFacade()) {}
+
+  public async loadMoreFeedItems(authToken: AuthToken, userAlias: string, pageSize: number,
+    lastItem: Status | null): Promise<[Status[], boolean]> {
+    return this.server.loadMoreFeedItems({ authToken: Dto.token(authToken), userAlias, pageSize,
+      lastItem: lastItem ? Dto.status(lastItem) : null });
   }
 
-  public async loadMoreStoryItems(
-    authToken: AuthToken,
-    userAlias: string,
-    pageSize: number,
-    lastItem: Status | null
-  ): Promise<[Status[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return FakeData.instance.getPageOfStatuses(lastItem, pageSize);
+  public async loadMoreStoryItems(authToken: AuthToken, userAlias: string, pageSize: number,
+    lastItem: Status | null): Promise<[Status[], boolean]> {
+    return this.server.loadMoreStoryItems({ authToken: Dto.token(authToken), userAlias, pageSize,
+      lastItem: lastItem ? Dto.status(lastItem) : null });
   }
 
-  public async postStatus(
-    authToken: AuthToken,
-    newStatus: Status,
-  ): Promise<void> {
-    // Pause so we can see the logging out message. Remove when connected to the server
-    await new Promise((f) => setTimeout(f, 2000));
-
-    // TODO: Call the server to post the status
+  public async postStatus(authToken: AuthToken, newStatus: Status): Promise<void> {
+    await this.server.postStatus({ authToken: Dto.token(authToken), newStatus: Dto.status(newStatus) });
   }
 }

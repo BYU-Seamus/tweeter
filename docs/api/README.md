@@ -1,0 +1,49 @@
+# Deployed API documentation
+
+Base URL: `https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev`
+
+API Gateway documentation version **2026-11-16-final-api** is published to `dev`.
+`tweeter-swagger.json` is the JSON Swagger 2.0 export from that stage with
+`extensions=apigateway`, including the deployed Lambda proxy integrations. All
+fourteen POST methods have descriptions and 200/400/500 response definitions.
+The SAM template remains the deployment source; this file is the deployed export.
+
+All requests use POST and `Content-Type: application/json`. Except login and
+registration, include `authToken: { token: string, timestamp: number }` in the body.
+User DTOs contain `firstName`, `lastName`, `alias`, `imageUrl` strings. Status DTOs
+contain `post`, a user DTO in `user`, and a finite numeric `timestamp`.
+
+| Path | Request fields besides authToken | Success payload besides `success: true` |
+| --- | --- | --- |
+| `/user/register` | `alias`, `password`, `firstName`, `lastName`, `imageStringBase64`, `imageFileExtension`; no token | `user`, `authToken` |
+| `/user/login` | `alias`, `password`; no token | `user`, `authToken` |
+| `/user/get` | `alias` | `user` DTO or null |
+| `/user/logout` | None | None |
+| `/follow/followers` | `userAlias`, positive integer `pageSize`, `lastUser` user DTO or null | `users` array, `hasMore` |
+| `/follow/followees` | Same page fields | `users`, `hasMore` |
+| `/follow/is-follower` | `user`, `selectedUser` user DTOs | `isFollower` boolean: whether user follows selectedUser |
+| `/follow/follower-count` | `user` user DTO | `count` |
+| `/follow/followee-count` | `user` user DTO | `count` |
+| `/follow/follow` | `user` DTO to follow | `followerCount`, `followeeCount` |
+| `/follow/unfollow` | `user` DTO to unfollow | `followerCount`, `followeeCount` |
+| `/status/feed` | `userAlias`, positive integer `pageSize`, `lastItem` status DTO or null | `statuses` array, `hasMore` |
+| `/status/story` | Same page fields | `statuses`, `hasMore` |
+| `/status/post` | `newStatus` status DTO | None |
+
+First-page cursors are null; subsequent cursors are the last returned item.
+Follow lists omit the selected alias. Dummy feed/story lists intentionally remain
+unfiltered by alias. Unknown cursors restart at the beginning. Follow status is
+random and counts are integers from 1 to 10. Registration/login return the dummy
+Allen Anderson session. Posts, relationships and logout are not persisted; tokens
+are validated for shape, without real authentication. These are development APIs.
+
+Invalid input returns 400 and `{ "success": false, "message": "..." }`.
+Unexpected failures return 500 with `Internal server error`. Successful responses
+return 200. Proxy responses include CORS, SAM supplies OPTIONS preflight, and
+API Gateway's default error responses include CORS. There is no need for AWS
+credentials in browser configuration or to run the deployed Jest suite.
+
+To export a newer deployed version, use API Gateway's stage export with Swagger
+and API Gateway extensions, or the GetExport API with `exportType: swagger`,
+`accepts: application/json`, and `parameters: { extensions: apigateway }`.
+Recheck all fourteen POST descriptions, integration definitions, and responses.

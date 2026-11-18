@@ -24,3 +24,11 @@ yarn-error.log*
 
 /dist
 project.org
+
+**/dist/
+**/bundle/
+**/.aws-sam/
+**/node_modules/
+
+# Rebuildable source submission archives (PDF deliverable is versioned separately)
+/output/submission/
