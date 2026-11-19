@@ -1,9 +1,14 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { AuthToken, Dto, FakeData, Status, User } from "tweeter-shared";
+import { AuthorizationService } from "../src/service/AuthorizationService";
 import { StatusService } from "../src/service/StatusService";
 
-describe("dummy StatusService", () => {
-  const service = new StatusService();
+import { anything, instance, mock, when } from "@typestrong/ts-mockito";
+
+describe("authorized dummy StatusService", () => {
+  const authorization = mock<AuthorizationService>();
+  when(authorization.authorize(anything())).thenResolve("@allen");
+  const service = new StatusService(instance(authorization));
   const token = new AuthToken("dummy", 123);
 
   it.each(["loadMoreFeedItems", "loadMoreStoryItems"] as const)("%s preserves all dummy statuses and serialized last-item pagination", async (method) => {

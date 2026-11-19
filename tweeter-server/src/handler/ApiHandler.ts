@@ -1,6 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { APIGatewayProxyHandler } from "aws-lambda";
 import { Dto, TweeterResponse } from "tweeter-shared";
+import { ConflictError, InvalidStorageInputError } from "../dao/Errors";
+import { ServiceError } from "../service/ServiceError";
 
 export class BadRequest extends Error {}
 export type Body = Record<string, unknown>;
@@ -42,8 +44,12 @@ export function apiHandler(handle: (body: Body) => Promise<TweeterResponse>): AP
       const response = await handle(body);
       return { statusCode: 200, headers, body: JSON.stringify(response) };
     } catch (error) {
-      const badRequest = error instanceof BadRequest;
-      return { statusCode: badRequest ? 400 : 500, headers, body: JSON.stringify({ success: false, message: badRequest ? error.message : "Internal server error" }) };
+      const statusCode = error instanceof ServiceError ? error.statusCode :
+        error instanceof BadRequest || error instanceof InvalidStorageInputError ? 400 :
+        error instanceof ConflictError ? 409 : 500;
+      const message = error instanceof ServiceError || error instanceof BadRequest || error instanceof InvalidStorageInputError
+        ? error.message : error instanceof ConflictError ? "The requested change conflicts with stored data." : "Internal server error";
+      return { statusCode, headers, body: JSON.stringify({ success: false, message }) };
     }
   };
 }

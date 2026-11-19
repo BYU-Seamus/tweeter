@@ -1,10 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { AuthToken, Dto, FakeData } from "tweeter-shared";
-import { deepEqual, spy, verify, when } from "@typestrong/ts-mockito";
+import { anything, instance, mock, reset, spy, verify, when } from "@typestrong/ts-mockito";
+import { AuthorizationService } from "../src/service/AuthorizationService";
 import { FollowService } from "../src/service/FollowService";
 
 describe("dummy FollowService", () => {
-  const service = new FollowService();
+  const authorization = mock<AuthorizationService>();
+  when(authorization.authorize(anything())).thenResolve("@allen");
+  const service = new FollowService(instance(authorization));
   const token = new AuthToken("dummy", 123);
   const selected = FakeData.instance.fakeUsers[0];
 
@@ -38,12 +41,13 @@ describe("dummy FollowService", () => {
   });
 
   it.each(["follow", "unfollow"] as const)("%s returns follower then followee counts for the selected user", async (method) => {
-    const realService = new FollowService();
-    const serviceSpy = spy(realService);
-    when(serviceSpy.getFollowerCount(deepEqual(token), deepEqual(selected))).thenResolve(7);
-    when(serviceSpy.getFolloweeCount(deepEqual(token), deepEqual(selected))).thenResolve(3);
+    const realService = new FollowService(instance(authorization));
+    const data = spy(FakeData.instance);
+    when(data.getFollowerCount(selected.alias)).thenReturn(7);
+    when(data.getFolloweeCount(selected.alias)).thenReturn(3);
     expect(await realService[method](token, selected)).toEqual([7, 3]);
-    verify(serviceSpy.getFollowerCount(deepEqual(token), deepEqual(selected))).once();
-    verify(serviceSpy.getFolloweeCount(deepEqual(token), deepEqual(selected))).once();
+    verify(data.getFollowerCount(selected.alias)).once();
+    verify(data.getFolloweeCount(selected.alias)).once();
+    reset(data);
   });
 });

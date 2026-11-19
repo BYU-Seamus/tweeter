@@ -1,3 +1,5 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { statusHandler } from "./StatusHandler";
-export const handler = statusHandler("story");
+import { getServices } from "./Services";
+
+export const handler = statusHandler("story", getServices().status);

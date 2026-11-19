@@ -1,6 +1,10 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { TweeterRequest, TweeterResponse } from "tweeter-shared";
 
+export class ApiError extends Error {
+  public constructor(message: string, public readonly statusCode: number) { super(message); }
+}
+
 export class ClientCommunicator {
   public constructor(private readonly serverUrl?: string) {}
 
@@ -16,7 +20,7 @@ export class ClientCommunicator {
     catch { throw new Error(`Server returned an invalid response (${response.status})`); }
     if (!body || typeof body !== "object") throw new Error(`Server returned an invalid response (${response.status})`);
     if (!response.ok || body.success !== true) {
-      throw new Error(body.message || `Request failed (${response.status})`);
+      throw new ApiError(body.message || `Request failed (${response.status})`, response.status);
     }
     return body;
   }

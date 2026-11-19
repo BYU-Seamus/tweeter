@@ -89,6 +89,13 @@ describe("UserHandler", () => {
     verify(service.logout(anything())).never();
   });
 
+  it("rejects oversized encoded images before validation or service delegation", async () => {
+    const response = await invoke("register", { ...registration, imageStringBase64: "A".repeat(4 * Math.ceil(2 * 1024 * 1024 / 3) + 4) });
+    expect(response.statusCode).toBe(400);
+    expect(response.json.message).toContain("2 MiB");
+    verify(service.register(anything())).never();
+  });
+
   it("returns a generic 500 with CORS when the service rejects", async () => {
     when(service.login("@a", "p")).thenReject(new Error("secret"));
     const response = await invoke("login", { alias: "@a", password: "p" });

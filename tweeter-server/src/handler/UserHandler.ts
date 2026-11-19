@@ -2,9 +2,10 @@
 import { APIGatewayProxyHandler } from "aws-lambda";
 import { Dto, RegisterRequest, TweeterResponse } from "tweeter-shared";
 import { UserService } from "../service/UserService";
-import { apiHandler, BadRequest, text, token } from "./ApiHandler";
+import { validateImageEncoding } from "../service/AccountInput";
+import { apiHandler, text, token } from "./ApiHandler";
 
-export function userHandler(operation: "login" | "register" | "logout" | "get", service = new UserService()): APIGatewayProxyHandler {
+export function userHandler(operation: "login" | "register" | "logout" | "get", service: UserService): APIGatewayProxyHandler {
   return apiHandler(async (body) => {
     let response: TweeterResponse;
     if (operation === "login" || operation === "register") {
@@ -13,7 +14,7 @@ export function userHandler(operation: "login" | "register" | "logout" | "get", 
       let session;
       if (operation === "register") {
         const request: RegisterRequest = { alias, password, firstName: text(body, "firstName"), lastName: text(body, "lastName"), imageStringBase64: text(body, "imageStringBase64"), imageFileExtension: text(body, "imageFileExtension") };
-        if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(request.imageStringBase64)) throw new BadRequest("Invalid base64 image");
+        validateImageEncoding(request.imageStringBase64);
         session = await service.register(request);
       } else session = await service.login(alias, password);
       const [user, authToken] = session;

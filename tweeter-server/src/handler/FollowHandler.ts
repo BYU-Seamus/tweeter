@@ -7,7 +7,7 @@ import { apiHandler, BadRequest, text, token, user } from "./ApiHandler";
 type Operation = "followers" | "followees" | "is-follower" | "follower-count" | "followee-count" | "follow" | "unfollow";
 type FollowApiResponse = UserPageResponse | IsFollowerResponse | FollowCountResponse | FollowResponse;
 
-export function followHandler(operation: Operation, service = new FollowService()): APIGatewayProxyHandler {
+export function followHandler(operation: Operation, service: FollowService): APIGatewayProxyHandler {
   return apiHandler(async (body): Promise<FollowApiResponse> => {
     const authToken = token(body);
     if (operation === "followers" || operation === "followees") {
