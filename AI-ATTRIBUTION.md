@@ -2,7 +2,7 @@
 
 Entries record Codex contributions. Human review remains TODO until completed by the project owner. Changed TypeScript files also start with `// AI-assisted: see AI-ATTRIBUTION.md`.
 
-Note from project owner: I worked through a detailed plan with OpenAI Codex and then reviewed each file with comments to ask questions, clarify understanding, etc., for each commit via a GitHub pull request.
+Note from project owner: I worked through a detailed plan with OpenAI Codex and then reviewed each file with comments to ask questions, clarify understanding, etc., for each commit via a GitHub pull request. There is not a line in this code that I have not personally reviewed.
 
 ## 2026-11-15: package.json, package-lock.json, .gitignore, tweeter-server/package.json (new file), tweeter-server/tsconfig.json (new file), tweeter-server/build.cjs (new file), tweeter-server/src/index.ts (new file), AI-ATTRIBUTION.md (new file)
 - Tool: OpenAI Codex
@@ -172,34 +172,34 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 ## 2026-11-18: docs/PERSISTENCE-PLAN.md (new file), AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Read the existing handoff, attribution history, server architecture, current GitHub PR state, persistence requirements, and course DAO/factory guidance; create a new persistence integration branch and draft an approval-gated implementation plan with storage/session/feed design, sequential review PRs, behavior-focused commit messages, verification, and attribution workflow. No implementation or deployment performed.
-- Review: TODO
+- Review: Docs update. I worked with codex on a plan for milestone 4A.
 
 ## 2026-11-18: docs/PERSISTENCE-PLAN.md, DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Record owner approval and the requirement to defer live AWS operations on this unconfigured device; refresh the handoff to the new integration branch, sequential PR workflow, completed prior integration, and first storage task. Preserve historical deployment evidence and completed attribution reviews.
-- Review: TODO
+- Review: More planning for milestone 4A.
 
 ## 2026-11-18: tweeter-server/src/dao/Records.ts (new file), tweeter-server/src/dao/UserDAO.ts (new file), tweeter-server/src/dao/SessionDAO.ts (new file), tweeter-server/src/dao/FollowDAO.ts (new file), tweeter-server/src/dao/StoryDAO.ts (new file), tweeter-server/src/dao/FeedDAO.ts (new file), tweeter-server/src/dao/ProfileImageDAO.ts (new file), tweeter-server/src/dao/DAOFactory.ts (new file), tweeter-server/src/dao/Errors.ts (new file), AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Define database-agnostic DAO and abstract factory contracts, server-only credential/session records, stable timeline identities, opaque page cursors, compensating image cleanup, and adapter-neutral errors. Keep existing runtime services unchanged.
-- Review: TODO
+- Review: I had codex create DAO interfaces for all necessary data as well as a DAO factory interface which will be implemented later.
 
 ## 2026-11-18: tweeter-server/src/dao/aws/DynamoErrors.ts (new file), tweeter-server/src/dao/aws/DynamoUserDAO.ts (new file), tweeter-server/src/dao/aws/DynamoSessionDAO.ts (new file), tweeter-server/test/dao/Accounts.test.ts (new file), tweeter-server/package.json, package-lock.json, AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Install AWS SDK v3 dependencies and implement conditional account creation, consistent record reads, opaque session digests, TTL conversion, monotonic session refresh, logout deletion, and adapter-neutral failures. Verify eight offline Jest/ts-mockito cases, including expired/deleted/concurrently refreshed sessions; no AWS access used.
-- Review: TODO
+- Review: With the interfaces here, I had codex start working on AWS DynamoDB-specific implementations of those DAOs, starting just with User and Session (as well as some tests for those).
 
 ## 2026-11-18: tweeter-server/src/dao/aws/Pagination.ts (new file), tweeter-server/src/dao/aws/DynamoFollowDAO.ts (new file), tweeter-server/src/dao/aws/DynamoTimeline.ts (new file), tweeter-server/src/dao/aws/DynamoStoryDAO.ts (new file), tweeter-server/src/dao/aws/DynamoFeedDAO.ts (new file), tweeter-server/test/dao/Relationships.test.ts (new file), tweeter-server/test/dao/Timelines.test.ts (new file), AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Add atomic relationship/count transactions, inverse-index paging, scope-bound validated cursors, immutable ordered status identities, conditional story writes, and idempotent feed batches with bounded jittered retries. Verify 19 offline Jest/ts-mockito cases covering transaction conflicts, pagination isolation, equal-time posts, batch limits, unprocessed-only retries, and exhaustion; server build passes. No live AWS integration performed.
-- Review: TODO
+- Review: I had codex implement the rest of the DAOs. The follow, story, feed, etc., DAOs shared similar pagination logic which I had codex extract into its own file.
 
 ## 2026-11-18: tweeter-server/src/dao/aws/S3ProfileImageDAO.ts (new file), tweeter-server/src/dao/aws/AwsDAOFactory.ts (new file), tweeter-server/test/dao/ImagesAndFactory.test.ts (new file), tweeter-server/template.json, tweeter-server/README.md, docs/PERSISTENCE-STORAGE.md (new file), DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Implement MIME/signature/size-checked profile-image uploads and compensating cleanup, reusable-client AWS factory/configuration, retained DynamoDB/S3 resources, inverse follow index, TTL and scoped Lambda permissions. Document access patterns, immutable IDs/cursors, retry limits, and owner-deferred live checks; keep existing services unwired. Verify 148 server tests, 67 web tests, all workspace builds, independent Node factory bundling/import, zero cfn-lint findings, and local SAM validation/build for fourteen functions. Rerun the 11 focused image/factory tests and server build after strengthening runtime MIME validation. Record SAM's nonfatal read-only metadata warnings; no credentials configured, AWS deployment or live integration performed.
-- Review: TODO
+- Review: We finished with the S3ProfileImageDAO and the aws concrete implementation of the dao factory. I'm having codex help me with authoring the SAM config as well for consistent deployment.
 
 ## 2026-11-18: DEVELOPMENT-HANDOFF.md, docs/PERSISTENCE-PLAN.md, docs/PERSISTENCE-STORAGE.md, tweeter-server/README.md, AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Prepare a portable cross-machine restart handoff with exact branches/commits, open PR #12 review state, local verification evidence, dependency/tool restoration, existing AWS account/stack context, read-only identity/resource checks, deferred verification, and next-task gates. Record the owner's report that the takeover machine already has AWS CLI authentication, clarify that the prior deferral was environment-specific, and remove stale prior-integration task instructions. No AWS inspection, credentials setup, deployment, or new implementation performed.
-- Review: TODO
+- Review: docs update here; I had codex record the steps it took and improve existing docs for the project.
