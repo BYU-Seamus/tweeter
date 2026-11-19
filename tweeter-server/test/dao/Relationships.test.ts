@@ -1,0 +1,70 @@
+// AI-assisted: see AI-ATTRIBUTION.md
+import { DynamoDBDocumentClient, QueryCommand, TransactWriteCommand } from "@aws-sdk/lib-dynamodb";
+import { anything, capture, instance, mock, reset, verify, when } from "@typestrong/ts-mockito";
+import { DynamoFollowDAO } from "../../src/dao/aws/DynamoFollowDAO";
+import { ConflictError, StorageError } from "../../src/dao/Errors";
+
+describe("relationship storage", () => {
+  const client = mock(DynamoDBDocumentClient);
+  const dao = new DynamoFollowDAO(instance(client), "follows", "users", "followers-index");
+  beforeEach(() => reset(client));
+
+  it("changes the edge and both directional counts in one conditional transaction", async () => {
+    when(client.send(anything())).thenResolve({ $metadata: {} });
+    await dao.follow({ followerAlias: "@a", followeeAlias: "@b", createdAt: 1 });
+    const writes = (capture(client.send).last()[0] as TransactWriteCommand).input.TransactItems!;
+    expect(writes).toHaveLength(3);
+    expect(writes[0].Put?.ConditionExpression).toBe("attribute_not_exists(followerAlias)");
+    expect(writes[1].Update?.Key).toEqual({ alias: "@a" });
+    expect(writes[1].Update?.ExpressionAttributeNames).toEqual({ "#count": "followeeCount" });
+    expect(writes[2].Update?.Key).toEqual({ alias: "@b" });
+    expect(writes[2].Update?.ExpressionAttributeNames).toEqual({ "#count": "followerCount" });
+    await dao.unfollow("@a", "@b");
+    const removed = (capture(client.send).last()[0] as TransactWriteCommand).input.TransactItems!;
+    expect(removed[0].Delete?.ConditionExpression).toBe("attribute_exists(followerAlias)");
+    expect(removed[1].Update?.ConditionExpression).toContain("#count >= :one");
+    expect(removed[2].Update?.ExpressionAttributeValues?.[":delta"]).toBe(-1);
+  });
+
+  it("rejects self-follow before sending a transaction", async () => {
+    await expect(dao.follow({ followerAlias: "@a", followeeAlias: "@a", createdAt: 1 })).rejects.toThrow("yourself");
+    verify(client.send(anything())).never();
+  });
+
+  it("distinguishes condition conflicts from storage outages", async () => {
+    const cancelled = Object.assign(new Error("private detail"), {
+      name: "TransactionCanceledException", CancellationReasons: [{ Code: "ConditionalCheckFailed" }]
+    });
+    when(client.send(anything())).thenReject(cancelled);
+    await expect(dao.unfollow("@a", "@b")).rejects.toBeInstanceOf(ConflictError);
+    cancelled.CancellationReasons = [{ Code: "ProvisionedThroughputExceeded" }];
+    await expect(dao.unfollow("@a", "@b")).rejects.toBeInstanceOf(StorageError);
+  });
+
+  it("continues inverse-index queries and rejects cross-owner/direction cursors", async () => {
+    const edge = { followerAlias: "@a", followeeAlias: "@b", createdAt: 1 };
+    const key = { followerAlias: "@a", followeeAlias: "@b" };
+    when(client.send(anything())).thenResolve({ $metadata: {}, Items: [edge], LastEvaluatedKey: key })
+      .thenResolve({ $metadata: {}, Items: [] });
+    const first = await dao.followers("@b", { limit: 1 });
+    expect(first.items).toEqual([edge]);
+    const last = await dao.followers("@b", { limit: 1, cursor: first.cursor });
+    expect(last).toEqual({ items: [], cursor: null });
+    const query = (capture(client.send).last()[0] as QueryCommand).input;
+    expect(query.IndexName).toBe("followers-index");
+    expect(query.ConsistentRead).toBe(false);
+    expect(query.ExclusiveStartKey).toEqual(key);
+    await expect(dao.followers("@other", { limit: 1, cursor: first.cursor })).rejects.toThrow("cursor");
+    await expect(dao.followees("@b", { limit: 1, cursor: first.cursor })).rejects.toThrow("cursor");
+    verify(client.send(anything())).twice();
+  });
+
+  it("uses the base partition with strong consistency for followees", async () => {
+    when(client.send(anything())).thenResolve({ $metadata: {} });
+    expect(await dao.followees("@a", { limit: 10 })).toEqual({ items: [], cursor: null });
+    const query = (capture(client.send).last()[0] as QueryCommand).input;
+    expect(query.IndexName).toBeUndefined();
+    expect(query.ConsistentRead).toBe(true);
+    expect(query.ExpressionAttributeNames).toEqual({ "#owner": "followerAlias" });
+  });
+});

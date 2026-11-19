@@ -1,5 +1,11 @@
 # Tweeter API
 
+The [persistent storage foundation](../docs/PERSISTENCE-STORAGE.md) adds offline-tested
+DynamoDB/S3 adapters and SAM resources. They are not yet connected to services or
+deployed. The initial source environment deferred AWS checks. The owner reports
+existing CLI authentication on the takeover machine; follow DEVELOPMENT-HANDOFF.md
+for identity/resource checks, deferred verification, and the current PR review gate.
+
 Build shared code, then server bundles from the repository root:
 
 ```sh
