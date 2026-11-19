@@ -3,7 +3,10 @@
 Status: adapters and infrastructure prepared locally November 18, 2026. Existing
 handlers/services still use FakeData. Wiring real accounts and authorization is
 the next review PR. **Nothing here has been deployed or tested against AWS.** The
-owner requires live integration to wait for a configured device.
+initial source environment could not authenticate. The owner now reports existing
+AWS CLI authentication on the takeover machine; resume eligible deferred checks
+there after verifying identity/resources and the PR review state. See
+DEVELOPMENT-HANDOFF.md for the restart procedure.
 
 ## Boundaries
 

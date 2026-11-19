@@ -1,9 +1,11 @@
 # Persistence implementation plan — approved
 
-Prepared and approved November 18, 2026. Owner constraint: this device has no AWS
-configuration. Implement and verify adapters and infrastructure locally, but defer
-AWS deployment, resource inspection, and live integration checks until a configured
-device is available. Do not create credentials or claim live verification.
+Prepared and approved November 18, 2026. Initial implementation deferred AWS work
+because the source execution environment lacked configuration. The owner now
+reports existing AWS CLI authentication on the takeover machine: use its existing
+configuration and verify identity/region/resources before resuming deferred checks.
+Do not create/copy credentials or claim unperformed verification. The PR review
+gates and planned deployment scope still apply; see DEVELOPMENT-HANDOFF.md.
 
 ## Starting point and branch workflow
 
@@ -226,7 +228,8 @@ dates, deployment resources, and limitations. No passoff/submission is automatic
   specification steps. The proposed messages above follow the existing prefixes.
 - Record the approved plan, its attribution, and the refreshed handoff in a
   planning commit before PR 1. Live AWS checks remain deferred under the owner
-  constraint above, including at the final verification gate if still unavailable.
+  availability constraint above if the active execution environment still cannot
+  authenticate; the takeover machine is reported to have existing CLI auth.
 
 ## Sources consulted
 

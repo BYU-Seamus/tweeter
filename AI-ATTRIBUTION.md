@@ -198,3 +198,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Implement MIME/signature/size-checked profile-image uploads and compensating cleanup, reusable-client AWS factory/configuration, retained DynamoDB/S3 resources, inverse follow index, TTL and scoped Lambda permissions. Document access patterns, immutable IDs/cursors, retry limits, and owner-deferred live checks; keep existing services unwired. Verify 148 server tests, 67 web tests, all workspace builds, independent Node factory bundling/import, zero cfn-lint findings, and local SAM validation/build for fourteen functions. Rerun the 11 focused image/factory tests and server build after strengthening runtime MIME validation. Record SAM's nonfatal read-only metadata warnings; no credentials configured, AWS deployment or live integration performed.
 - Review: TODO
+
+## 2026-11-18: DEVELOPMENT-HANDOFF.md, docs/PERSISTENCE-PLAN.md, docs/PERSISTENCE-STORAGE.md, tweeter-server/README.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Prepare a portable cross-machine restart handoff with exact branches/commits, open PR #12 review state, local verification evidence, dependency/tool restoration, existing AWS account/stack context, read-only identity/resource checks, deferred verification, and next-task gates. Record the owner's report that the takeover machine already has AWS CLI authentication, clarify that the prior deferral was environment-specific, and remove stale prior-integration task instructions. No AWS inspection, credentials setup, deployment, or new implementation performed.
+- Review: TODO
