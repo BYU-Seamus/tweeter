@@ -1,3 +1,5 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { followHandler } from "./FollowHandler";
-export const handler = followHandler("is-follower");
+import { getServices } from "./Services";
+
+export const handler = followHandler("is-follower", getServices().follow);

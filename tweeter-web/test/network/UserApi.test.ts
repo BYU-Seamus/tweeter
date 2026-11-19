@@ -1,6 +1,6 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { AuthToken, User } from "tweeter-shared";
-import { ClientCommunicator } from "../../src/network/ClientCommunicator";
+import { ApiError, ClientCommunicator } from "../../src/network/ClientCommunicator";
 import { ServerFacade } from "../../src/network/ServerFacade";
 import { UserService } from "../../src/model.service/UserService";
 
@@ -44,5 +44,18 @@ describe("user API client", () => {
     fetchMock.mockRejectedValue(new Error("offline"));
     await expect(client.doPost({}, "/user/login")).rejects.toThrow("offline");
     await expect(new ClientCommunicator().doPost({}, "/user/login")).rejects.toThrow("VITE_API_URL");
+  });
+});
+
+// Preserve actionable server messages and status for presenters or future session handling.
+describe("account API failures", () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => { globalThis.fetch = originalFetch; });
+  it.each([400, 401, 403, 409, 500])("retains an HTTP %s and the server message", async status => {
+    globalThis.fetch = jest.fn().mockResolvedValue({ ok: false, status,
+      json: async () => ({ success: false, message: "Actionable account failure" }) });
+    const result = new ClientCommunicator("https://example.test").doPost({}, "/user/login");
+    await expect(result).rejects.toBeInstanceOf(ApiError);
+    await expect(result).rejects.toMatchObject({ statusCode: status, message: "Actionable account failure" });
   });
 });

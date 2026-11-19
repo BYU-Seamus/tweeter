@@ -1,7 +1,7 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
   "Transform": "AWS::Serverless-2016-10-31",
-  "Description": "Tweeter development API with separate user, follow and status Lambdas backed by nonpersistent fake data.",
+  "Description": "Tweeter development API with persistent accounts and sliding sessions; relationships and timelines still use temporary fake data.",
   "Globals": {
     "Function": {
       "Runtime": "nodejs22.x",
@@ -28,7 +28,10 @@
           "PROFILE_BUCKET": {
             "Ref": "ProfileImageBucket"
           },
-          "FOLLOWER_INDEX": "FolloweeIndex"
+          "FOLLOWER_INDEX": "FolloweeIndex",
+          "SESSION_INACTIVITY_MINUTES": {
+            "Ref": "SessionInactivityMinutes"
+          }
         }
       }
     }
@@ -79,7 +82,7 @@
           "paths": {
             "/user/register": {
               "post": {
-                "description": "Register with an image and return a dummy user session.",
+                "description": "Create a persistent account with a bcrypt password hash and validated photo, then issue a session. Duplicate aliases return 409.",
                 "consumes": [
                   "application/json"
                 ],
@@ -95,6 +98,15 @@
                   },
                   "500": {
                     "description": "Unexpected server error"
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -108,7 +120,7 @@
             },
             "/user/login": {
               "post": {
-                "description": "Sign in and return a dummy user session.",
+                "description": "Verify stored credentials and issue a persistent session. Invalid alias/password returns 401.",
                 "consumes": [
                   "application/json"
                 ],
@@ -124,6 +136,15 @@
                   },
                   "500": {
                     "description": "Unexpected server error"
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -137,7 +158,7 @@
             },
             "/user/logout": {
               "post": {
-                "description": "Sign out using the supplied session token.",
+                "description": "Validate the session and revoke it by deleting its stored digest.",
                 "consumes": [
                   "application/json"
                 ],
@@ -153,6 +174,15 @@
                   },
                   "500": {
                     "description": "Unexpected server error"
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -166,7 +196,7 @@
             },
             "/user/get": {
               "post": {
-                "description": "Find a user by alias; return null when absent.",
+                "description": "Require an active session and return a public profile by alias, or null when absent.",
                 "consumes": [
                   "application/json"
                 ],
@@ -182,6 +212,15 @@
                   },
                   "500": {
                     "description": "Unexpected server error"
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -195,7 +234,7 @@
             },
             "/follow/followers": {
               "post": {
-                "description": "Return followers after lastUser, omitting userAlias; null starts the first page.",
+                "description": "Require an active session. Return followers after lastUser, omitting userAlias; null starts the first page.",
                 "consumes": [
                   "application/json"
                 ],
@@ -220,6 +259,15 @@
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -244,7 +292,7 @@
             },
             "/follow/followees": {
               "post": {
-                "description": "Return followees after lastUser, omitting userAlias; null starts the first page.",
+                "description": "Require an active session. Return followees after lastUser, omitting userAlias; null starts the first page.",
                 "consumes": [
                   "application/json"
                 ],
@@ -269,6 +317,15 @@
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -293,7 +350,7 @@
             },
             "/follow/is-follower": {
               "post": {
-                "description": "Return whether user follows selectedUser (random dummy status).",
+                "description": "Require an active session matching user; return temporary random follower status.",
                 "consumes": [
                   "application/json"
                 ],
@@ -318,6 +375,15 @@
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -342,7 +408,7 @@
             },
             "/follow/follower-count": {
               "post": {
-                "description": "Return the selected user follower count (random dummy count from 1 to 10).",
+                "description": "Require an active session. Return the selected user follower count (random dummy count from 1 to 10).",
                 "consumes": [
                   "application/json"
                 ],
@@ -367,6 +433,15 @@
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -391,7 +466,7 @@
             },
             "/follow/followee-count": {
               "post": {
-                "description": "Return the selected user followee count (random dummy count from 1 to 10).",
+                "description": "Require an active session. Return the selected user followee count (random dummy count from 1 to 10).",
                 "consumes": [
                   "application/json"
                 ],
@@ -416,6 +491,15 @@
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -440,7 +524,7 @@
             },
             "/follow/follow": {
               "post": {
-                "description": "Follow user and return the selected user follower and followee counts; no relationship is persisted.",
+                "description": "Require an active session. Follow user and return the selected user follower and followee counts; no relationship is persisted.",
                 "consumes": [
                   "application/json"
                 ],
@@ -465,6 +549,15 @@
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -489,7 +582,7 @@
             },
             "/follow/unfollow": {
               "post": {
-                "description": "Unfollow user and return the selected user follower and followee counts; no relationship is persisted.",
+                "description": "Require an active session. Unfollow user and return the selected user follower and followee counts; no relationship is persisted.",
                 "consumes": [
                   "application/json"
                 ],
@@ -514,6 +607,15 @@
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -538,7 +640,7 @@
             },
             "/status/feed": {
               "post": {
-                "description": "Return dummy feed statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+                "description": "Require an active session belonging to userAlias; return temporary dummy feed pages. Another account returns 403.",
                 "consumes": [
                   "application/json"
                 ],
@@ -563,6 +665,15 @@
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -587,7 +698,7 @@
             },
             "/status/story": {
               "post": {
-                "description": "Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+                "description": "Require an active session. Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
                 "consumes": [
                   "application/json"
                 ],
@@ -612,6 +723,15 @@
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -636,7 +756,7 @@
             },
             "/status/post": {
               "post": {
-                "description": "Accept a status post without persisting it and return success.",
+                "description": "Require an active session matching the post author; acknowledge without persisting the post. Forged authors return 403.",
                 "consumes": [
                   "application/json"
                 ],
@@ -661,6 +781,15 @@
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -972,9 +1101,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Register with an image and return a dummy user session.",
+          "why": "Create a persistent account with a bcrypt password hash and validated photo, then issue a session. Duplicate aliases return 409.",
           "must": [
-            "Delegate to the server UserService; return JSON with CORS headers."
+            "Delegate to the server UserService; return JSON with CORS headers.",
+            "Retain a committed account and photo if session creation fails; never delete an image with uncertain ownership."
           ]
         }
       },
@@ -999,7 +1129,8 @@
               {
                 "Effect": "Allow",
                 "Action": [
-                  "dynamodb:PutItem"
+                  "dynamodb:PutItem",
+                  "dynamodb:GetItem"
                 ],
                 "Resource": [
                   {
@@ -1045,7 +1176,7 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Sign in and return a dummy user session.",
+          "why": "Verify stored credentials and issue a persistent session. Invalid alias/password returns 401.",
           "must": [
             "Delegate to the server UserService; return JSON with CORS headers."
           ]
@@ -1106,9 +1237,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Sign out using the supplied session token.",
+          "why": "Validate the session and revoke it by deleting its stored digest.",
           "must": [
-            "Delegate to the server UserService; return JSON with CORS headers."
+            "Delegate to the server UserService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1181,9 +1313,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Find a user by alias; return null when absent.",
+          "why": "Require an active session and return a public profile by alias, or null when absent.",
           "must": [
-            "Delegate to the server UserService; return JSON with CORS headers."
+            "Delegate to the server UserService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1256,9 +1389,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return followers after lastUser, omitting userAlias; null starts the first page.",
+          "why": "Require an active session. Return followers after lastUser, omitting userAlias; null starts the first page.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1362,9 +1496,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return followees after lastUser, omitting userAlias; null starts the first page.",
+          "why": "Require an active session. Return followees after lastUser, omitting userAlias; null starts the first page.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1468,9 +1603,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return whether user follows selectedUser (random dummy status).",
+          "why": "Require an active session matching user; return temporary random follower status.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1543,9 +1679,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return the selected user follower count (random dummy count from 1 to 10).",
+          "why": "Require an active session. Return the selected user follower count (random dummy count from 1 to 10).",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1618,9 +1755,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return the selected user followee count (random dummy count from 1 to 10).",
+          "why": "Require an active session. Return the selected user followee count (random dummy count from 1 to 10).",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1693,9 +1831,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Follow user and return the selected user follower and followee counts; no relationship is persisted.",
+          "why": "Require an active session. Follow user and return the selected user follower and followee counts; no relationship is persisted.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1796,9 +1935,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Unfollow user and return the selected user follower and followee counts; no relationship is persisted.",
+          "why": "Require an active session. Unfollow user and return the selected user follower and followee counts; no relationship is persisted.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1899,9 +2039,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return dummy feed statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+          "why": "Require an active session belonging to userAlias; return temporary dummy feed pages. Another account returns 403.",
           "must": [
-            "Delegate to the server StatusService; return JSON with CORS headers."
+            "Delegate to the server StatusService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1974,9 +2115,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+          "why": "Require an active session. Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
           "must": [
-            "Delegate to the server StatusService; return JSON with CORS headers."
+            "Delegate to the server StatusService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -2049,9 +2191,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Accept a status post without persisting it and return success.",
+          "why": "Require an active session matching the post author; acknowledge without persisting the post. Forged authors return 403.",
           "must": [
-            "Delegate to the server StatusService; return JSON with CORS headers."
+            "Delegate to the server StatusService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -2428,6 +2571,15 @@
   "Metadata": {
     "AWSToolsMetrics": {
       "AWSAgentToolkit": "aws-cloudformation@3"
+    }
+  },
+  "Parameters": {
+    "SessionInactivityMinutes": {
+      "Type": "Number",
+      "Default": 30,
+      "MinValue": 1,
+      "MaxValue": 1440,
+      "Description": "Server-enforced inactivity expiry; DynamoDB TTL is cleanup only."
     }
   }
 }

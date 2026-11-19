@@ -14,7 +14,7 @@ function status(body: Body, field: string): Status {
   return new Status(text(dto, "post"), user(dto, "user"), dto.timestamp);
 }
 
-export function statusHandler(operation: Operation, service = new StatusService()): APIGatewayProxyHandler {
+export function statusHandler(operation: Operation, service: StatusService): APIGatewayProxyHandler {
   return apiHandler(async (body): Promise<StatusPageResponse | TweeterResponse> => {
     const authToken = token(body);
     if (operation === "post") {

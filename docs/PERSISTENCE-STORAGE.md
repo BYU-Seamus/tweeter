@@ -1,20 +1,21 @@
 # Persistent storage foundation
 
-Status: adapters and infrastructure prepared locally November 18, 2026. Existing
-handlers/services still use FakeData. Wiring real accounts and authorization is
-the next review PR. **Nothing here has been deployed or tested against AWS.** The
-initial source environment could not authenticate. The owner now reports existing
-AWS CLI authentication on the takeover machine; resume eligible deferred checks
-there after verifying identity/resources and the PR review state. See
-DEVELOPMENT-HANDOFF.md for the restart procedure.
+Status: storage adapters merged in PR #12; accounts/session wiring is implemented
+locally on `feature/accounts-and-sessions` (November 18, 2026). See
+[ACCOUNTS-AND-SESSIONS.md](ACCOUNTS-AND-SESSIONS.md) for the current runtime,
+verification, and failure behavior. Follow/status data still use FakeData.
+**No persistence changes have been deployed or live-tested against AWS.** The
+owner reports existing authentication on this machine; verify identity/resources
+before eligible live checks. See DEVELOPMENT-HANDOFF.md for the current PR gate.
 
 ## Boundaries
 
 `src/dao` in tweeter-server defines database-agnostic interfaces and server-only
-records. `src/dao/aws` adapts those contracts to DynamoDB and S3. Services will
+records. `src/dao/aws` adapts those contracts to DynamoDB and S3. Services
 receive DAOFactory; only the Lambda composition layer selects AwsDAOFactory.
-No service constructs a concrete DAO. The AWS factory is deliberately not wired
-into existing Lambdas in this PR.
+No service constructs a concrete DAO. The account/session PR wires the AWS
+factory at the Lambda composition root; the storage foundation itself did not
+switch runtime behavior.
 
 The concrete factory caches SDK clients per region and reuses its DAO instances.
 It makes no network requests at construction or import. Configuration comes from
@@ -39,7 +40,8 @@ UserRecord contains a public profile plus passwordHash and both counters. Only
 its profile belongs in a public User DTO. SessionRecord contains a token digest,
 owner alias, lastActivity and expiresAt in milliseconds. The adapter writes a
 separate TTL in seconds. It never validates authorization by relying on TTL
-cleanup; AuthorizationService will check expiry explicitly in the next PR.
+cleanup; AuthorizationService now checks expiry explicitly in the account/session
+PR.
 Refresh requires a present, unexpired row and cannot lower activity or expiry.
 A conditional failure can reflect a newer refresh; a strongly consistent reread
 distinguishes that from deletion/expiration without recreating the session.
@@ -79,9 +81,9 @@ post atomic. No queue or scale/performance claim is made.
 The image adapter accepts PNG, JPEG, GIF and WebP, checks the content signature
 against the declared MIME type, and rejects empty or over-2-MiB images before
 sending an upload. This is a signature check, not full image decoding. The
-registration handler will additionally check encoded request size before decoding
-when accounts are wired. User filenames are not used as S3 keys. The adapter
-returns a display URL and cleanup key so failed registration can remove its own
+registration handler now additionally bounds encoded image size before validation
+and decoding in the account/session PR. User filenames are not used as S3 keys.
+The adapter returns a display URL and cleanup key so failed registration can remove its own
 upload. Arbitrary-prefix cleanup is rejected.
 
 S3 uses bucket-owner-enforced ownership and no ACLs. A bucket policy grants public
@@ -94,8 +96,9 @@ SAM provisions five tables and one GSI at 1 RCU/1 WCU each (6 of each total, plu
 any preexisting resources elsewhere in the account). Autoscaling is not enabled.
 Tables and the image bucket use Retain for deletion/replacement. There is no
 reset/delete script. Policies grant only the storage operations needed by each
-feature Lambda; register alone can upload/delete profile images. The runtime
-switch will be reviewed separately. No table or bucket names are hard-coded.
+feature Lambda; register alone can upload/delete profile images. The account/session
+runtime switch is reviewed in its own PR; relationship/timeline wiring follows
+later. No table or bucket names are hard-coded.
 
 The larger SAM template exceeds CloudFormation's inline 51,200-byte limit. On a
 configured device, use SAM's packaged deployment path with its artifact bucket;

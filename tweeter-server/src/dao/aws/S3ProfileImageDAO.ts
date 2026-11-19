@@ -1,12 +1,12 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { randomUUID } from "node:crypto";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { ProfileImageDAO } from "../ProfileImageDAO";
+import { MAX_PROFILE_IMAGE_BYTES, ProfileImageDAO } from "../ProfileImageDAO";
 import { ProfileImage } from "../Records";
 import { InvalidStorageInputError } from "../Errors";
 import { storageCall } from "./DynamoErrors";
 
-export const MAX_PROFILE_IMAGE_BYTES = 2 * 1024 * 1024;
+export { MAX_PROFILE_IMAGE_BYTES } from "../ProfileImageDAO";
 const extensions = { "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp" };
 export class S3ProfileImageDAO implements ProfileImageDAO {
   constructor(private readonly client: S3Client, private readonly bucket: string, private readonly region: string) {}
