@@ -203,3 +203,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Prepare a portable cross-machine restart handoff with exact branches/commits, open PR #12 review state, local verification evidence, dependency/tool restoration, existing AWS account/stack context, read-only identity/resource checks, deferred verification, and next-task gates. Record the owner's report that the takeover machine already has AWS CLI authentication, clarify that the prior deferral was environment-specific, and remove stale prior-integration task instructions. No AWS inspection, credentials setup, deployment, or new implementation performed.
 - Review: docs update here; I had codex record the steps it took and improve existing docs for the project.
+
+## 2026-11-18: tweeter-server/src/service/AuthorizationService.ts, tweeter-server/src/service/ServiceError.ts, tweeter-server/test/AuthorizationService.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Implement cryptographically random bearer-token issuance with stored SHA-256 digests, configurable sliding inactivity expiry, server-derived actors, logout deletion without refresh, and safe authorization errors. Verify default/overridden timeouts, expiry boundaries, missing sessions, refresh races, and activity/logout lifecycle with deterministic Jest and ts-mockito tests. No AWS calls or deployment.
+- Review: TODO
