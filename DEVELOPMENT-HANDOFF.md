@@ -1,126 +1,110 @@
 # Tweeter development handoff
 
-Updated November 18, 2026 for a Codex session taking over on another machine.
+Updated November 18, 2026 (America/Denver). Read `docs/PERSISTENCE-PLAN.md`,
+`docs/PERSISTENCE-STORAGE.md`, `docs/ACCOUNTS-AND-SESSIONS.md`, and
+`AI-ATTRIBUTION.md` before continuing. The persistence plan is owner-approved.
 
-## Read first
-
-Read `docs/PERSISTENCE-PLAN.md`, `docs/PERSISTENCE-STORAGE.md`, and
-`AI-ATTRIBUTION.md`. The owner approved the persistence plan on November 18.
-
-**Machine change:** the owner reports that the takeover machine already has AWS
-CLI authentication configured. The previous session deferred AWS work because its
-execution environment lacked AWS configuration. That was a device limitation,
-not a permanent prohibition on AWS work. Use the takeover machine's existing
-configuration; verify identity, region, and resources before resuming the deferred
-checks. Do not copy credentials, create new credentials, or log secret values.
-This handoff update did not inspect AWS or perform a deployment.
-
-## Exact repository and review state
+## Repository and review state
 
 - Repository: https://github.com/BYU-Seamus/tweeter
-- `main` / `origin/main`: `93858b1`, containing merged prior integration PR #11.
-- Current persistence integration branch: `feature/persistence-integration`.
-  Its planning commit is `f1177b7`, based on that main.
-- Current topic branch: `feature/storage-foundation`, pushed to origin.
-- **Open review gate:** [PR #12](https://github.com/BYU-Seamus/tweeter/pull/12),
-  `feature/storage-foundation` → `feature/persistence-integration`.
-  Last checked November 18: OPEN, no reviews or comments. Recheck GitHub rather
-  than assuming this remains true. The owner has not authorized its merge.
-- Four implementation commits: `6622b21`, `d4a9e62`, `f25ac3b`, `7e81497`.
-  A later documentation commit carries this cross-machine handoff.
-- PRs #3–#10 were merged into the previous `feature/backend-integration` branch;
-  PR #11 merged that work into main. Do not resume the old integration or
-  `feature/final-verification` workflow. PRs #1/#2 were abandoned and closed.
-- The original checkout was `/home/moose/repo/schoolwork/cs340/tweeter`. Locate the
-  actual clone on the destination; do not assume that path, local branches,
-  ignored environment files, dependencies, or temporary tools exist there.
+- `main` / `origin/main`: `93858b1`, containing prior integration PR #11.
+- Persistence integration branch: `feature/persistence-integration`, currently
+  `6fa5742` after PR #12 merged. GitHub confirmed PR #12 MERGED on this restart;
+  it is no longer an open review gate. Completed owner attribution reviews remain
+  preserved verbatim.
+- Current topic branch: `feature/accounts-and-sessions`, freshly created from
+  that updated integration branch, implementing persistence PR 2.
+- Account/session implementation is ready for owner review. Find its PR with
+  `gh pr list --head feature/accounts-and-sessions --state open`; it targets
+  `feature/persistence-integration`. Stop for that review. Do not merge it or
+  start PR 3 without owner direction after merge/closure.
+- No changes to main, no AWS requests/deployment, and no Canvas submission in
+  this PR. PRs #3–#10 and #11 belong to the completed previous integration.
+  PRs #1/#2 were abandoned. Do not resume those workflows.
 
 ## Restart procedure
 
-1. Inspect `git status --short --branch` and preserve all local changes. Read any
-   applicable AGENTS.md instructions. Do not reset, clean, or overwrite work.
-2. Run `git fetch origin`, then use `gh pr view 12` and
-   `gh pr list --state open` to check current state and requested revisions.
-   On a clean checkout, use `gh pr checkout 12` if it is still open and this is
-   the next eligible task. Do not resurrect its topic branch if it has merged.
-3. If PR #12 is open, address actual review requests or finish its deferred
-   foundation verification as appropriate, and then stop for owner review. Do not
-   start PR 2 or merge PR #12 just because a new session has started. If no work
-   is requested or eligible, report that it is waiting for review.
-4. Restore local dependencies with `npm ci` and run the local checks below when
-   rebuilding/validating on the destination. Do not rely on `/tmp` from the source
-   machine; it is not transferred by Git.
-5. For AWS continuation, first verify existing CLI authentication and target
-   resources using the procedure below. Record actual outcomes and dates. Do not
-   count historical deployment evidence as verification of the new adapters.
-6. Once PR #12 is merged with owner authorization and next-task direction is
-   clear, fetch the updated integration branch and create a fresh
-   `feature/accounts-and-sessions` topic branch from it for PR 2.
+1. Inspect `git status --short --branch`; preserve local changes and read any
+   applicable AGENTS.md. Do not reset, clean, or overwrite work.
+2. Fetch origin and inspect open PRs with `gh`. Read the account/session PR's
+   actual reviews/comments. If it remains open, address requested revisions
+   only, then stop for owner review. Do not treat a new session as permission to
+   merge or start PR 3.
+3. Restore dependencies with `npm ci`, build shared code, then run relevant
+   checks. Temporary tooling under `/tmp` is disposable and not transferred
+   between machines. Do not repeat checks merely to pad work.
+4. Once the account/session PR is merged with owner authorization and next-task
+   direction is clear, fetch the updated integration branch and create a fresh
+   `feature/persistent-follows` branch from it. Never stack topic branches.
 
-## Review, implementation, and attribution rules
+## Implemented and remaining
 
-- One PR at a time. All persistence topic PRs target
-  `feature/persistence-integration`. Create each fresh topic branch from the
-  updated integration branch after the previous PR is merged or closed with
-  clear owner direction. No stacked branches.
-- Use GitHub CLI (`gh`) for PR management. Stop after opening/updating a PR for
-  owner review. Never merge without explicit authorization.
-- Keep main unchanged until persistence is complete and the owner authorizes
-  the eventual final integration merge. Do not submit to Canvas.
-- Use meaningful incremental conventional commits (`feat:`, `fix:`, `test:`,
-  `refactor:`, `docs:`, `chore:`). Messages describe project behavior, never course,
-  rubric, milestone, or specification steps. Use actual dates; do not manufacture
-  a multi-day history or pad commits. Follow the approved schedule/review gates.
-- Do not rewrite pushed history or force-push without explicit permission.
-- Every created/modified TypeScript file starts with
-  `// AI-assisted: see AI-ATTRIBUTION.md`, including tests and scripts.
-- Append accurately dated attribution for every commit: list every changed,
-  created, or deleted file, `Tool: OpenAI Codex`, a concrete `Task`, and
-  `Review: TODO`. Include non-TypeScript files and AI-ATTRIBUTION.md itself.
-  Preserve completed owner review entries verbatim; never claim human review.
-- Use Jest and @typestrong/ts-mockito. Mock isolated collaborators and use real
-  domain objects for serialization/behavior. Do not add another test runner.
-- Keep this handoff current in each PR. Do not spawn subagents unless requested.
+PR #12 delivered database-agnostic DAO contracts and Abstract Factory, DynamoDB
+adapters, S3 image validation/uploads, retained tables/bucket, inverse follow
+index, TTL, opaque scoped cursors, stable timeline identities, conditional writes,
+transactional relationship counts, and bounded idempotent feed-batch retries.
+It did not switch services or deploy storage.
 
-## Implemented in PR #12
+The account/session PR now implements:
 
-Six database-agnostic DAO interfaces plus abstract DAOFactory, server-only
-credential/session records, and adapter-neutral errors. Concrete DynamoDB adapters
-support conditional user creation, strongly consistent session reads, monotonic
-refresh without resurrection, logout deletion, atomic relationship/count changes,
-inverse-index relationship pages, ordered status identities, scoped opaque
-cursors, conditional story writes, and idempotent feed batches with bounded
-unprocessed-item retries. S3 supports MIME/signature/size checks, generated keys,
-public image URLs, and compensating cleanup. AwsDAOFactory reuses SDK clients.
+- Real registration with bcryptjs cost 12, salted hashes, conditional alias
+  uniqueness, stored public profiles/photos and zero counters. Passwords are
+  limited to 72 UTF-8 bytes to prevent truncation; aliases to 100 bytes.
+- Encoded/decoded image size limits (2 MiB), extension/MIME/signature checks,
+  server-generated S3 keys, safe compensating cleanup and documented ambiguous
+  write/orphan limits. A committed account/photo survives session failure, with
+  an actionable message to retry login.
+- Real login and public profile lookup with no dummy-credential fallback.
+- Cryptographically random server tokens stored only as SHA-256 digests,
+  server-side inactivity expiry (configurable default 30 minutes), conditional
+  sliding refresh, and logout deletion. TTL is cleanup, never authorization.
+- Shared factory selection at Lambda composition; services depend on abstractions.
+  Every authenticated route validates a stored session. Private feed reads,
+  post authors and is-follower actors must match its owner. Client timestamps
+  do not control identity or expiry.
+- Expected 400/401/403/409 and masked unexpected 500 responses with JSON/CORS;
+  client ApiError preserves safe messages and HTTP status. Missing/malformed
+  token DTO fields remain 400; unknown/expired/revoked stored sessions return 401.
+- SAM session timeout parameter, documented response codes, and registration's
+  narrowly scoped user read for duplicate-write reconciliation.
 
-SAM defines five retained tables, an inverse follow index, session TTL, a retained
-image bucket, environment variables, and per-feature IAM. Public GET is limited to
-`image/*`; ACLs are disabled. Capacity is 1 RCU/1 WCU for each table and the index
-(6 of each total before other account resources). The source template exceeds
-CloudFormation's inline size limit; use packaged deployment through S3.
+**Follow/status services still use FakeData after authorization.** Their counts,
+relationships, stories, feeds and posts are not persistent. A new account's
+stored timeline is empty, but temporary status endpoints still return dummy
+pages until PR 4. No full persistent-app, durability, scalability, or deployed
+verification claim is justified. Partial fanout recovery and follow-time
+semantics remain PR 4 work. Session validation is not transactionally coupled to
+feature actions; an already authorized operation may finish after logout.
 
-**Services and handlers are not wired to these adapters yet.** The current runtime
-still uses FakeData. Authoritative service authorization, bcrypt password hashing,
-real registration/login/logout, relationship service persistence, API cursor/ID
-changes, and posting/fanout orchestration are subsequent planned PRs. In
-particular, multi-batch fanout is not atomic; durable recovery and follow-time
-semantics still need implementation. Do not call this a completed persistent app.
+Next after review: PR 3 persistent follows/counts; then PR 4 stored stories and
+precomputed feeds; then PR 5 deployed lifecycle tests, isolated demo setup,
+deployment and full-system verification. Preserve presenter signatures and DTO
+separation. Services must never instantiate concrete DAOs. No old-post backfill
+on follow; previously delivered posts survive unfollow. Stable IDs/cursors must
+handle equal timestamps. Large-scale queues/performance remain deferred.
 
-## Verification completed on the source machine
-
-November 18, 2026:
+## Local verification (November 18, 2026)
 
 - Shared, server, and web production builds pass.
-- Server: 148 tests in 11 suites, including 38 new storage adapter tests.
-- Web: 67 tests in eight suites. Existing CommonJS/large-chunk warnings remain.
-- Factory separately bundles for Node 22 and imports without AWS configuration.
-- cfn-lint 1.60.1: zero findings.
-- SAM CLI 1.173.0: local validation and build pass for all fourteen functions.
-  Optional metadata writes under the read-only home emitted nonfatal warnings;
-  artifacts were written to `/tmp`. Bundles already contain dependencies, so SAM's
-  missing-package.json copy notices were expected.
-- No AWS resource inspection, credentials setup, change set, deployment, or live
-  adapter/integration test was performed in that session.
+- Server: **233 tests in 13 suites**; web: **72 tests in eight suites**.
+  Jest and @typestrong/ts-mockito cover account lifecycle, failure compensation,
+  session boundaries/activity/logout, every authenticated route, forged actors,
+  private feeds, DTO privacy, error/CORS contracts and client messages/status.
+- cfn-lint 1.60.1: zero findings. SAM CLI 1.173.0 builds all fourteen functions.
+  Missing-package.json notices are expected: esbuild bundles dependencies.
+- Scoped AWS managed Guard checks against an offline SAM transform: **13 pass,
+  14 skip, five fail**, identical to the integration baseline transformed the
+  same way. Existing failures concern concurrency, DLQs, VPC configuration,
+  stage logging and inline policies. This is not a compliance pass. See
+  docs/ACCOUNTS-AND-SESSIONS.md for exact scope, registry revision and local
+  placeholder artifact URI limitations.
+- Existing web CommonJS/large-chunk warnings remain. bcryptjs 3.0.3 includes its
+  TypeScript declarations; @types/bcryptjs 3.0.0 is a deprecated stub and was
+  deliberately not added.
+- No live resource inspection, credentials setup, change set, deployment,
+  browser check or deployed test was performed. Historical deployment evidence
+  is not evidence for the new runtime. Existing deployed suites still assert
+  dummy accounts/counts/statuses and must be updated in PR 5.
 
 From the repository root:
 
@@ -132,29 +116,29 @@ npm test --workspace tweeter-server
 npm run build --workspace tweeter-web
 npm test --workspace tweeter-web -- --runInBand
 cfn-lint tweeter-server/template.json
-sam validate --lint --region us-east-1 --template-file tweeter-server/template.json
 sam build --template-file tweeter-server/template.json
 ```
 
-If tools need restoration, keep SAM and standalone cfn-lint in separate virtual
-environments because SAM pins an older cfn-lint. Old temporary paths were
-`/tmp/tweeter-storage-lint`, `/tmp/tweeter-storage-sam`, and
-`/tmp/tweeter-storage-sam-build`; they are disposable, not portable dependencies.
-`SAM_CLI_TELEMETRY=0` can disable telemetry. Do not repeat tests merely to pad work.
+This machine restored pinned lint/SAM tools through temporary uvx caches:
+`/tmp/tweeter-uv-cache`, `/tmp/tweeter-sam-cache`; SAM output is
+`/tmp/tweeter-accounts-sam-build`. Guard bindings/rules/results are under
+`/tmp/tweeter-guard-cache` and `/tmp/tweeter-accounts-*`. Keep lint and SAM
+independent because SAM pins an older lint version. `SAM_CLI_TELEMETRY=0` disables
+SAM telemetry. None of these temporary paths is a repository dependency.
 
-## AWS continuation on the authenticated machine
+## AWS continuation
 
-The following is the last recorded deployment context, not a fresh inspection:
+The owner reports existing AWS CLI authentication on this machine. The earlier
+deferral was an environment limitation, not a prohibition. Use existing auth;
+do not copy/create credentials or dump secrets. Before eligible live checks,
+verify identity, region and resources. The following is historical context,
+not a fresh inspection:
 
-- AWS account: `697589240884`; region: `us-east-1`; profile: `default`.
-- Active development stack: `tweeter-users-dev`.
-- API base URL: `https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev`.
-- Fourteen routes: four user, seven follow, three status. See `docs/api/README.md`
-  and the embedded Swagger in `tweeter-server/template.json`.
-- Old failed stack `tweeter-user-api-dev` rolled back. Do not delete it or other
-  resources as unsolicited cleanup. SAM previously created an artifact bucket.
-
-Start with read-only checks using the machine's existing authentication:
+- Account `697589240884`, region `us-east-1`, profile `default`.
+- Active stack `tweeter-users-dev`; old failed `tweeter-user-api-dev` is not
+  authorized for deletion or unsolicited cleanup.
+- API: `https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev`.
+- Fourteen routes documented in docs/api/README.md and the source SAM template.
 
 ```sh
 aws sts get-caller-identity --profile default
@@ -163,59 +147,48 @@ aws cloudformation describe-stacks --stack-name tweeter-users-dev --region us-ea
 aws cloudformation list-stack-resources --stack-name tweeter-users-dev --region us-east-1 --profile default
 ```
 
-If the destination uses another profile or SSO setup, use that existing setup and
-verify the account before making changes. Do not dump credential files or secret
-settings. Check account/bucket public-access restrictions, current table capacity,
-and stack state before deployment; do not weaken account-wide restrictions just
-to make public image access work. Reuse the existing stack and review the packaged
-change set, particularly any replacements/retained resources. A handoff restart
-is not permission to merge the pending PR or bypass its review gate.
+Use another existing profile/SSO setup if appropriate, and verify the account
+before changes. Check table capacity, stack state and bucket/account public-read
+constraints; do not weaken account-wide restrictions for profile images. Storage
+remains 1 RCU/1 WCU per table/index (6 of each total), with retained resources.
+The 78,570-byte source template needs packaged deployment through S3, never an
+inline CloudFormation request. Reuse the existing stack, review change sets for
+replacements/retention, and follow the approved PR 5 deployment scope.
 
-Remaining AWS verification for the foundation: real conditional writes and
-transactions, inverse-index pagination/propagation, session refresh/delete races,
-TTL configuration, scoped IAM under actual Lambda roles, and S3 upload/public GET/
-cleanup. Use uniquely named, explicitly scoped test records; do not reset shared
-tables or delete unrelated data. Preserve the same status identity when checking
-retry behavior. Record evidence in docs and attribution on the current eligible PR.
-Deployment commands/configuration are in `tweeter-server/README.md` and
-`tweeter-server/samconfig.toml`; neither live deployment nor end-to-end persistence
-has been verified yet. The approved plan places full deployment/end-to-end
-verification in PR 5; do not switch the runtime early to compensate for unwired
-services in PR #12.
+Deferred live evidence: conditional writes/transactions, inverse-index paging
+and propagation, TTL, real session refresh/delete races, actual Lambda IAM,
+S3 upload/public GET/cleanup, and the full account/follow/post/client lifecycle.
+Use uniquely scoped records and preserve status identity on retries. Never reset
+shared tables or delete unrelated data. Record dates, actual results, and limits.
+Existing deployed Jest tests and Swagger export remain historical until PR 5.
+Preserve completed owner browser notes in docs/VERIFICATION.md.
 
-Existing deployed Jest suites still assert dummy users/counts/status lists.
-They are historical API regressions, not persistence tests, and must be updated
-in PR 5 before asserting live persistence. Previous results were 29 deployed tests
-in two suites. The owner recorded prior browser verification in
-`docs/VERIFICATION.md`; preserve those notes and add new dated evidence separately.
+On a fresh clone, ignored tweeter-web/.env.local may be absent. Copy .env.example
+and set VITE_API_URL to the verified stack output; restart Vite/rebuild. Never
+put AWS credentials in frontend settings. Public API stages have briefly returned
+403 after deployments; verify actual public URLs after stack completion.
 
-On a fresh clone, ignored `tweeter-web/.env.local` is absent. Copy `.env.example`
-and set VITE_API_URL to the verified stack output; restart Vite/rebuild after
-changes. Never put AWS credentials in frontend configuration. A deployed stage
-previously briefly returned 403 after updates, so verify public URLs after stack
-completion rather than relying only on API Gateway test invocations.
+## Review and attribution rules
 
-## Remaining plan and references
+One PR at a time, targeting `feature/persistence-integration`. Use `gh` for PR
+management. Stop for owner review; never merge, force-push, rewrite pushed history
+or submit to Canvas without explicit authorization. Keep main unchanged until
+persistence is complete and the final integration merge is owner-authorized.
 
-After PR #12, continue sequentially with accounts/sessions/authorization (PR 2),
-persistent follows/counts (PR 3), stored stories/precomputed feeds (PR 4), and
-updated deployed tests/demo setup/deployment/documentation (PR 5). The complete
-approved boundaries, planned commits, design principles, and sources are in
-`docs/PERSISTENCE-PLAN.md`. Do not skip the review gate between PRs.
+Use meaningful incremental conventional commits with actual dates and behavior
+based descriptions, never course/rubric/milestone steps or padded history. Every
+created/modified TypeScript file starts with
+`// AI-assisted: see AI-ATTRIBUTION.md`. Append attribution for **each commit**,
+listing every affected file including attribution itself, Tool: OpenAI Codex,
+a concrete Task and Review: TODO. Preserve completed owner reviews verbatim.
+Use Jest and ts-mockito, real domain objects for serialization, and injected
+collaborators. Update this handoff in each PR. Do not spawn subagents unless asked.
 
-Retain database-agnostic interfaces and Abstract Factory; services must never
-instantiate concrete DAOs. Preserve presenter signatures and DTO separation.
-Sessions expire after inactivity (planned configurable default 30 minutes), with
-server-side expiry checks independent of DynamoDB TTL. Derive actors from sessions.
-Feed contents are precomputed: no old-post backfill on follow, and already delivered
-posts survive unfollow. Stable IDs/cursors must handle equal timestamps. Large-scale
-queue/performance work is deferred to the later scalability phase.
-
-Current requirements: https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/milestone-4a/milestone-4a.md
+References and approved commit boundaries: docs/PERSISTENCE-PLAN.md.
+Requirements: https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/milestone-4a/milestone-4a.md
 FAQ: https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/milestone-4a/milestone-4-faq.md
-Project behavior: https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/project-overview/tweeter.md
+Behavior: https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/project-overview/tweeter.md
 
-Existing artifact regeneration: `python3 scripts/package-source.py` creates the
-ignored source ZIP/manifest; `docs/diagrams/` contains editable PlantUML and PDF
-regeneration instructions. Regenerate deliverables after relevant final changes;
-no submission has been authorized.
+`python3 scripts/package-source.py` regenerates ignored source ZIP/manifest;
+`docs/diagrams/` has editable PlantUML/PDF instructions. Regenerate deliverables
+after relevant final changes; no submission is authorized.

@@ -47,3 +47,16 @@ To export a newer deployed version, use API Gateway's stage export with Swagger
 and API Gateway extensions, or the GetExport API with `exportType: swagger`,
 `accepts: application/json`, and `parameters: { extensions: apigateway }`.
 Recheck all fourteen POST descriptions, integration definitions, and responses.
+
+## Pending account/session contract (local source, November 18, 2026)
+
+The deployed export and dummy behavior described above have not been updated by
+this PR. Current source in `tweeter-server/template.json` adds persistent login,
+registration/photos, logout revocation, and server-side sliding expiry. All other
+routes validate stored sessions. Expected authentication/authorization/conflict
+failures are 401/403/409 with JSON/CORS; malformed token DTOs remain 400. Feed
+reads and post/is-follower actor aliases must match the session owner. Follow
+and timeline results still use FakeData. See
+[account/session documentation](../ACCOUNTS-AND-SESSIONS.md) for limits, error
+messages, recovery behavior, and local verification. Regenerate the deployed
+export only after the final persistence deployment.

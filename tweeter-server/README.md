@@ -1,15 +1,15 @@
 # Tweeter API
 
-The [persistent storage foundation](../docs/PERSISTENCE-STORAGE.md) adds offline-tested
-DynamoDB/S3 adapters and SAM resources. They are not yet connected to services or
-deployed. The initial source environment deferred AWS checks. The owner reports
-existing CLI authentication on the takeover machine; follow DEVELOPMENT-HANDOFF.md
-for identity/resource checks, deferred verification, and the current PR review gate.
+The [account/session implementation](../docs/ACCOUNTS-AND-SESSIONS.md) wires real
+accounts, password hashing, profile photos, session expiry, and authorization to
+the [storage foundation](../docs/PERSISTENCE-STORAGE.md). Relationships and
+timelines still use temporary FakeData. These changes are locally verified and
+have not been deployed. Follow DEVELOPMENT-HANDOFF.md for the current PR gate.
 
 Build shared code, then server bundles from the repository root:
 
 ```sh
-npm install
+npm ci
 npm run build --workspace tweeter-shared
 npm run build --workspace tweeter-server
 cd tweeter-server
@@ -18,7 +18,7 @@ sam build --template-file template.json
 sam deploy --template-file .aws-sam/build/template.yaml --config-file "$PWD/samconfig.toml"
 ```
 
-SAM uses the default AWS profile in us-east-1 and creates the isolated `tweeter-users-dev` stack. Review the change set before deployment. Lambda bundles include shared runtime dependencies without a separately maintained layer. These public development endpoints use dummy authentication and do not persist users or sessions.
+SAM uses the default AWS profile in us-east-1 and updates the existing `tweeter-users-dev` development stack. Review the change set before deployment. Lambda bundles include shared runtime dependencies without a separately maintained layer. The current source persists accounts/sessions and requires real session authorization; deployment is deferred to the final persistence verification PR.
 
 Copy `tweeter-web/.env.example` to `tweeter-web/.env.local` and set VITE_API_URL to the stack's ApiUrl output. Restart Vite after changing it. Never put AWS credentials in frontend configuration.
 
@@ -33,7 +33,7 @@ npm run build --workspace tweeter-shared
 npm test --workspace tweeter-server
 ```
 
-Jest uses ts-jest with tsconfig.test.json and a Node environment. The handler suites use @typestrong/ts-mockito to stub UserService and FollowService and verify delegation, DTO conversion, validation, and error responses. Separate suites check the real dummy service and domain serialization. These tests run locally without AWS credentials or a deployed API.
+Jest uses ts-jest with tsconfig.test.json and a Node environment. The handler suites use @typestrong/ts-mockito to stub UserService and FollowService and verify delegation, DTO conversion, validation, and error responses. Separate suites check account/session lifecycle and failure handling, authorization through real services/handlers, remaining dummy feature behavior, adapters, and domain serialization. These tests run locally without AWS credentials or a deployed API.
 
 The production build still compiles only src; it does not emit or bundle test files. Run `npm run build --workspace tweeter-server` separately to verify production compilation and Lambda bundling.
 
@@ -63,12 +63,13 @@ first and followee count second in the client tuple, using one HTTP request.
 
 FakeData returns random boolean follower status and random counts from 1 to 10.
 Follow/unfollow do not persist relationships, so subsequent status/count requests
-need not agree with earlier ones. Tokens are validated for shape; this development
-API does not verify real sessions.
+need not agree with earlier ones. Every operation validates and refreshes a stored
+session. The is-follower actor must match that session; mismatches return 403.
 
 Malformed bodies, tokens, users, page sizes, and cursors return HTTP 400 with
 `{ success: false, message }`. Unexpected service failures return HTTP 500 with a
-generic message. Successful responses return HTTP 200. Lambda responses include
+generic message. Expected authentication, authorization, and conflict failures return
+401, 403, and 409 respectively. Successful responses return HTTP 200. Lambda responses include
 CORS on success and errors; SAM supplies OPTIONS and gateway-error CORS responses.
 
 ## Follow API validation (November 16, 2026)
@@ -113,7 +114,7 @@ between sessions. They are not project dependencies or submission files.
 
 ## Status endpoints
 
-Status operations follow the same POST, JSON-body token and 200/400/500/CORS
+Status operations follow the same POST, JSON-body token and HTTP/CORS
 conventions described above. A status DTO contains `post` (nonblank string),
 `user` (user DTO) and `timestamp` (finite number, including zero). The complete
 status DTO is used as the cursor; generated post segments and private domain
@@ -127,11 +128,12 @@ objects, including formatted dates, parsed links, mentions and newline segments.
 | `/status/post` | `newStatus` (status DTO) | No additional fields |
 
 Start with `lastItem: null`, then send the last returned status as the next
-cursor. Both lists preserve the existing unfiltered FakeData behavior: `userAlias`
-is accepted and forwarded but does not filter dummy statuses. Unknown cursors
+cursor. Both lists still return temporary FakeData statuses. Feed requests must
+use the session owner's alias; story reads may target other aliases. Unknown cursors
 restart at the beginning. Posting acknowledges the supplied status without
 persisting it, so a successful post does not insert an item into subsequent
-feed/story pages. Dummy authentication remains unchanged.
+feed/story pages. All three operations require active stored sessions; feed reads
+and post authors must match the session owner.
 
 All fourteen client service operations now call ServerFacade and
 ClientCommunicator; no client source uses FakeData or artificial service delays.
@@ -172,3 +174,7 @@ rehydration, generated segments and HTTP errors.
   CORS and OPTIONS for all three routes. The existing user/follow live runner
   also passed again after the status update. These are temporary smoke checks,
   separate from the scheduled deployed Jest integration suite.
+
+Current account/session verification and failure semantics are recorded in
+[ACCOUNTS-AND-SESSIONS.md](../docs/ACCOUNTS-AND-SESSIONS.md). The November 16
+validation sections above are historical deployment records.

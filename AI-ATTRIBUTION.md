@@ -213,3 +213,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Replace dummy accounts with bcryptjs credential verification, atomic registration and validated photos, recoverable sign-in failures, and conservative compensation for duplicate/ambiguous writes. Wire a shared AWS DAO factory at all fourteen Lambda entry points; authorize every authenticated operation, reject forged actors and private-feed access, preserve client HTTP status/messages, and add service/handler/client regressions. Verify all workspace builds, 233 server tests and 72 web tests. No live AWS requests or deployment.
 - Review: TODO
+
+## 2026-11-18: DEVELOPMENT-HANDOFF.md, docs/ACCOUNTS-AND-SESSIONS.md, docs/PERSISTENCE-STORAGE.md, docs/api/README.md, tweeter-server/README.md, tweeter-server/template.json, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add the configurable SAM inactivity timeout, document expected account/authorization response codes, and grant registration only the additional user read needed for conflict reconciliation. Refresh the handoff, runtime/storage/API documentation, recovery limits, and review gates after confirming PR #12 merged. Verify zero cfn-lint 1.60.1 findings, SAM 1.173.0 basic validation and fourteen-function build, and offline managed Guard results identical to the integration baseline (13 pass, 14 skip, five fail). Record scope, tool revisions, historical deployed evidence, and deferred live verification accurately; no AWS resource changes or deployment.
+- Review: TODO
