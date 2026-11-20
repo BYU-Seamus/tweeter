@@ -1,7 +1,7 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
   "Transform": "AWS::Serverless-2016-10-31",
-  "Description": "Tweeter development API with persistent accounts and sliding sessions; relationships and timelines still use temporary fake data.",
+  "Description": "Tweeter development API with persistent accounts, sliding sessions, follow relationships and counts; timelines still use temporary fake data.",
   "Globals": {
     "Function": {
       "Runtime": "nodejs22.x",
@@ -234,7 +234,7 @@
             },
             "/follow/followers": {
               "post": {
-                "description": "Require an active session. Return followers after lastUser, omitting userAlias; null starts the first page.",
+                "description": "Require an active session; query stored followers through the inverse index and hydrate public profiles. Continue after lastUser alias; list propagation is eventual.",
                 "consumes": [
                   "application/json"
                 ],
@@ -268,6 +268,12 @@
                   },
                   "409": {
                     "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Requested account does not exist",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -292,7 +298,7 @@
             },
             "/follow/followees": {
               "post": {
-                "description": "Require an active session. Return followees after lastUser, omitting userAlias; null starts the first page.",
+                "description": "Require an active session; query stored followees consistently and hydrate public profiles. Continue after lastUser alias.",
                 "consumes": [
                   "application/json"
                 ],
@@ -326,6 +332,12 @@
                   },
                   "409": {
                     "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Requested account does not exist",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -350,7 +362,7 @@
             },
             "/follow/is-follower": {
               "post": {
-                "description": "Require an active session matching user; return temporary random follower status.",
+                "description": "Require an active session matching user; read whether that account follows selectedUser from the stored directional edge.",
                 "consumes": [
                   "application/json"
                 ],
@@ -408,7 +420,7 @@
             },
             "/follow/follower-count": {
               "post": {
-                "description": "Require an active session. Return the selected user follower count (random dummy count from 1 to 10).",
+                "description": "Require an active session and read the selected account's stored follower count, including zero. Return 404 for a missing account.",
                 "consumes": [
                   "application/json"
                 ],
@@ -442,6 +454,12 @@
                   },
                   "409": {
                     "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Requested account does not exist",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -466,7 +484,7 @@
             },
             "/follow/followee-count": {
               "post": {
-                "description": "Require an active session. Return the selected user followee count (random dummy count from 1 to 10).",
+                "description": "Require an active session and read the selected account's stored followee count, including zero. Return 404 for a missing account.",
                 "consumes": [
                   "application/json"
                 ],
@@ -500,6 +518,12 @@
                   },
                   "409": {
                     "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Requested account does not exist",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -524,7 +548,7 @@
             },
             "/follow/follow": {
               "post": {
-                "description": "Require an active session. Follow user and return the selected user follower and followee counts; no relationship is persisted.",
+                "description": "Follow the target as the session owner, atomically updating the edge and both counts. Reject self-follow with 400, missing users with 404, duplicates/conflicts with 409. Return the target's fresh follower and followee counts.",
                 "consumes": [
                   "application/json"
                 ],
@@ -558,6 +582,12 @@
                   },
                   "409": {
                     "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Requested account does not exist",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -582,7 +612,7 @@
             },
             "/follow/unfollow": {
               "post": {
-                "description": "Require an active session. Unfollow user and return the selected user follower and followee counts; no relationship is persisted.",
+                "description": "Unfollow the target as the session owner, atomically removing the edge and decrementing both counts. Reject self-unfollow with 400, missing users with 404, absent edges/conflicts with 409. Return the target's fresh counts.",
                 "consumes": [
                   "application/json"
                 ],
@@ -616,6 +646,12 @@
                   },
                   "409": {
                     "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Requested account does not exist",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -871,11 +907,13 @@
                 },
                 "pageSize": {
                   "type": "integer",
-                  "minimum": 1
+                  "minimum": 1,
+                  "maximum": 100
                 },
                 "lastUser": {
                   "$ref": "#/definitions/UserDto",
-                  "x-nullable": true
+                  "x-nullable": true,
+                  "description": "Continue after this user alias within userAlias and this list direction; null starts at the beginning. Other profile fields do not affect the position."
                 }
               }
             },
@@ -1389,10 +1427,11 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Require an active session. Return followers after lastUser, omitting userAlias; null starts the first page.",
+          "why": "Require an active session; query stored followers through the inverse index and hydrate public profiles. Continue after lastUser alias; list propagation is eventual.",
           "must": [
             "Delegate to the server FollowService; return JSON with CORS headers.",
-            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Keep continuation scoped to the requested owner and direction; return only hydrated public profiles."
           ]
         }
       },
@@ -1496,10 +1535,11 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Require an active session. Return followees after lastUser, omitting userAlias; null starts the first page.",
+          "why": "Require an active session; query stored followees consistently and hydrate public profiles. Continue after lastUser alias.",
           "must": [
             "Delegate to the server FollowService; return JSON with CORS headers.",
-            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Keep continuation scoped to the requested owner and direction; return only hydrated public profiles."
           ]
         }
       },
@@ -1603,7 +1643,7 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Require an active session matching user; return temporary random follower status.",
+          "why": "Require an active session matching user; read whether that account follows selectedUser from the stored directional edge.",
           "must": [
             "Delegate to the server FollowService; return JSON with CORS headers.",
             "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
@@ -1679,7 +1719,7 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Require an active session. Return the selected user follower count (random dummy count from 1 to 10).",
+          "why": "Require an active session and read the selected account's stored follower count, including zero. Return 404 for a missing account.",
           "must": [
             "Delegate to the server FollowService; return JSON with CORS headers.",
             "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
@@ -1755,7 +1795,7 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Require an active session. Return the selected user followee count (random dummy count from 1 to 10).",
+          "why": "Require an active session and read the selected account's stored followee count, including zero. Return 404 for a missing account.",
           "must": [
             "Delegate to the server FollowService; return JSON with CORS headers.",
             "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
@@ -1831,10 +1871,11 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Require an active session. Follow user and return the selected user follower and followee counts; no relationship is persisted.",
+          "why": "Follow the target as the session owner, atomically updating the edge and both counts. Reject self-follow with 400, missing users with 404, duplicates/conflicts with 409. Return the target's fresh follower and followee counts.",
           "must": [
             "Delegate to the server FollowService; return JSON with CORS headers.",
-            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Derive the follower from the session and change its edge plus both stored counts in one transaction."
           ]
         }
       },
@@ -1935,10 +1976,11 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Require an active session. Unfollow user and return the selected user follower and followee counts; no relationship is persisted.",
+          "why": "Unfollow the target as the session owner, atomically removing the edge and decrementing both counts. Reject self-unfollow with 400, missing users with 404, absent edges/conflicts with 409. Return the target's fresh counts.",
           "must": [
             "Delegate to the server FollowService; return JSON with CORS headers.",
-            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Derive the follower from the session and change its edge plus both stored counts in one transaction."
           ]
         }
       },

@@ -2,6 +2,8 @@
 
 Implemented locally November 18, 2026 on `feature/accounts-and-sessions` after
 PR #12 merged into `feature/persistence-integration`. This is persistence PR 2.
+This document records the account/session PR scope; follow persistence is now
+implemented locally in [PERSISTENT-FOLLOWS.md](PERSISTENT-FOLLOWS.md).
 No AWS resource inspection, change set, deployment, or live test was performed
 for this PR. The deployed API export remains historical.
 

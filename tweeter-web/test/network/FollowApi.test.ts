@@ -105,8 +105,8 @@ describe("follow API transport", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it.each([400, 500])("propagates HTTP %s errors to callers", async (status) => {
+  it.each([400, 401, 403, 404, 409, 500])("propagates HTTP %s errors to callers", async (status) => {
     reply({ success: false, message: "request failed" }, status);
-    await expect(service.follow(authToken, user)).rejects.toThrow("request failed");
+    await expect(service.follow(authToken, user)).rejects.toMatchObject({ message: "request failed", statusCode: status });
   });
 });

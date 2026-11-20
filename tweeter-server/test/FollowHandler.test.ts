@@ -86,7 +86,7 @@ describe("FollowHandler", () => {
     ["follow", { ...userRequest, authToken: { token: "", timestamp: 123 } }],
     ["follow", { ...userRequest, authToken: { token: "x", timestamp: "123" } }],
     ["followers", { ...pageRequest, userAlias: " " }],
-    ...[0, -1, 1.5, "5", null, Number.MAX_SAFE_INTEGER + 1].map(pageSize => ["followers", { ...pageRequest, pageSize }] as [Operation, unknown]),
+    ...[0, -1, 101, 1.5, "5", null, Number.MAX_SAFE_INTEGER + 1].map(pageSize => ["followers", { ...pageRequest, pageSize }] as [Operation, unknown]),
     ["followees", { ...pageRequest, lastUser: undefined }],
     ["followees", { ...pageRequest, lastUser: {} }],
     ["followers", { ...pageRequest, lastUser: { ...Dto.user(user), imageUrl: 5 } }],

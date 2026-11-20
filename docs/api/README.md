@@ -56,7 +56,23 @@ registration/photos, logout revocation, and server-side sliding expiry. All othe
 routes validate stored sessions. Expected authentication/authorization/conflict
 failures are 401/403/409 with JSON/CORS; malformed token DTOs remain 400. Feed
 reads and post/is-follower actor aliases must match the session owner. Follow
-and timeline results still use FakeData. See
+and timeline results still used FakeData at the account/session PR boundary;
+current relationship behavior is described below. See
 [account/session documentation](../ACCOUNTS-AND-SESSIONS.md) for limits, error
 messages, recovery behavior, and local verification. Regenerate the deployed
 export only after the final persistence deployment.
+
+## Pending persistent follow contract (local source, November 20, 2026)
+
+All seven follow routes now use stored relationships/counts; endpoint shapes and
+presenter signatures are unchanged. Page sizes are 1–100, and lastUser's alias
+is the exact continuation position within the requested owner/direction, even
+after the prior edge is removed. Public profiles are hydrated from stored users.
+Followees/edge status/counts read consistently; follower lists use an eventually
+consistent inverse index. Self-relationships return 400; missing accounts on
+count/page/mutation operations return 404; duplicate/absent relationship changes
+return 409. Mutations derive actors from sessions and return the target's fresh
+follower and followee counts in the existing order. Only status results remain
+dummy. See [PERSISTENT-FOLLOWS.md](../PERSISTENT-FOLLOWS.md) for failure/retry and
+index-propagation limits. This source contract is not deployed; the Swagger
+export above remains historical until the final persistence deployment.

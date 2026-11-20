@@ -13,8 +13,8 @@ export function followHandler(operation: Operation, service: FollowService): API
     if (operation === "followers" || operation === "followees") {
       const alias = text(body, "userAlias");
       const pageSize = body.pageSize;
-      if (typeof pageSize !== "number" || !Number.isSafeInteger(pageSize) || pageSize <= 0) {
-        throw new BadRequest("pageSize must be a positive integer");
+      if (typeof pageSize !== "number" || !Number.isSafeInteger(pageSize) || pageSize <= 0 || pageSize > 100) {
+        throw new BadRequest("pageSize must be between 1 and 100");
       }
       const lastUser = body.lastUser === null ? null : user(body, "lastUser");
       const [users, hasMore] = operation === "followers"
