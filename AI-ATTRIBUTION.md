@@ -223,3 +223,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Extend the database-agnostic relationship page contract with an alias continuation position while retaining opaque cursor support. Map domain aliases to owner/direction-scoped DynamoDB keys, reject ambiguous/invalid continuations, and cover consistent edge reads, both list directions, self-unfollow rejection, and transaction counter guards with offline Jest/ts-mockito checks. No AWS resource calls or deployment.
 - Review: TODO
+
+## 2026-11-20: tweeter-server/src/handler/FollowHandler.ts, tweeter-server/src/handler/Services.ts, tweeter-server/src/service/FollowService.ts, tweeter-server/test/AuthorizationApi.test.ts, tweeter-server/test/FollowHandler.test.ts, tweeter-server/test/FollowPagination.test.ts, tweeter-server/test/FollowService.test.ts, tweeter-shared/src/model/net/FollowApi.ts, tweeter-web/test/network/FollowApi.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Replace every FollowService FakeData operation with authenticated DAO-backed relationships, stored counts/status, atomic mutation delegation, fresh target count tuples, missing-user/self/conflict handling, and ordered public-profile hydration. Preserve presenter signatures and JSON cursor shape; test more-than-ten-item pagination in both directions through real handlers/services/adapters, continuation after a removed profile/edge, authorization, races/failures, HTTP/CORS, and client error status propagation. Verify all workspace builds, 282 server tests in 14 suites, and 76 web tests in eight suites. Tests isolate collaborators; no live DynamoDB or AWS resource verification/deployment.
+- Review: TODO

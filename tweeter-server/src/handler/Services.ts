@@ -10,7 +10,7 @@ import { UserService } from "../service/UserService";
 export function createServices(factory: DAOFactory, clock: Clock = Date.now, timeoutMs = DEFAULT_SESSION_TIMEOUT_MS) {
   const authorization = new AuthorizationService(factory, clock, timeoutMs);
   return { user: new UserService(factory, authorization),
-    follow: new FollowService(authorization), status: new StatusService(authorization) };
+    follow: new FollowService(factory, authorization, clock), status: new StatusService(authorization) };
 }
 
 let services: ReturnType<typeof createServices> | undefined;

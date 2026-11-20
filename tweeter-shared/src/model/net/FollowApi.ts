@@ -4,7 +4,8 @@ import { AuthenticatedRequest, TweeterResponse } from "./UserApi";
 
 export interface UserPageRequest extends AuthenticatedRequest {
   userAlias: string;
-  pageSize: number;
+  pageSize: number; // integer, 1..100
+  /** Only the alias determines continuation; null starts this owner's list. */
   lastUser: UserDto | null;
 }
 export interface FollowUserRequest extends AuthenticatedRequest { user: UserDto; }
