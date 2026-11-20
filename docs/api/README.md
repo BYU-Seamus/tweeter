@@ -76,3 +76,19 @@ follower and followee counts in the existing order. Only status results remain
 dummy. See [PERSISTENT-FOLLOWS.md](../PERSISTENT-FOLLOWS.md) for failure/retry and
 index-propagation limits. This source contract is not deployed; the Swagger
 export above remains historical until the final persistence deployment.
+
+## Pending persistent timeline contract (local source, November 20, 2026)
+
+Status DTOs now include persisted `id`; later page requests must retain that ID
+in lastItem. Page sizes are 1–100, equal timestamps are ordered by the full ID,
+and reads use stored stories or the session owner's precomputed feed. Posting
+requires `requestId` (16–100 letters/digits/underscore/hyphen) alongside newStatus.
+The server chooses stored time/profile/identity, freezes verified followers,
+and checkpoints fanout. Reuse the same requestId/content after ambiguous failure;
+409 denotes a conflicting intent/audience, 503 pending capture/delivery or
+synchronous limits, and success denotes completed delivery. Oversized/malformed
+posts return 400, invalid sessions 401, forged authors/private feeds 403, and a
+missing posting author 404. All server FakeData behavior is now removed. See
+[PERSISTENT-TIMELINES.md](../PERSISTENT-TIMELINES.md) for partial visibility,
+recovery limits, and actual verification. The client/shared/server contract must
+be deployed together; the deployed Swagger export still describes the older API.

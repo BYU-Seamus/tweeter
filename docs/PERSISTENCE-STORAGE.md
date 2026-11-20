@@ -4,7 +4,9 @@ Status: storage adapters merged in PR #12; accounts/session wiring is implemente
 locally on `feature/accounts-and-sessions` (November 18, 2026). See
 [ACCOUNTS-AND-SESSIONS.md](ACCOUNTS-AND-SESSIONS.md) for the current runtime,
 verification, and failure behavior. [Persistent follows](PERSISTENT-FOLLOWS.md)
-are now wired locally (November 20); only status data still use FakeData.
+are now wired locally (November 20), as are [persistent timelines](PERSISTENT-TIMELINES.md).
+No server service uses FakeData. Authorized read-only AWS checks now confirm the
+expected account/stack, but persistence resources are not deployed.
 **No persistence changes have been deployed or live-tested against AWS.** The
 owner reports existing authentication on this machine; verify identity/resources
 before eligible live checks. See DEVELOPMENT-HANDOFF.md for the current PR gate.
@@ -33,7 +35,7 @@ are embedded in source; tests inject mocked clients and need no AWS setup.
 | SessionsTable | tokenDigest | Conditional create; consistent lookup; conditional activity refresh; delete |
 | FollowsTable | followerAlias / followeeAlias | Edge lookup; followees by follower; transactional edge/counter changes |
 | FolloweeIndex | followeeAlias / followerAlias | Followers by followee, eventually consistent |
-| StoriesTable | ownerAlias / statusKey | Conditional status writes; newest-first author pages |
+| StoriesTable | ownerAlias / statusKey | Ordered stories plus hidden !post# journals; transactional intent/story creation and monotonic progress |
 | FeedsTable | ownerAlias / statusKey | Idempotent delivery; newest-first recipient pages |
 | ProfileImageBucket | image/server-generated UUID.extension | Upload image; public GET; compensating delete |
 
@@ -57,7 +59,7 @@ also accepts a domain afterAlias continuation; only the adapter derives keys.
 See PERSISTENT-FOLLOWS.md for consistency, pagination and failure semantics.
 
 StoredStatus IDs have the form `0000000000001000#unique-suffix`: a 16-digit
-zero-padded millisecond timestamp plus a random suffix (the service will generate
+zero-padded millisecond timestamp plus a random suffix (the service generates
 UUIDs). An ID's timestamp is immutable. The same ID is the complete sort key,
 which distinguishes posts sharing a timestamp. Story retries allow identical
 content but reject a changed record at the same key. Timeline records store a
@@ -69,14 +71,15 @@ the exact evaluated key. Adapters reject malformed keys, extra fields, mismatche
 owners and wrong list directions. Cursors are continuation positions, not
 credentials; services must authorize requests independently. A non-null cursor
 means another query can continue, which can return an empty terminal page.
-Adapting these cursors/IDs into shared API contracts is part of the timeline PR.
+The timeline PR now carries exact status IDs through shared/domain DTOs while
+retaining opaque cursors at the DAO boundary.
 
 Feed delivery removes duplicate recipients, chunks writes at 25, and retries only
 unprocessed rows with bounded exponential backoff and jitter (six attempts per
 batch). Repeating the same status uses the same recipient/status keys. Exhaustion
 or an SDK error throws; callers must preserve the original status identity for
-retry. Fanout orchestration and durable recovery after a partially completed post
-remain work for the timeline PR. These adapters alone do not make a multi-batch
+retry. The timeline PR now orchestrates frozen-audience capture and durable progress
+for partially completed posts; see PERSISTENT-TIMELINES.md. These adapters alone do not make a multi-batch
 post atomic. No queue or scale/performance claim is made.
 
 ## Images, IAM and resource lifecycle
@@ -100,8 +103,8 @@ any preexisting resources elsewhere in the account). Autoscaling is not enabled.
 Tables and the image bucket use Retain for deletion/replacement. There is no
 reset/delete script. Policies grant only the storage operations needed by each
 feature Lambda; register alone can upload/delete profile images. The account/session
-runtime switch was reviewed separately; relationship wiring now has its own PR
-and timeline wiring follows later. No table or bucket names are hard-coded.
+runtime switch was reviewed separately; relationship and timeline wiring now
+have their own PRs. No table or bucket names are hard-coded.
 
 The larger SAM template exceeds CloudFormation's inline 51,200-byte limit. On a
 configured device, use SAM's packaged deployment path with its artifact bucket;
@@ -132,7 +135,7 @@ package.json notices are expected because esbuild has already bundled dependenci
 Tests use Jest and @typestrong/ts-mockito; they check generated requests,
 conditional failures, cursor isolation, and retry behavior, not live AWS semantics.
 
-Deferred until a configured device: real DynamoDB condition/transaction/index
+Deferred until the final persistence deployment/verification: real DynamoDB condition/transaction/index
 behavior, IAM enforcement, TTL setup, S3 upload/public URL/cleanup, account-level
 public access controls, CloudFormation change-set validation, deployment, and
 actual-client/live API verification. Existing deployed suites still expect dummy
@@ -145,3 +148,15 @@ because SAM pins an older cfn-lint). SAM artifacts are in
 `/tmp/tweeter-storage-sam-build`. These may disappear between sessions. Local
 SAM commands used `SAM_CLI_TELEMETRY=0` and `AWS_EC2_METADATA_DISABLED=true`;
 no AWS credentials were configured and no deployment was attempted.
+
+## Timeline wiring update (November 20, 2026)
+
+See [PERSISTENT-TIMELINES.md](PERSISTENT-TIMELINES.md) for exact status-ID
+continuation, durable posting intents, captured audience/version semantics,
+checkpoint retries, and current verification. Relationship transactions increment
+the target's inbound relationshipVersion; story/intent creation conditionally
+checks that version/count. Journals share StoriesTable and are excluded by a
+numeric sort-key range. This adds no table/capacity, but the posting role gains
+scoped journal reads/updates, strong edge reads, and an account condition check.
+The foundation sections above describe the original adapters; fanout orchestration
+and recovery are now implemented locally, with live semantics still pending.
