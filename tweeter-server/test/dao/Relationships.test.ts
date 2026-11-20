@@ -1,8 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { DynamoDBDocumentClient, QueryCommand, TransactWriteCommand } from "@aws-sdk/lib-dynamodb";
+import { DynamoDBDocumentClient, GetCommand, QueryCommand, TransactWriteCommand } from "@aws-sdk/lib-dynamodb";
 import { anything, capture, instance, mock, reset, verify, when } from "@typestrong/ts-mockito";
 import { DynamoFollowDAO } from "../../src/dao/aws/DynamoFollowDAO";
-import { ConflictError, StorageError } from "../../src/dao/Errors";
+import { ConflictError, InvalidStorageInputError, StorageError } from "../../src/dao/Errors";
 
 describe("relationship storage", () => {
   const client = mock(DynamoDBDocumentClient);
@@ -19,10 +19,12 @@ describe("relationship storage", () => {
     expect(writes[1].Update?.ExpressionAttributeNames).toEqual({ "#count": "followeeCount" });
     expect(writes[2].Update?.Key).toEqual({ alias: "@b" });
     expect(writes[2].Update?.ExpressionAttributeNames).toEqual({ "#count": "followerCount" });
+    expect(writes.slice(1).map(write => write.Update?.ConditionExpression)).toEqual(["attribute_exists(alias)", "attribute_exists(alias)"]);
     await dao.unfollow("@a", "@b");
     const removed = (capture(client.send).last()[0] as TransactWriteCommand).input.TransactItems!;
     expect(removed[0].Delete?.ConditionExpression).toBe("attribute_exists(followerAlias)");
     expect(removed[1].Update?.ConditionExpression).toContain("#count >= :one");
+    expect(removed[2].Update?.ConditionExpression).toContain("#count >= :one");
     expect(removed[2].Update?.ExpressionAttributeValues?.[":delta"]).toBe(-1);
   });
 
@@ -67,4 +69,41 @@ describe("relationship storage", () => {
     expect(query.ConsistentRead).toBe(true);
     expect(query.ExpressionAttributeNames).toEqual({ "#owner": "followerAlias" });
   });
+
+  it("reads a directional edge consistently, including a missing relationship", async () => {
+    const edge = { followerAlias: "@a", followeeAlias: "@b", createdAt: 1 };
+    when(client.send(anything())).thenResolve({ $metadata: {}, Item: edge }).thenResolve({ $metadata: {} });
+    expect(await dao.get("@a", "@b")).toEqual(edge);
+    const command = capture(client.send).last()[0] as GetCommand;
+    expect(command.input).toEqual({ TableName: "follows", Key: { followerAlias: "@a", followeeAlias: "@b" }, ConsistentRead: true });
+    expect(await dao.get("@b", "@a")).toBeNull();
+  });
+
+  it("rejects self-unfollow before sending a transaction", async () => {
+    await expect(dao.unfollow("@a", "@a")).rejects.toBeInstanceOf(InvalidStorageInputError);
+    verify(client.send(anything())).never();
+  });
+
+  it.each(["followers", "followees"] as const)("%s derives the exact continuation key from the owner and other alias", async direction => {
+    when(client.send(anything())).thenResolve({ $metadata: {}, Items: [] });
+    expect(await dao[direction]("@owner", { limit: 5, afterAlias: "@last" })).toEqual({ items: [], cursor: null });
+    const query = (capture(client.send).last()[0] as QueryCommand).input;
+    expect(query.ExclusiveStartKey).toEqual(direction === "followers"
+      ? { followeeAlias: "@owner", followerAlias: "@last" }
+      : { followerAlias: "@owner", followeeAlias: "@last" });
+    expect(query.ConsistentRead).toBe(direction === "followees");
+    expect(query.FilterExpression).toBeUndefined();
+    expect(query.Limit).toBe(5);
+  });
+
+  it.each(["", " ", "x".repeat(101), 123])("rejects invalid alias continuation %s before querying", async afterAlias => {
+    await expect(dao.followers("@owner", { limit: 5, afterAlias: afterAlias as string })).rejects.toBeInstanceOf(InvalidStorageInputError);
+    verify(client.send(anything())).never();
+  });
+
+  it("rejects ambiguous alias and opaque continuation inputs", async () => {
+    await expect(dao.followers("@owner", { limit: 5, afterAlias: "@last", cursor: "cursor" })).rejects.toBeInstanceOf(InvalidStorageInputError);
+    verify(client.send(anything())).never();
+  });
+
 });

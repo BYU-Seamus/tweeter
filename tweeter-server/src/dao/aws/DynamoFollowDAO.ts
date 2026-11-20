@@ -1,8 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { DynamoDBDocumentClient, GetCommand, QueryCommand, TransactWriteCommand } from "@aws-sdk/lib-dynamodb";
 import { ConflictError, InvalidStorageInputError } from "../Errors";
-import { FollowDAO } from "../FollowDAO";
-import { FollowRecord, Page, PageRequest } from "../Records";
+import { FollowDAO, FollowPageRequest } from "../FollowDAO";
+import { FollowRecord, Page } from "../Records";
 import { storageCall } from "./DynamoErrors";
 import { decodeCursor, encodeCursor, pageLimit } from "./Pagination";
 
@@ -54,17 +54,25 @@ export class DynamoFollowDAO implements FollowDAO {
     })));
     return result.Item ? result.Item as FollowRecord : null;
   }
-  followers(alias: string, page: PageRequest): Promise<Page<FollowRecord>> {
+  followers(alias: string, page: FollowPageRequest): Promise<Page<FollowRecord>> {
     return this.query(alias, page, true);
   }
-  followees(alias: string, page: PageRequest): Promise<Page<FollowRecord>> {
+  followees(alias: string, page: FollowPageRequest): Promise<Page<FollowRecord>> {
     return this.query(alias, page, false);
   }
-  private async query(alias: string, page: PageRequest, inverse: boolean): Promise<Page<FollowRecord>> {
+  private async query(alias: string, page: FollowPageRequest, inverse: boolean): Promise<Page<FollowRecord>> {
     const limit = pageLimit(page);
     const partition = inverse ? "followeeAlias" : "followerAlias";
     const scope = `${inverse ? "followers" : "followees"}:${alias}`;
-    const key = decodeCursor(page.cursor, scope, ["followerAlias", "followeeAlias"], { [partition]: alias });
+    let key: Record<string, string> | undefined;
+    if (page.afterAlias != null) {
+      if (page.cursor != null || typeof page.afterAlias !== "string" || !page.afterAlias.trim() ||
+        Buffer.byteLength(page.afterAlias, "utf8") > 100) {
+        throw new InvalidStorageInputError("Invalid relationship continuation");
+      }
+      // The service supplies domain aliases; only this adapter knows storage keys.
+      key = { [partition]: alias, [inverse ? "followerAlias" : "followeeAlias"]: page.afterAlias };
+    } else key = decodeCursor(page.cursor, scope, ["followerAlias", "followeeAlias"], { [partition]: alias });
     const result = await storageCall(() => this.client.send(new QueryCommand({
       TableName: this.table, IndexName: inverse ? this.inverseIndex : undefined,
       KeyConditionExpression: "#owner = :alias", ExpressionAttributeNames: { "#owner": partition },

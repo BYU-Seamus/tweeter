@@ -218,3 +218,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Add the configurable SAM inactivity timeout, document expected account/authorization response codes, and grant registration only the additional user read needed for conflict reconciliation. Refresh the handoff, runtime/storage/API documentation, recovery limits, and review gates after confirming PR #12 merged. Verify zero cfn-lint 1.60.1 findings, SAM 1.173.0 basic validation and fourteen-function build, and offline managed Guard results identical to the integration baseline (13 pass, 14 skip, five fail). Record scope, tool revisions, historical deployed evidence, and deferred live verification accurately; no AWS resource changes or deployment.
 - Review: This was largely a docs commit. I had codex review the last few commits and update documentation on what we're using e.g. for sessions, how we're authorizing, etc. I also had codex go through our SAM deployment template to account for the new error codes as well as active/persistent session + data in our endpoint descriptions.
+
+## 2026-11-20: tweeter-server/src/dao/FollowDAO.ts, tweeter-server/src/dao/aws/DynamoFollowDAO.ts, tweeter-server/test/dao/Relationships.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Extend the database-agnostic relationship page contract with an alias continuation position while retaining opaque cursor support. Map domain aliases to owner/direction-scoped DynamoDB keys, reject ambiguous/invalid continuations, and cover consistent edge reads, both list directions, self-unfollow rejection, and transaction counter guards with offline Jest/ts-mockito checks. No AWS resource calls or deployment.
+- Review: TODO
