@@ -7,6 +7,7 @@ export interface UserRecord {
   passwordHash: string;
   followerCount: number;
   followeeCount: number;
+  relationshipVersion?: number; // incremented with every inbound relationship change
 }
 export interface SessionRecord {
   tokenDigest: string;
@@ -18,4 +19,7 @@ export interface FollowRecord { followerAlias: string; followeeAlias: string; cr
 export interface StoredStatus { id: string; author: UserDto; post: string; timestamp: number; }
 export interface Page<T> { items: T[]; cursor: string | null; }
 export interface PageRequest { limit: number; cursor?: string | null; }
+export interface TimelinePageRequest extends PageRequest { afterId?: string | null; }
+/** Immutable audience/status plus monotonic delivery progress for a posting intent. */
+export interface PostingRecord { requestId: string; status: StoredStatus; recipients: string[]; delivered: number; }
 export interface ProfileImage { bytes: Uint8Array; contentType: "image/png" | "image/jpeg" | "image/gif" | "image/webp"; }

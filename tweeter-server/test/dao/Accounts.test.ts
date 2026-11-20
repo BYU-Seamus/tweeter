@@ -74,4 +74,12 @@ describe("account storage invariants", () => {
     when(client.send(anything())).thenReject(new Error("sensitive table ARN"));
     await expect(users.get("@a")).rejects.toEqual(new StorageError("Storage operation failed"));
   });
+
+  it("preserves the inbound relationship version for transactional audience snapshots", async () => {
+    when(client.send(anything())).thenResolve({ $metadata: {}, Item: {
+      alias: "@a", profile: { alias: "@a" }, passwordHash: "hash", followerCount: 2, followeeCount: 1, relationshipVersion: 7
+    } });
+    expect((await users.get("@a"))?.relationshipVersion).toBe(7);
+  });
+
 });

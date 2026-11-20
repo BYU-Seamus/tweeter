@@ -17,7 +17,8 @@ export class DynamoUserDAO implements UserDAO {
       TableName: this.table, Key: { alias }, ConsistentRead: true
     })));
     if (!result.Item) return null;
-    const { profile, passwordHash, followerCount, followeeCount } = result.Item;
-    return { profile, passwordHash, followerCount, followeeCount } as UserRecord;
+    const { profile, passwordHash, followerCount, followeeCount, relationshipVersion } = result.Item;
+    return { profile, passwordHash, followerCount, followeeCount,
+      ...(relationshipVersion === undefined ? {} : { relationshipVersion }) } as UserRecord;
   }
 }

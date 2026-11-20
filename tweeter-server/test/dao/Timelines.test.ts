@@ -15,7 +15,7 @@ describe("stored timelines", () => {
   const client = mock(DynamoDBDocumentClient);
   const pause = jest.fn(async (_ms: number) => {});
   const feeds = new DynamoFeedDAO(instance(client), "feeds", pause, () => 0);
-  const stories = new DynamoStoryDAO(instance(client), "stories");
+  const stories = new DynamoStoryDAO(instance(client), "stories", "users");
   beforeEach(() => { reset(client); pause.mockClear(); });
 
   it("uses immutable timestamp identities to order equal-time posts without overwrites", () => {
@@ -44,7 +44,7 @@ describe("stored timelines", () => {
     const query = (capture(client.send).last()[0] as QueryCommand).input;
     expect(query.ScanIndexForward).toBe(false);
     expect(query.ExclusiveStartKey).toEqual(key);
-    expect(query.KeyConditionExpression).toBe("ownerAlias = :owner");
+    expect(query.KeyConditionExpression).toBe("ownerAlias = :owner AND statusKey BETWEEN :first AND :last");
     await expect(stories.page("@reader", { limit: 10, cursor: first.cursor })).rejects.toThrow("cursor");
   });
 
@@ -90,4 +90,14 @@ describe("stored timelines", () => {
     const second = (capture(client.send).last()[0] as BatchWriteCommand).input;
     expect(first).toEqual(second);
   });
+
+  it("continues from an exact status ID and rejects mixed or non-status journal cursors", async () => {
+    when(client.send(anything())).thenResolve({ $metadata: {} });
+    await stories.page("@a", { limit: 5, afterId: status.id });
+    expect((capture(client.send).last()[0] as QueryCommand).input.ExclusiveStartKey).toEqual({ ownerAlias: "@a", statusKey: status.id });
+    await expect(stories.page("@a", { limit: 5, afterId: "!post#hidden-journal" })).rejects.toThrow("cursor");
+    await expect(stories.page("@a", { limit: 5, afterId: status.id, cursor: "other" })).rejects.toThrow("cursor");
+    verify(client.send(anything())).once();
+  });
+
 });
