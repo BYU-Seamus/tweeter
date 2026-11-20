@@ -222,14 +222,14 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 ## 2026-11-20: tweeter-server/src/dao/FollowDAO.ts, tweeter-server/src/dao/aws/DynamoFollowDAO.ts, tweeter-server/test/dao/Relationships.test.ts, AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Extend the database-agnostic relationship page contract with an alias continuation position while retaining opaque cursor support. Map domain aliases to owner/direction-scoped DynamoDB keys, reject ambiguous/invalid continuations, and cover consistent edge reads, both list directions, self-unfollow rejection, and transaction counter guards with offline Jest/ts-mockito checks. No AWS resource calls or deployment.
-- Review: TODO
+- Review: I had codex use a more specified page request type.
 
 ## 2026-11-20: tweeter-server/src/handler/FollowHandler.ts, tweeter-server/src/handler/Services.ts, tweeter-server/src/service/FollowService.ts, tweeter-server/test/AuthorizationApi.test.ts, tweeter-server/test/FollowHandler.test.ts, tweeter-server/test/FollowPagination.test.ts, tweeter-server/test/FollowService.test.ts, tweeter-shared/src/model/net/FollowApi.ts, tweeter-web/test/network/FollowApi.test.ts, AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Replace every FollowService FakeData operation with authenticated DAO-backed relationships, stored counts/status, atomic mutation delegation, fresh target count tuples, missing-user/self/conflict handling, and ordered public-profile hydration. Preserve presenter signatures and JSON cursor shape; test more-than-ten-item pagination in both directions through real handlers/services/adapters, continuation after a removed profile/edge, authorization, races/failures, HTTP/CORS, and client error status propagation. Verify all workspace builds, 282 server tests in 14 suites, and 76 web tests in eight suites. Tests isolate collaborators; no live DynamoDB or AWS resource verification/deployment.
-- Review: TODO
+- Review: Have codex change page size to between 1 and 100 and harden backend data validation. Also, having implemented the DynamoFollowService, I had codex use it in the server-side follow service.
 
 ## 2026-11-20: DEVELOPMENT-HANDOFF.md, docs/ACCOUNTS-AND-SESSIONS.md, docs/PERSISTENCE-STORAGE.md, docs/PERSISTENT-FOLLOWS.md, docs/api/README.md, tweeter-server/README.md, tweeter-server/template.json, AI-ATTRIBUTION.md
 - Tool: OpenAI Codex
 - Task: Document stored follow behavior, alias continuation, public-profile hydration, inverse-index eventual consistency, mutation/retry limits, and expected missing-user/conflict errors. Update source OpenAPI descriptions/page-size limits/404 schemas and refresh the handoff after confirming PR #13 merged, recording the pre-existing local main divergence without changing it. Verify cfn-lint 1.60.1 zero findings, SAM 1.173.0 basic validation and final fourteen-function build, all local API schema references, and offline scoped Guard results matching the fresh baseline (13 pass, 14 skip, five fail). Confirm unchanged IAM/storage definitions; retain historical deployed evidence and defer live checks/deployment to the approved final verification scope.
-- Review: TODO
+- Review: I had codex update the docs for the project.
