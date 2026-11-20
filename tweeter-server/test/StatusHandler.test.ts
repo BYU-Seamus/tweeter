@@ -14,7 +14,8 @@ describe("StatusHandler", () => {
   const user = new User("Allen", "Anderson", "@allen", "image");
   const item = new Status("Hello @amy\nhttps://byu.edu", user, 0);
   const pageRequest = { authToken: Dto.token(authToken), userAlias: "@allen", pageSize: 5, lastItem: null };
-  const postRequest = { authToken: Dto.token(authToken), newStatus: Dto.status(item) };
+  const requestId = "posting-request-0001";
+  const postRequest = { authToken: Dto.token(authToken), newStatus: Dto.status(item), requestId };
   beforeEach(() => { service = mock<StatusService>(); });
 
   async function invoke(operation: Operation, body: unknown, base64 = false) {
@@ -50,12 +51,12 @@ describe("StatusHandler", () => {
   });
 
   it("reconstructs a posted status, preserves content and timestamp zero, and returns success with CORS", async () => {
-    when(service.postStatus(deepEqual(authToken), deepEqual(item))).thenResolve();
+    when(service.postStatus(deepEqual(authToken), deepEqual(item), requestId)).thenResolve();
     const response = await invoke("post", postRequest);
     expect(response.statusCode).toBe(200);
     expect(response.json).toEqual({ success: true });
     expect(response.headers).toEqual({ "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" });
-    verify(service.postStatus(deepEqual(authToken), deepEqual(item))).once();
+    verify(service.postStatus(deepEqual(authToken), deepEqual(item), requestId)).once();
     const [token, posted] = capture(service.postStatus).last();
     expect(token).toBeInstanceOf(AuthToken);
     expect(posted).toBeInstanceOf(Status);
@@ -65,9 +66,9 @@ describe("StatusHandler", () => {
   });
 
   it("accepts base64 API Gateway request bodies", async () => {
-    when(service.postStatus(anything(), anything())).thenResolve();
+    when(service.postStatus(anything(), anything(), anything())).thenResolve();
     expect((await invoke("post", postRequest, true)).statusCode).toBe(200);
-    verify(service.postStatus(deepEqual(authToken), deepEqual(item))).once();
+    verify(service.postStatus(deepEqual(authToken), deepEqual(item), requestId)).once();
   });
 
   it.each<[Operation, unknown]>([
@@ -76,10 +77,14 @@ describe("StatusHandler", () => {
     ["post", { ...postRequest, authToken: { token: "x", timestamp: "123" } }],
     ["post", { ...postRequest, authToken: { token: " ", timestamp: 123 } }],
     ["feed", { ...pageRequest, userAlias: " " }],
-    ...[0, -1, 1.5, "5", Number.MAX_SAFE_INTEGER + 1].map(pageSize => ["story", { ...pageRequest, pageSize }] as [Operation, unknown]),
+    ...[0, -1, 101, 1.5, "5", Number.MAX_SAFE_INTEGER + 1].map(pageSize => ["story", { ...pageRequest, pageSize }] as [Operation, unknown]),
     ["feed", { ...pageRequest, lastItem: undefined }],
     ["story", { ...pageRequest, lastItem: [] }],
     ["feed", { ...pageRequest, lastItem: { ...Dto.status(item), timestamp: "0" } }],
+    ["post", { ...postRequest, requestId: undefined }],
+    ["post", { ...postRequest, requestId: "bad!" }],
+    ["post", { ...postRequest, newStatus: { ...Dto.status(item), post: "x".repeat(10001) } }],
+    ["post", { ...postRequest, newStatus: { ...Dto.status(item), id: "invalid" } }],
     ["post", { ...postRequest, newStatus: undefined }],
     ["post", { ...postRequest, newStatus: { ...Dto.status(item), post: " " } }],
     ["post", { ...postRequest, newStatus: { ...Dto.status(item), post: 42 } }],
@@ -94,14 +99,14 @@ describe("StatusHandler", () => {
     expect(response.headers?.["Access-Control-Allow-Origin"]).toBe("*");
     verify(service.loadMoreFeedItems(anything(), anything(), anything(), anything())).never();
     verify(service.loadMoreStoryItems(anything(), anything(), anything(), anything())).never();
-    verify(service.postStatus(anything(), anything())).never();
+    verify(service.postStatus(anything(), anything(), anything())).never();
   });
 
   it.each(operations)("masks %s service failures and retains error CORS", async (operation) => {
     const error = new Error("private failure");
     when(service.loadMoreFeedItems(anything(), anything(), anything(), anything())).thenReject(error);
     when(service.loadMoreStoryItems(anything(), anything(), anything(), anything())).thenReject(error);
-    when(service.postStatus(anything(), anything())).thenReject(error);
+    when(service.postStatus(anything(), anything(), anything())).thenReject(error);
     const response = await invoke(operation, { ...pageRequest, ...postRequest });
     expect(response.statusCode).toBe(500);
     expect(response.json).toEqual({ success: false, message: "Internal server error" });
