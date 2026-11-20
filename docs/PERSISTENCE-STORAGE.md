@@ -3,7 +3,8 @@
 Status: storage adapters merged in PR #12; accounts/session wiring is implemented
 locally on `feature/accounts-and-sessions` (November 18, 2026). See
 [ACCOUNTS-AND-SESSIONS.md](ACCOUNTS-AND-SESSIONS.md) for the current runtime,
-verification, and failure behavior. Follow/status data still use FakeData.
+verification, and failure behavior. [Persistent follows](PERSISTENT-FOLLOWS.md)
+are now wired locally (November 20); only status data still use FakeData.
 **No persistence changes have been deployed or live-tested against AWS.** The
 owner reports existing authentication on this machine; verify identity/resources
 before eligible live checks. See DEVELOPMENT-HANDOFF.md for the current PR gate.
@@ -50,8 +51,10 @@ Follow/unfollow uses one transaction covering the edge and both user counts.
 Conditions prevent duplicate/missing edges, nonexistent users, and negative
 counts. Both query directions use key conditions rather than scans. Followee
 queries use strong consistency; follower queries must tolerate inverse-index
-propagation. Services must derive actors from sessions and enforce the remaining
-business rules when this layer is wired.
+propagation. FollowService now derives actors from sessions, rejects self-relationships and
+missing accounts, and hydrates ordered public profiles. The relationship DAO
+also accepts a domain afterAlias continuation; only the adapter derives keys.
+See PERSISTENT-FOLLOWS.md for consistency, pagination and failure semantics.
 
 StoredStatus IDs have the form `0000000000001000#unique-suffix`: a 16-digit
 zero-padded millisecond timestamp plus a random suffix (the service will generate
@@ -97,8 +100,8 @@ any preexisting resources elsewhere in the account). Autoscaling is not enabled.
 Tables and the image bucket use Retain for deletion/replacement. There is no
 reset/delete script. Policies grant only the storage operations needed by each
 feature Lambda; register alone can upload/delete profile images. The account/session
-runtime switch is reviewed in its own PR; relationship/timeline wiring follows
-later. No table or bucket names are hard-coded.
+runtime switch was reviewed separately; relationship wiring now has its own PR
+and timeline wiring follows later. No table or bucket names are hard-coded.
 
 The larger SAM template exceeds CloudFormation's inline 51,200-byte limit. On a
 configured device, use SAM's packaged deployment path with its artifact bucket;

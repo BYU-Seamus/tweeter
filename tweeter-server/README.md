@@ -2,8 +2,9 @@
 
 The [account/session implementation](../docs/ACCOUNTS-AND-SESSIONS.md) wires real
 accounts, password hashing, profile photos, session expiry, and authorization to
-the [storage foundation](../docs/PERSISTENCE-STORAGE.md). Relationships and
-timelines still use temporary FakeData. These changes are locally verified and
+the [storage foundation](../docs/PERSISTENCE-STORAGE.md).
+[Persistent follows](../docs/PERSISTENT-FOLLOWS.md) now store relationships,
+counts and list pages. Timelines still use temporary FakeData. These changes are locally verified and
 have not been deployed. Follow DEVELOPMENT-HANDOFF.md for the current PR gate.
 
 Build shared code, then server bundles from the repository root:
@@ -18,7 +19,7 @@ sam build --template-file template.json
 sam deploy --template-file .aws-sam/build/template.yaml --config-file "$PWD/samconfig.toml"
 ```
 
-SAM uses the default AWS profile in us-east-1 and updates the existing `tweeter-users-dev` development stack. Review the change set before deployment. Lambda bundles include shared runtime dependencies without a separately maintained layer. The current source persists accounts/sessions and requires real session authorization; deployment is deferred to the final persistence verification PR.
+SAM uses the default AWS profile in us-east-1 and updates the existing `tweeter-users-dev` development stack. Review the change set before deployment. Lambda bundles include shared runtime dependencies without a separately maintained layer. The current source persists accounts/sessions/relationships and requires real session authorization; deployment is deferred to the final persistence verification PR.
 
 Copy `tweeter-web/.env.example` to `tweeter-web/.env.local` and set VITE_API_URL to the stack's ApiUrl output. Restart Vite after changing it. Never put AWS credentials in frontend configuration.
 
@@ -33,7 +34,7 @@ npm run build --workspace tweeter-shared
 npm test --workspace tweeter-server
 ```
 
-Jest uses ts-jest with tsconfig.test.json and a Node environment. The handler suites use @typestrong/ts-mockito to stub UserService and FollowService and verify delegation, DTO conversion, validation, and error responses. Separate suites check account/session lifecycle and failure handling, authorization through real services/handlers, remaining dummy feature behavior, adapters, and domain serialization. These tests run locally without AWS credentials or a deployed API.
+Jest uses ts-jest with tsconfig.test.json and a Node environment. The handler suites use @typestrong/ts-mockito to stub UserService and FollowService and verify delegation, DTO conversion, validation, and error responses. Separate suites check account/session lifecycle and failure handling, authorization through real services/handlers, remaining dummy status behavior, relationship pagination through handlers/services/adapters, and domain serialization. These tests run locally without AWS credentials or a deployed API.
 
 The production build still compiles only src; it does not emit or bundle test files. Run `npm run build --workspace tweeter-server` separately to verify production compilation and Lambda bundling.
 
@@ -55,22 +56,27 @@ Lambda proxy integrations.
 | `/follow/follow` | `user` (user DTO to follow) | `followerCount`, `followeeCount` |
 | `/follow/unfollow` | `user` (user DTO to unfollow) | `followerCount`, `followeeCount` |
 
-Start a page request with `lastUser: null`; use the last returned user's DTO as
-the next cursor. Both lists omit `userAlias`, matching the previous local dummy
-behavior. A cursor that is absent from FakeData restarts at the beginning, also
-matching that behavior. Follow/unfollow return the selected user's follower count
-first and followee count second in the client tuple, using one HTTP request.
+Start with `lastUser: null`; continue after the last returned user's alias.
+Only aliases determine the continuation position, and the prior edge/profile
+need not still exist. Requested page sizes are 1–100; empty lists are valid. Pages hydrate stored public
+profiles in alias order. An unknown continuation alias seeks after that alias
+instead of restarting. Followee reads are strongly consistent; follower lists
+use the inverse index and can lag stored counts/status during propagation.
 
-FakeData returns random boolean follower status and random counts from 1 to 10.
-Follow/unfollow do not persist relationships, so subsequent status/count requests
-need not agree with earlier ones. Every operation validates and refreshes a stored
-session. The is-follower actor must match that session; mismatches return 403.
+Every operation validates and refreshes a stored session. Follow/unfollow use its
+owner as the actor, reject self-relationships, and atomically update the edge and
+both stored counts. The returned tuple is the selected user's follower count
+then followee count. Count reads include zero; is-follower reads a real directional
+edge and requires its submitted actor to match the session. No follow operation
+uses FakeData. A failed response after a committed mutation does not undo it;
+refresh status/counts before retrying.
 
-Malformed bodies, tokens, users, page sizes, and cursors return HTTP 400 with
-`{ success: false, message }`. Unexpected service failures return HTTP 500 with a
-generic message. Expected authentication, authorization, and conflict failures return
-401, 403, and 409 respectively. Successful responses return HTTP 200. Lambda responses include
-CORS on success and errors; SAM supplies OPTIONS and gateway-error CORS responses.
+Malformed inputs/self-relationships return 400, invalid sessions 401, forged
+is-follower actors 403, missing count/page/mutation accounts 404, and duplicate/
+absent relationship changes 409. Unexpected failures return a masked 500.
+Success is 200; JSON/CORS remains present on every proxy response. SAM supplies
+OPTIONS and gateway-error CORS. Full details and current verification:
+[Persistent follows](../docs/PERSISTENT-FOLLOWS.md).
 
 ## Follow API validation (November 16, 2026)
 
@@ -178,3 +184,7 @@ rehydration, generated segments and HTTP errors.
 Current account/session verification and failure semantics are recorded in
 [ACCOUNTS-AND-SESSIONS.md](../docs/ACCOUNTS-AND-SESSIONS.md). The November 16
 validation sections above are historical deployment records.
+
+The follow validation section dated November 16 describes the previous dummy
+deployment. The persistent follow implementation is locally verified November 20
+and remains undeployed; see the current documentation linked above.
