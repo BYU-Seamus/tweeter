@@ -9,17 +9,18 @@ accounts/sessions, follows and timelines documents, and `AI-ATTRIBUTION.md`.
 - Repository: https://github.com/BYU-Seamus/tweeter
 - PR #15 is merged (November 30, 2026 UTC); integration is `5e755e1`.
   The owner's attribution reviews through that merge are preserved verbatim.
-- Current topic: `feature/persistence-verification`, freshly branched from
-  `origin/feature/persistence-integration`, implementing persistence PR 5.
-  Find its PR with `gh pr list --head feature/persistence-verification --state open`.
-  It targets `feature/persistence-integration`. Stop for owner review.
+- Current topic: `fix/m4a-navigation-session-aliases`, created from the clean
+  `feature/persistence-integration` commit `af0caae` at the owner's direction.
+  It fixes feed/story navigation, expired-session recovery, and route-safe alias
+  validation. The owner requested a review PR targeting
+  `feature/persistence-integration`; no base-branch push or merge is authorized.
 - The persistent runtime is deployed and automated verification passed. Browser
   checks remain pending because computer-use inventory has no enabled browser.
   Exact owner checks are in `docs/PERSISTENCE-VERIFICATION.md`; full verification
   remains incomplete until those results are recorded.
-- Do not merge this topic, open the final main PR, or start unrelated implementation
-  without owner direction. After this review/checklist and merge, the only planned
-  PR remaining is `feature/persistence-integration` → `main`, then stop for review.
+- Do not merge this topic, open the final main PR, or start unrelated implementation.
+  After this review/checklist and merge, the only planned PR remaining is
+  `feature/persistence-integration` → `main`, then stop for review.
 - Preserve local `main` at `e345f73` and `origin/main` at `93858b1`; they differ.
   This work did not move either ref. Never reset, force-push, or submit to Canvas.
   Older PRs #1/#2 are abandoned; #3–#11 belong to the previous integration.

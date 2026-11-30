@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import "./App.css";
 import {
   BrowserRouter,
@@ -43,7 +44,7 @@ const App = () => {
 };
 
 const AuthenticatedRoutes = () => {
-  const { displayedUser } = useUserInfo();
+  const { currentUser, displayedUser } = useUserInfo();
 
   const statusComponentFactory = (status: Status, featurePath: string) => {
     return (
@@ -63,7 +64,7 @@ const AuthenticatedRoutes = () => {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        <Route index element={<Navigate to={`/feed/${displayedUser!.alias}`} />} />
+        <Route index element={<Navigate to={`/feed/${currentUser!.alias}`} />} />
         <Route path="feed/:displayedUser" element={
           <ItemScroller
             key={`feed-${displayedUser!.alias}`}
@@ -97,7 +98,7 @@ const AuthenticatedRoutes = () => {
           />
         } />
         <Route path="logout" element={<Navigate to="/login" />} />
-        <Route path="*" element={<Navigate to={`/feed/${displayedUser!.alias}`} />} />
+        <Route path="*" element={<Navigate to={`/feed/${currentUser!.alias}`} />} />
       </Route>
     </Routes>
   );

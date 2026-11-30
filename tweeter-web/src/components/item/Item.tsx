@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { Link } from "react-router-dom";
 import { User } from "tweeter-shared";
 import { useUserNavigation } from "../mainLayout/hooks/useUserNavigation";
@@ -30,7 +31,7 @@ const Item = (props: Props) => {
               </b>{" "}
               -{" "}
               <Link
-                to={`${props.featurePath}/${props.user.alias}`}
+                to={`/story/${encodeURIComponent(props.user.alias)}`}
                 onClick={navigateToUser}
               >
                 {props.user.alias}

@@ -1,5 +1,10 @@
 # AI attribution log
 
+## 2026-11-30: tweeter-web/src/App.tsx, tweeter-web/src/components/item/Post.tsx, tweeter-web/src/components/item/Item.tsx, tweeter-web/src/components/appNavbar/AppNavbar.tsx, tweeter-web/src/presenter/UserNavigationPresenter.ts, tweeter-web/src/presenter/Auth/AppNavbarPresenter.ts, tweeter-web/test/presenter/AppNavbarPresenter.test.ts, tweeter-server/src/service/AccountInput.ts, tweeter-server/test/UserService.test.ts, AI-ATTRIBUTION.md, DEVELOPMENT-HANDOFF.md
+- Tool: OpenAI Codex
+- Task: Fix cross-user feed navigation by sending author and mention links to stories and keeping Feed tied to the signed-in account. Restore local login access after expired/revoked-session logout while preserving state on transient failures. Restrict new aliases to route-safe characters and add logout recovery regression coverage. Update handoff status for the new fix PR.
+- Review: TODO
+
 Entries record Codex contributions. Human review remains TODO until completed by the project owner. Changed TypeScript files also start with `// AI-assisted: see AI-ATTRIBUTION.md`.
 
 Note from project owner: I worked through a detailed plan with OpenAI Codex and then reviewed each file with comments to ask questions, clarify understanding, etc., for each commit via a GitHub pull request. There is not a line in this code that I have not personally reviewed.

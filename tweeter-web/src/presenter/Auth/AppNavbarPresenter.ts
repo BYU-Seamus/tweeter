@@ -1,5 +1,7 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { AuthToken } from "tweeter-shared";
 import { UserService } from "../../model.service/UserService";
+import { ApiError } from "../../network/ClientCommunicator";
 import { MessageObserver, NavigationObserver, Presenter } from "../Presenter";
 
 export interface AppNavbarObserver extends MessageObserver, NavigationObserver {
@@ -26,11 +28,17 @@ export class AppNavbarPresenter extends Presenter<AppNavbarObserver> {
     const loggingOutMessageId = this.observer.displayInfoMessage("Logging Out...", 0);
 
     await this.doFailureReportingOperation(async () => {
-      await this.userService.logout(authToken);
-
+      try {
+        await this.userService.logout(authToken);
+        this.observer.clearUserInfo();
+        this.observer.navigate("/login");
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.statusCode !== 401) throw error;
+        this.observer.clearUserInfo();
+        this.observer.navigate("/login");
+      }
+    }, "log user out", () => {
       this.observer.deleteMessage(loggingOutMessageId);
-      this.observer.clearUserInfo();
-      this.observer.navigate("/login");
-    }, "log user out");
+    });
   }
 }
