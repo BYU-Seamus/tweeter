@@ -14,9 +14,16 @@ export function validateCredentials(alias: string, password: string): void {
   }
 }
 
+function validateRegistrationAlias(alias: string): void {
+  if (!/^@?[A-Za-z0-9_-]{1,99}$/.test(alias)) {
+    throw new ServiceError(400, "Alias may contain only letters, numbers, underscores, or hyphens, with an optional @ prefix.");
+  }
+}
+
 /** Bound encoded input before regex validation/decoding; the DAO verifies signatures. */
 export function registrationImage(request: RegisterRequest): ProfileImage {
   validateCredentials(request.alias, request.password);
+  validateRegistrationAlias(request.alias);
   if (!request.firstName.trim() || !request.lastName.trim()) throw new ServiceError(400, "First and last names are required.");
   const encoded = request.imageStringBase64;
   validateImageEncoding(encoded);

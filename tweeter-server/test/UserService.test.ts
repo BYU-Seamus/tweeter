@@ -68,7 +68,7 @@ describe("persistent UserService", () => {
 
   it.each([
     { imageStringBase64: "%%%" }, { imageFileExtension: "svg" }, { imageFileExtension: "__proto__" },
-    { firstName: " " }, { imageStringBase64: "A".repeat(4 * Math.ceil(MAX_PROFILE_IMAGE_BYTES / 3) + 4) },
+    { firstName: " " }, { alias: "@bad/name" }, { imageStringBase64: "A".repeat(4 * Math.ceil(MAX_PROFILE_IMAGE_BYTES / 3) + 4) },
     { imageStringBase64: Buffer.alloc(MAX_PROFILE_IMAGE_BYTES + 1).toString("base64") }
   ])("rejects invalid registration input before upload", async fields => {
     await expect(service.register({ ...registration, ...fields })).rejects.toMatchObject({ statusCode: 400 });
