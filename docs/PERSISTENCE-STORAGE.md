@@ -1,15 +1,12 @@
 # Persistent storage foundation
 
-Status: storage adapters merged in PR #12; accounts/session wiring is implemented
-locally on `feature/accounts-and-sessions` (November 18, 2026). See
-[ACCOUNTS-AND-SESSIONS.md](ACCOUNTS-AND-SESSIONS.md) for the current runtime,
-verification, and failure behavior. [Persistent follows](PERSISTENT-FOLLOWS.md)
-are now wired locally (November 20), as are [persistent timelines](PERSISTENT-TIMELINES.md).
-No server service uses FakeData. Authorized read-only AWS checks now confirm the
-expected account/stack, but persistence resources are not deployed.
-**No persistence changes have been deployed or live-tested against AWS.** The
-owner reports existing authentication on this machine; verify identity/resources
-before eligible live checks. See DEVELOPMENT-HANDOFF.md for the current PR gate.
+Status, November 30, 2026: the storage, account/session, follow and timeline
+PRs are merged into `feature/persistence-integration`, and the persistent runtime
+is deployed to the existing development stack. See
+[PERSISTENCE-VERIFICATION.md](PERSISTENCE-VERIFICATION.md) for actual AWS/client
+results and pending owner browser checks. No server service uses FakeData.
+The implementation documents below retain their original PR verification scopes.
+See DEVELOPMENT-HANDOFF.md for the current review gate.
 
 ## Boundaries
 
@@ -135,12 +132,11 @@ package.json notices are expected because esbuild has already bundled dependenci
 Tests use Jest and @typestrong/ts-mockito; they check generated requests,
 conditional failures, cursor isolation, and retry behavior, not live AWS semantics.
 
-Deferred until the final persistence deployment/verification: real DynamoDB condition/transaction/index
-behavior, IAM enforcement, TTL setup, S3 upload/public URL/cleanup, account-level
-public access controls, CloudFormation change-set validation, deployment, and
-actual-client/live API verification. Existing deployed suites still expect dummy
-data and must be replaced before the final persistent deployment. Historical API
-verification in other documents is not evidence for these new adapters.
+At the foundation PR boundary, DynamoDB conditions/transactions/indexes, role
+permissions, TTL, S3, public access, change sets and actual-client verification
+were deferred. The November 30 verification record above now supplies scoped
+live evidence and replaces the historical dummy deployed suites/export. Browser
+verification remains pending; the foundation test counts here are historical.
 
 Temporary tooling for this session: `/tmp/tweeter-storage-lint/bin/cfn-lint`
 (1.60.1) and `/tmp/tweeter-storage-sam/bin/sam` (1.173.0, separate environment
@@ -159,4 +155,5 @@ checks that version/count. Journals share StoriesTable and are excluded by a
 numeric sort-key range. This adds no table/capacity, but the posting role gains
 scoped journal reads/updates, strong edge reads, and an account condition check.
 The foundation sections above describe the original adapters; fanout orchestration
-and recovery are now implemented locally, with live semantics still pending.
+and recovery were implemented locally at this boundary. November 30 deployment
+and live checks are recorded in PERSISTENCE-VERIFICATION.md.

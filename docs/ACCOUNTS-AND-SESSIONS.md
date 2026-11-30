@@ -5,7 +5,9 @@ PR #12 merged into `feature/persistence-integration`. This is persistence PR 2.
 This document records the account/session PR scope; follow persistence is now
 implemented locally in [PERSISTENT-FOLLOWS.md](PERSISTENT-FOLLOWS.md).
 No AWS resource inspection, change set, deployment, or live test was performed
-for this PR. The deployed API export remains historical.
+for this PR. The subsequent November 30 deployment, live checks and refreshed API
+export are recorded in [PERSISTENCE-VERIFICATION.md](PERSISTENCE-VERIFICATION.md).
+The verification sections below retain the original account/session PR scope.
 
 ## Runtime and credentials
 
@@ -49,9 +51,10 @@ session records never leave the server.
   an inaccessible session that expires normally; no bearer token is disclosed
   on the failed request.
 
-Registration does not create relationship or timeline rows. Persisted feeds will
-start empty when PR 4 replaces the still-temporary FakeData timeline behavior.
-Do not deploy this intermediate branch as a complete persistence implementation.
+Registration does not create relationship or timeline rows. Feeds and stories
+were still temporary at this PR boundary; PR 4 subsequently replaced them with
+persistent timelines. The integrated runtime is now deployed; see the verification
+record above rather than deploying this historical intermediate branch.
 
 ## Session rules
 

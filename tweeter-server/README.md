@@ -5,8 +5,10 @@ accounts, password hashing, profile photos, session expiry, and authorization to
 the [storage foundation](../docs/PERSISTENCE-STORAGE.md).
 [Persistent follows](../docs/PERSISTENT-FOLLOWS.md) now store relationships,
 counts and list pages. [Persistent timelines](../docs/PERSISTENT-TIMELINES.md)
-now store stories and precomputed feeds with resumable posting intents. These changes are locally verified and
-have not been deployed. Follow DEVELOPMENT-HANDOFF.md for the current PR gate.
+now store stories and precomputed feeds with resumable posting intents. The
+integrated runtime was deployed November 30, 2026. Current live results and the
+pending browser checklist are in [persistence verification](../docs/PERSISTENCE-VERIFICATION.md).
+Follow DEVELOPMENT-HANDOFF.md for the current PR gate.
 
 Build shared code, then server bundles from the repository root:
 
@@ -20,7 +22,7 @@ sam build --template-file template.json
 sam deploy --template-file .aws-sam/build/template.yaml --config-file "$PWD/samconfig.toml"
 ```
 
-SAM uses the default AWS profile in us-east-1 and updates the existing `tweeter-users-dev` development stack. Review the change set before deployment. Lambda bundles include shared runtime dependencies without a separately maintained layer. The current source persists accounts/sessions/relationships and requires real session authorization; deployment is deferred to the final persistence verification PR.
+SAM uses the default AWS profile in us-east-1 and updates the existing `tweeter-users-dev` development stack. Review the change set before deployment. Lambda bundles include shared runtime dependencies without a separately maintained layer. The current source persists accounts/sessions/relationships and requires real session authorization; the integrated runtime is deployed, with current evidence linked above.
 
 Copy `tweeter-web/.env.example` to `tweeter-web/.env.local` and set VITE_API_URL to the stack's ApiUrl output. Restart Vite after changing it. Never put AWS credentials in frontend configuration.
 
@@ -189,8 +191,8 @@ Current account/session verification and failure semantics are recorded in
 validation sections above are historical deployment records.
 
 The follow validation section dated November 16 describes the previous dummy
-deployment. The persistent follow implementation is locally verified November 20
-and remains undeployed; see the current documentation linked above.
+deployment. The persistent follow implementation was locally verified November 20
+and deployed November 30; see the current verification linked above.
 
 Current timeline verification and read-only AWS stack checks are recorded in
 [PERSISTENT-TIMELINES.md](../docs/PERSISTENT-TIMELINES.md). Historical dummy
