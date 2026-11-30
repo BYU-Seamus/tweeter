@@ -18,7 +18,9 @@ describe("relationship storage", () => {
     expect(writes[1].Update?.Key).toEqual({ alias: "@a" });
     expect(writes[1].Update?.ExpressionAttributeNames).toEqual({ "#count": "followeeCount" });
     expect(writes[2].Update?.Key).toEqual({ alias: "@b" });
-    expect(writes[2].Update?.ExpressionAttributeNames).toEqual({ "#count": "followerCount" });
+    expect(writes[2].Update?.ExpressionAttributeNames).toEqual({ "#count": "followerCount", "#version": "relationshipVersion" });
+    expect(writes[2].Update?.UpdateExpression).toContain("#version :one");
+    expect(writes[2].Update?.ExpressionAttributeValues?.[":one"]).toBe(1);
     expect(writes.slice(1).map(write => write.Update?.ConditionExpression)).toEqual(["attribute_exists(alias)", "attribute_exists(alias)"]);
     await dao.unfollow("@a", "@b");
     const removed = (capture(client.send).last()[0] as TransactWriteCommand).input.TransactItems!;
@@ -26,6 +28,8 @@ describe("relationship storage", () => {
     expect(removed[1].Update?.ConditionExpression).toContain("#count >= :one");
     expect(removed[2].Update?.ConditionExpression).toContain("#count >= :one");
     expect(removed[2].Update?.ExpressionAttributeValues?.[":delta"]).toBe(-1);
+    expect(removed[2].Update?.UpdateExpression).toContain("#version :one");
+    expect(removed[2].Update?.ExpressionAttributeValues?.[":one"]).toBe(1);
   });
 
   it("rejects self-follow before sending a transaction", async () => {

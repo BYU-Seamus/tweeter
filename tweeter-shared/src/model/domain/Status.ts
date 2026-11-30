@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { PostSegment, Type } from "./PostSegment";
 import { User } from "./User";
 import { format } from "date-fns";
@@ -8,7 +9,7 @@ export class Status {
   private _timestamp: number;
   private _segments: PostSegment[];
 
-  public constructor(post: string, user: User, timestamp: number) {
+  public constructor(post: string, user: User, timestamp: number, private readonly _id?: string) {
     this._post = post;
     this._user = user;
     this._timestamp = timestamp;
@@ -153,6 +154,8 @@ export class Status {
     return newlines;
   }
 
+  public get id(): string | undefined { return this._id; }
+
   public get post(): string {
     return this._post;
   }
@@ -191,6 +194,7 @@ export class Status {
   }
 
   public equals(other: Status): boolean {
+    if (this.id && other.id) return this.id === other.id && this.user.alias === other.user.alias;
     return (
       this._user.equals(other.user) &&
       this._timestamp === other._timestamp &&
@@ -209,6 +213,7 @@ export class Status {
           _imageUrl: string;
         };
         _timestamp: number;
+        _id?: string;
         _segments: PostSegment[];
       } = JSON.parse(json);
       return new Status(
@@ -220,6 +225,7 @@ export class Status {
           jsonObject._user._imageUrl,
         ),
         jsonObject._timestamp,
+        jsonObject._id,
       );
     } else {
       return null;

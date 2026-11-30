@@ -2,7 +2,7 @@
 import { BatchWriteCommand, BatchWriteCommandInput, DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { FeedDAO } from "../FeedDAO";
 import { InvalidStorageInputError, StorageError } from "../Errors";
-import { Page, PageRequest, StoredStatus } from "../Records";
+import { Page, TimelinePageRequest, StoredStatus } from "../Records";
 import { storageCall } from "./DynamoErrors";
 import { statusKey, timelinePage } from "./DynamoTimeline";
 
@@ -27,7 +27,7 @@ export class DynamoFeedDAO implements FeedDAO {
       }
     }
   }
-  page(recipientAlias: string, page: PageRequest): Promise<Page<StoredStatus>> {
+  page(recipientAlias: string, page: TimelinePageRequest): Promise<Page<StoredStatus>> {
     return timelinePage(this.client, this.table, "feed", recipientAlias, page);
   }
 }

@@ -5,7 +5,7 @@ import { Status } from "../domain/Status";
 
 export interface UserDto { firstName: string; lastName: string; alias: string; imageUrl: string; }
 export interface AuthTokenDto { token: string; timestamp: number; }
-export interface StatusDto { post: string; user: UserDto; timestamp: number; }
+export interface StatusDto { post: string; user: UserDto; timestamp: number; id?: string; }
 
 export class Dto {
   public static user(user: User): UserDto {
@@ -21,9 +21,9 @@ export class Dto {
     return new AuthToken(dto.token, dto.timestamp);
   }
   public static status(status: Status): StatusDto {
-    return { post: status.post, user: Dto.user(status.user), timestamp: status.timestamp };
+    return { post: status.post, user: Dto.user(status.user), timestamp: status.timestamp, ...(status.id ? { id: status.id } : {}) };
   }
   public static toStatus(dto: StatusDto): Status {
-    return new Status(dto.post, Dto.toUser(dto.user), dto.timestamp);
+    return new Status(dto.post, Dto.toUser(dto.user), dto.timestamp, dto.id);
   }
 }

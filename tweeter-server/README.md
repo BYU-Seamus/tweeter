@@ -4,7 +4,8 @@ The [account/session implementation](../docs/ACCOUNTS-AND-SESSIONS.md) wires rea
 accounts, password hashing, profile photos, session expiry, and authorization to
 the [storage foundation](../docs/PERSISTENCE-STORAGE.md).
 [Persistent follows](../docs/PERSISTENT-FOLLOWS.md) now store relationships,
-counts and list pages. Timelines still use temporary FakeData. These changes are locally verified and
+counts and list pages. [Persistent timelines](../docs/PERSISTENT-TIMELINES.md)
+now store stories and precomputed feeds with resumable posting intents. These changes are locally verified and
 have not been deployed. Follow DEVELOPMENT-HANDOFF.md for the current PR gate.
 
 Build shared code, then server bundles from the repository root:
@@ -34,7 +35,7 @@ npm run build --workspace tweeter-shared
 npm test --workspace tweeter-server
 ```
 
-Jest uses ts-jest with tsconfig.test.json and a Node environment. The handler suites use @typestrong/ts-mockito to stub UserService and FollowService and verify delegation, DTO conversion, validation, and error responses. Separate suites check account/session lifecycle and failure handling, authorization through real services/handlers, remaining dummy status behavior, relationship pagination through handlers/services/adapters, and domain serialization. These tests run locally without AWS credentials or a deployed API.
+Jest uses ts-jest with tsconfig.test.json and a Node environment. The handler suites use @typestrong/ts-mockito to stub UserService and FollowService and verify delegation, DTO conversion, validation, and error responses. Separate suites check account/session lifecycle and failure handling, authorization through real services/handlers, relationship/timeline pagination, durable fanout recovery through handlers/services/adapters, and domain serialization. These tests run locally without AWS credentials or a deployed API.
 
 The production build still compiles only src; it does not emit or bundle test files. Run `npm run build --workspace tweeter-server` separately to verify production compilation and Lambda bundling.
 
@@ -131,23 +132,25 @@ objects, including formatted dates, parsed links, mentions and newline segments.
 | --- | --- | --- |
 | `/status/feed` | `userAlias`, positive integer `pageSize`, `lastItem` (status DTO or null) | `statuses` (status DTO array), `hasMore` |
 | `/status/story` | Same page fields | `statuses`, `hasMore` |
-| `/status/post` | `newStatus` (status DTO) | No additional fields |
+| `/status/post` | `newStatus` (status DTO), stable `requestId` | No additional fields |
 
-Start with `lastItem: null`, then send the last returned status as the next
-cursor. Both lists still return temporary FakeData statuses. Feed requests must
-use the session owner's alias; story reads may target other aliases. Unknown cursors
-restart at the beginning. Posting acknowledges the supplied status without
-persisting it, so a successful post does not insert an item into subsequent
-feed/story pages. All three operations require active stored sessions; feed reads
-and post authors must match the session owner.
+Start with `lastItem: null`; subsequent DTOs include the returned status `id`,
+which distinguishes equal-time posts. Page sizes are 1–100. Story reads query the
+requested author; feed reads query only the authenticated recipient's stored,
+precomputed feed. New accounts have empty timelines. No server service uses
+FakeData.
 
-All fourteen client service operations now call ServerFacade and
-ClientCommunicator; no client source uses FakeData or artificial service delays.
-The SAM template documents all fourteen POST routes and their separate Lambda
-proxy integrations. Feed/story/post handler tests cover reconstructed nested
-objects and cursors, empty final pages, base64 requests, invalid input and masked
-service errors. Client tests cover service forwarding, JSON transport, domain
-rehydration, generated segments and HTTP errors.
+Posting requires a stable `requestId` alongside `newStatus`. The server supplies
+time, identity and the stored author profile, atomically freezes a verified
+follower audience with a story/journal record, then delivers and checkpoints
+idempotent batches of at most 25. The client preserves pending request IDs across
+tab reloads. Retry the same ID/content after an uncertain response; success means
+all saved recipients were delivered. Later follows do not get old posts, and
+unfollow does not remove delivered posts. Delivery is not atomic across feeds.
+
+Read [PERSISTENT-TIMELINES.md](../docs/PERSISTENT-TIMELINES.md) for error contracts,
+version checks, synchronous limits, recovery triggers and client-ID retention
+limitations. The coordinated source changes remain undeployed.
 
 ## Status API validation (November 16, 2026, America/Denver)
 
@@ -188,3 +191,7 @@ validation sections above are historical deployment records.
 The follow validation section dated November 16 describes the previous dummy
 deployment. The persistent follow implementation is locally verified November 20
 and remains undeployed; see the current documentation linked above.
+
+Current timeline verification and read-only AWS stack checks are recorded in
+[PERSISTENT-TIMELINES.md](../docs/PERSISTENT-TIMELINES.md). Historical dummy
+deployment results above do not verify the new persistent runtime.

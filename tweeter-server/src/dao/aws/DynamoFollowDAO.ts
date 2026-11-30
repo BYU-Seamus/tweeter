@@ -21,10 +21,10 @@ export class DynamoFollowDAO implements FollowDAO {
     const delta = relationship ? 1 : -1;
     const counter = (alias: string, field: string) => ({ Update: {
       TableName: this.usersTable, Key: { alias },
-      UpdateExpression: "ADD #count :delta",
+      UpdateExpression: "ADD #count :delta" + (field === "followerCount" ? ", #version :one" : ""),
       ConditionExpression: "attribute_exists(alias)" + (delta < 0 ? " AND #count >= :one" : ""),
-      ExpressionAttributeNames: { "#count": field },
-      ExpressionAttributeValues: delta < 0 ? { ":delta": delta, ":one": 1 } : { ":delta": delta }
+      ExpressionAttributeNames: { "#count": field, ...(field === "followerCount" ? { "#version": "relationshipVersion" } : {}) },
+      ExpressionAttributeValues: delta < 0 || field === "followerCount" ? { ":delta": delta, ":one": 1 } : { ":delta": delta }
     } });
     const edge = relationship ? { Put: {
       TableName: this.table, Item: relationship,

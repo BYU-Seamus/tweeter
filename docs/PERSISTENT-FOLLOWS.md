@@ -3,7 +3,8 @@
 Implemented locally November 20, 2026 on `feature/persistent-follows`, from
 `feature/persistence-integration` at `7023157` after PR #13 merged. This is
 persistence PR 3. No live DynamoDB operations, deployment, or AWS resource
-inspection was performed. Timelines still use FakeData until PR 4.
+inspection was performed for that PR. [Persistent timelines](PERSISTENT-TIMELINES.md)
+are now implemented locally; this document retains the follow PR verification scope.
 
 ## Operations and invariants
 

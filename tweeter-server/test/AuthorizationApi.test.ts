@@ -4,6 +4,8 @@ import { APIGatewayProxyEvent, Context } from "aws-lambda";
 import { anything, instance, mock, verify, when } from "@typestrong/ts-mockito";
 import { DAOFactory } from "../src/dao/DAOFactory";
 import { SessionDAO } from "../src/dao/SessionDAO";
+import { StoryDAO } from "../src/dao/StoryDAO";
+import { FeedDAO } from "../src/dao/FeedDAO";
 import { FollowDAO } from "../src/dao/FollowDAO";
 import { UserDAO } from "../src/dao/UserDAO";
 import { ConflictError, InvalidStorageInputError, StorageError } from "../src/dao/Errors";
@@ -26,6 +28,10 @@ describe("authorization through real services and handlers", () => {
   beforeEach(() => {
     const factory = mock<DAOFactory>(); sessions = mock<SessionDAO>(); users = mock<UserDAO>();
     follows = mock<FollowDAO>();
+    const stories = mock<StoryDAO>(), feeds = mock<FeedDAO>();
+    when(factory.stories()).thenReturn(instance(stories)); when(factory.feeds()).thenReturn(instance(feeds));
+    when(stories.page(anything(), anything())).thenResolve({ items: [], cursor: null });
+    when(feeds.page(anything(), anything())).thenResolve({ items: [], cursor: null });
     when(factory.follows()).thenReturn(instance(follows));
     when(follows.followers(anything(), anything())).thenResolve({ items: [], cursor: null });
     when(follows.followees(anything(), anything())).thenResolve({ items: [], cursor: null });
@@ -42,7 +48,7 @@ describe("authorization through real services and handlers", () => {
     const handler = route === "get" || route === "logout" ? userHandler(route, services.user) :
       route === "feed" || route === "story" || route === "post" ? statusHandler(route, services.status) : followHandler(route, services.follow);
     const result = await handler({ body: JSON.stringify({ authToken, ...page, alias: "@bob", user: route === "follow" || route === "unfollow" ? other : profile,
-      selectedUser: other, newStatus: status, ...fields }), isBase64Encoded: false } as APIGatewayProxyEvent, {} as Context, () => {});
+      selectedUser: other, newStatus: status, requestId: "posting-request-0001", ...fields }), isBase64Encoded: false } as APIGatewayProxyEvent, {} as Context, () => {});
     if (!result) throw new Error("Expected proxy response");
     return { ...result, json: JSON.parse(result.body) };
   }

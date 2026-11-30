@@ -55,7 +55,7 @@ export class AwsDAOFactory implements DAOFactory {
     this.userDAO = new DynamoUserDAO(clients.document, config.usersTable);
     this.sessionDAO = new DynamoSessionDAO(clients.document, config.sessionsTable);
     this.followDAO = new DynamoFollowDAO(clients.document, config.followsTable, config.usersTable, config.followerIndex);
-    this.storyDAO = new DynamoStoryDAO(clients.document, config.storiesTable);
+    this.storyDAO = new DynamoStoryDAO(clients.document, config.storiesTable, config.usersTable);
     this.feedDAO = new DynamoFeedDAO(clients.document, config.feedsTable);
     this.imageDAO = new S3ProfileImageDAO(clients.s3, config.profileBucket, config.region);
   }

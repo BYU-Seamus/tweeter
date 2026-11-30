@@ -1,7 +1,7 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
   "Transform": "AWS::Serverless-2016-10-31",
-  "Description": "Tweeter development API with persistent accounts, sliding sessions, follow relationships and counts; timelines still use temporary fake data.",
+  "Description": "Tweeter development API with persistent accounts, sessions, relationships, stories and precomputed feeds; synchronous fanout uses durable posting intents.",
   "Globals": {
     "Function": {
       "Runtime": "nodejs22.x",
@@ -676,7 +676,7 @@
             },
             "/status/feed": {
               "post": {
-                "description": "Require an active session belonging to userAlias; return temporary dummy feed pages. Another account returns 403.",
+                "description": "Require the session owner to match userAlias; query stored, precomputed feed rows newest first using the last status ID. No story aggregation at read time.",
                 "consumes": [
                   "application/json"
                 ],
@@ -734,7 +734,7 @@
             },
             "/status/story": {
               "post": {
-                "description": "Require an active session. Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+                "description": "Require an active session; query the requested author's stored story newest first, continuing after the exact last status ID. Posting journal records are excluded.",
                 "consumes": [
                   "application/json"
                 ],
@@ -792,7 +792,7 @@
             },
             "/status/post": {
               "post": {
-                "description": "Require an active session matching the post author; acknowledge without persisting the post. Forged authors return 403.",
+                "description": "Post as the session owner using server time/profile and a stable requestId. Atomically freeze a complete audience and story; checkpoint idempotent feed batches. Return success only after delivery completes. Retry the same intent after 409/503 or an ambiguous response.",
                 "consumes": [
                   "application/json"
                 ],
@@ -826,6 +826,18 @@
                   },
                   "409": {
                     "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Author account does not exist",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "503": {
+                    "description": "Audience is updating, synchronous bounds reached, or delivery remains pending; retry the same requestId",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -1054,6 +1066,11 @@
                 },
                 "timestamp": {
                   "type": "number"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[0-9]{16}#[A-Za-z0-9_-]{1,100}$",
+                  "description": "Immutable persisted status identity; required in subsequent timeline lastItem DTOs."
                 }
               }
             },
@@ -1075,11 +1092,13 @@
                 },
                 "pageSize": {
                   "type": "integer",
-                  "minimum": 1
+                  "minimum": 1,
+                  "maximum": 100
                 },
                 "lastItem": {
                   "$ref": "#/definitions/StatusDto",
-                  "x-nullable": true
+                  "x-nullable": true,
+                  "description": "Null starts a timeline. Subsequent DTOs must include the exact persisted ID, including for equal timestamps."
                 }
               }
             },
@@ -1109,7 +1128,8 @@
               "type": "object",
               "required": [
                 "authToken",
-                "newStatus"
+                "newStatus",
+                "requestId"
               ],
               "properties": {
                 "authToken": {
@@ -1117,6 +1137,13 @@
                 },
                 "newStatus": {
                   "$ref": "#/definitions/StatusDto"
+                },
+                "requestId": {
+                  "type": "string",
+                  "minLength": 16,
+                  "maxLength": 100,
+                  "pattern": "^[A-Za-z0-9_-]+$",
+                  "description": "Stable author-scoped posting intent ID. Reuse unchanged after ambiguous failures."
                 }
               }
             },
@@ -2081,10 +2108,11 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Require an active session belonging to userAlias; return temporary dummy feed pages. Another account returns 403.",
+          "why": "Require the session owner to match userAlias; query stored, precomputed feed rows newest first using the last status ID. No story aggregation at read time.",
           "must": [
             "Delegate to the server StatusService; return JSON with CORS headers.",
-            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Preserve full status IDs across pagination; never return posting journal rows in timelines."
           ]
         }
       },
@@ -2157,10 +2185,11 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Require an active session. Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+          "why": "Require an active session; query the requested author's stored story newest first, continuing after the exact last status ID. Posting journal records are excluded.",
           "must": [
             "Delegate to the server StatusService; return JSON with CORS headers.",
-            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Preserve full status IDs across pagination; never return posting journal rows in timelines."
           ]
         }
       },
@@ -2233,10 +2262,12 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Require an active session matching the post author; acknowledge without persisting the post. Forged authors return 403.",
+          "why": "Post as the session owner using server time/profile and a stable requestId. Atomically freeze a complete audience and story; checkpoint idempotent feed batches. Return success only after delivery completes. Retry the same intent after 409/503 or an ambiguous response.",
           "must": [
             "Delegate to the server StatusService; return JSON with CORS headers.",
-            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Preserve full status IDs across pagination; never return posting journal rows in timelines.",
+            "Freeze recipients with a transactional relationship-version/count check; only acknowledge completed fanout and retain retry identity/progress on failure."
           ]
         }
       },
@@ -2261,7 +2292,9 @@
               {
                 "Effect": "Allow",
                 "Action": [
-                  "dynamodb:PutItem"
+                  "dynamodb:PutItem",
+                  "dynamodb:GetItem",
+                  "dynamodb:UpdateItem"
                 ],
                 "Resource": [
                   {
@@ -2306,7 +2339,8 @@
               {
                 "Effect": "Allow",
                 "Action": [
-                  "dynamodb:GetItem"
+                  "dynamodb:GetItem",
+                  "dynamodb:ConditionCheckItem"
                 ],
                 "Resource": [
                   {
@@ -2344,10 +2378,25 @@
                     ]
                   }
                 ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FollowsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
               }
             ]
           }
-        ]
+        ],
+        "Timeout": 30
       }
     },
     "UsersTable": {
@@ -2493,6 +2542,16 @@
         },
         "SSESpecification": {
           "SSEEnabled": true
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Co-locate ordered public story rows and author-scoped durable posting intents without a new table.",
+          "must": [
+            "Retain stored data on replacement/deletion.",
+            "Numeric status-key range excludes !post# intent records from public story queries.",
+            "Create story and intent with the audience version/count check atomically."
+          ]
         }
       }
     },
