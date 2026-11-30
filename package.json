@@ -11,5 +11,8 @@
   "dependencies": {
     "rimraf": "^5.0.5",
     "vite-plugin-dts": "^3.7.3"
+  },
+  "scripts": {
+    "demo:setup": "node scripts/setup-demo.cjs"
   }
 }

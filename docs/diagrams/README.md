@@ -8,7 +8,11 @@ The success path starts with `submitPost(event)` on PostStatus and ends with
 client calls, JSON DTO conversion, API Gateway, the Lambda/handler boundary,
 server acknowledgement and the response path. It follows the current source:
 the component does not await its presenter call; the presenter awaits the service
-chain. The current server accepts a post without persistence. Cleanup after the
+chain. The server authorizes the session, freezes a complete follower audience
+under a transactional version/count check, persists story/journal state, then
+delivers and checkpoints idempotent batches. Pending intent IDs survive tab reloads
+through sessionStorage. Only complete delivery returns success. The diagram shows
+a new intent; retries use saved state rather than recapturing followers. Cleanup after the
 success notification is explained in the legend rather than added after the
 required final message.
 
@@ -23,7 +27,7 @@ python3 scripts/render-sequence.py
 pdftoppm -scale-to 2400 -singlefile -png output/pdf/post-status-sequence.pdf /tmp/post-status-sequence
 ```
 
-Temporary rendering environment used in this session:
-`/tmp/tweeter-pdf-tools/bin/python scripts/render-sequence.py`.
+November 30 rendering used PlantUML 1.2026.8 and temporary uvx packages:
+`UV_CACHE_DIR=/tmp/tweeter-pdf-cache uvx --with reportlab --with svglib python scripts/render-sequence.py`.
 The diagram source and rendering script are included in the source archive;
 the PDF is supplied separately.

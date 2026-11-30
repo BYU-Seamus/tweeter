@@ -1,119 +1,112 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { AuthToken, Dto, Status, User } from "tweeter-shared";
-import { ServerFacade } from "../src/network/ServerFacade";
+import { randomUUID } from "node:crypto";
 import { StatusService } from "../src/model.service/StatusService";
+import { Account, aliasFor, auth, eventually, facade, http, password, post, register, selected, timeline } from "./LiveFixture";
 
-const apiUrl = process.env.TWEETER_API_URL;
-if (!apiUrl?.trim()) throw new Error("Set TWEETER_API_URL to the deployed API base URL before running integration tests");
-const facade = new ServerFacade(apiUrl);
-const statusService = new StatusService(facade);
-const aliases = ["@allen", "@amy", "@bob", "@bonnie", "@chris", "@cindy", "@dan", "@dee", "@elliott", "@elizabeth", "@frank", "@fran", "@gary", "@giovanna", "@henry", "@helen", "@igor", "@isabel", "@justin", "@jill", "@kent", "@kathy"];
-let user: User;
-let authToken: AuthToken;
-
-function expectSession(session: [User, AuthToken]) {
-  const [account, token] = session;
-  expect(account).toBeInstanceOf(User);
-  expect(account.alias).toBe("@allen");
-  expect(account.name).toBe("Allen Anderson");
-  expect(account.imageUrl).toMatch(/^https:\/\//);
-  expect(token).toBeInstanceOf(AuthToken);
-  expect(token.token.trim().length).toBeGreaterThan(0);
-  expect(Number.isFinite(token.timestamp)).toBe(true);
-  expect(token.timestamp).toBeGreaterThan(0);
-}
-function expectDummyCount(count: number) {
-  expect(Number.isInteger(count)).toBe(true);
-  expect(count).toBeGreaterThanOrEqual(1);
-  expect(count).toBeLessThanOrEqual(10);
-}
-
+let writer: Account, reader: Account, stranger: Account;
+const prefix = `persistent-${randomUUID()}`;
 beforeAll(async () => {
-  [user, authToken] = await facade.login({ alias: "@integration", password: "dummy-password" });
-  expectSession([user, authToken]);
-});
+  writer = await register("writer"); reader = await register("reader"); stranger = await register("stranger");
+}, 120_000);
 
-describe("ServerFacade against the deployed dummy API (no mocks)", () => {
-  it("registers and reconstructs the expected dummy session", async () => {
-    expectSession(await facade.register({ alias: "@integration-new", password: "dummy-password", firstName: "Integration", lastName: "User", imageStringBase64: "AQID", imageFileExtension: "png" }));
+describe("persistent account lifecycle through the actual facade (no mocks)", () => {
+  it("registers real profiles, unpredictable tokens, and empty counts/timelines", async () => {
+    expect(writer.user).toBeInstanceOf(User); expect(writer.user.alias).toBe(aliasFor("writer"));
+    expect(writer.user.name).toBe("Integration writer"); expect(writer.token).toBeInstanceOf(AuthToken);
+    expect(writer.token.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(await facade.getFollowerCount(selected(writer, writer.user))).toBe(0);
+    expect(await facade.getFolloweeCount(selected(writer, writer.user))).toBe(0);
+    expect(await timeline(writer, "story")).toEqual([]); expect(await timeline(writer, "feed")).toEqual([]);
   });
-  it("logs in and reconstructs the expected dummy session", async () => {
-    expectSession(await facade.login({ alias: "@integration", password: "dummy-password" }));
+  it("serves the uploaded image publicly with its declared MIME type", async () => {
+    const response = await fetch(writer.user.imageUrl);
+    expect(response.status).toBe(200); expect(response.headers.get("content-type")).toContain("image/png");
+    expect([...new Uint8Array(await response.arrayBuffer()).slice(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
   });
-  it("finds a known user with usable domain methods", async () => {
-    const found = await facade.getUser({ authToken: Dto.token(authToken), alias: "@amy" });
-    expect(found).toBeInstanceOf(User);
-    expect(found?.alias).toBe("@amy");
-    expect(found?.name).toBe("Amy Ames");
+  it("validates real credentials and never exposes password hashes or digests", async () => {
+    const [user, token] = await facade.login({ alias: writer.user.alias, password });
+    expect(user.equals(writer.user)).toBe(true); expect(token.token).not.toBe(writer.token.token);
+    const response = await http("/user/get", { ...auth(writer), alias: writer.user.alias });
+    expect(Object.keys(response.body.user).sort()).toEqual(["alias", "firstName", "imageUrl", "lastName"]);
+    expect(JSON.stringify(response.body)).not.toMatch(/passwordHash|tokenDigest/);
+    await facade.logout({ authToken: Dto.token(token) });
   });
-  it("returns null for a missing user", async () => {
-    expect(await facade.getUser({ authToken: Dto.token(authToken), alias: "@integration-missing" })).toBeNull();
+  it("rejects wrong passwords, missing accounts and duplicate aliases", async () => {
+    await expect(facade.login({ alias: writer.user.alias, password: "incorrect" })).rejects.toMatchObject({ statusCode: 401 });
+    await expect(facade.login({ alias: aliasFor("missing"), password })).rejects.toMatchObject({ statusCode: 401 });
+    const response = await http("/user/register", { alias: writer.user.alias, password, firstName: "Duplicate", lastName: "User",
+      imageStringBase64: "iVBORw0KGgo=", imageFileExtension: "png" });
+    expect(response.status).toBe(409);
+    expect((await facade.getUser({ ...auth(writer), alias: writer.user.alias }))?.name).toBe("Integration writer");
   });
-  it.each(["loadMoreFollowers", "loadMoreFollowees"] as const)("%s follows serialized last-user cursors and omits the selected alias", async (method) => {
-    const received: string[] = [];
-    let lastUser: User | null = null;
-    for (let page = 0; page < 5; page++) {
-      const pageResult: [User[], boolean] = await facade[method]({ authToken: Dto.token(authToken), userAlias: user.alias, pageSize: 5, lastUser: lastUser ? Dto.user(lastUser) : null });
-      const users: User[] = pageResult[0];
-      const hasMore: boolean = pageResult[1];
-      expect(users).toHaveLength(page < 4 ? 5 : 1);
-      expect(hasMore).toBe(page < 4);
-      for (const item of users) { expect(item).toBeInstanceOf(User); expect(item.name.length).toBeGreaterThan(0); }
-      received.push(...users.map(item => item.alias));
-      lastUser = users[users.length - 1];
-    }
-    expect(received).toEqual(aliases.slice(1));
-    expect(await facade[method]({ authToken: Dto.token(authToken), userAlias: user.alias, pageSize: 5, lastUser: Dto.user(lastUser!) })).toEqual([[], false]);
-  });
-  it.each(["getFollowerCount", "getFolloweeCount"] as const)("%s returns a valid dummy count", async (method) => {
-    expectDummyCount(await facade[method]({ authToken: Dto.token(authToken), user: Dto.user(user) }));
-  });
-  it("returns a boolean follower status", async () => {
-    const selected = new User("Amy", "Ames", "@amy", "image");
-    expect(typeof await facade.getIsFollowerStatus({ authToken: Dto.token(authToken), user: Dto.user(user), selectedUser: Dto.user(selected) })).toBe("boolean");
-  });
-  it.each(["follow", "unfollow"] as const)("%s returns both selected-user counts", async (method) => {
-    const result = await facade[method]({ authToken: Dto.token(authToken), user: Dto.user(user) });
-    expect(result).toHaveLength(2);
-    result.forEach(expectDummyCount);
-  });
-  it("logs out successfully", async () => {
-    expect(await facade.logout({ authToken: Dto.token(authToken) })).toBeUndefined();
+  it("returns null for missing profiles and ignores forged client token timestamps", async () => {
+    expect(await facade.getUser({ ...auth(writer), alias: aliasFor("missing") })).toBeNull();
+    const response = await http("/user/get", { authToken: { token: writer.token.token, timestamp: -999999999 }, alias: writer.user.alias });
+    expect(response.status).toBe(200);
   });
 });
 
-describe("StatusService against the deployed dummy API (no mocks)", () => {
-  it.each(["loadMoreFeedItems", "loadMoreStoryItems"] as const)("%s retrieves the expected statuses and nested domain behavior through every cursor", async (method) => {
-    const received: Status[] = [];
-    let cursor: Status | null = null;
-    for (let page = 0; page < 7; page++) {
-      const pageResult: [Status[], boolean] = await statusService[method](authToken, user.alias, 7, cursor);
-      const items: Status[] = pageResult[0];
-      const hasMore: boolean = pageResult[1];
-      expect(items).toHaveLength(page < 6 ? 7 : 2);
-      expect(hasMore).toBe(page < 6);
-      for (const item of items) {
-        const index = received.length;
-        expect(item).toBeInstanceOf(Status);
-        expect(item.user).toBeInstanceOf(User);
-        expect(item.user.alias).toBe(aliases[index % 22]);
-        expect(item.timestamp).toBe(index * 30000000000);
-        expect(item.post).toMatch(new RegExp(`^Post ${Math.floor(index / 22)} ${index % 22}\\n`));
-        expect(item.formattedDate.length).toBeGreaterThan(0);
-        expect(item.segments.some(segment => segment.text.includes("http://byu.edu"))).toBe(true);
-        expect(item.equals(Dto.toStatus(Dto.status(item)))).toBe(true);
-        received.push(item);
-      }
-      cursor = items[items.length - 1];
-    }
-    expect(received).toHaveLength(44);
-    expect(await statusService[method](authToken, user.alias, 7, cursor)).toEqual([[], false]);
+describe("persistent relationships and precomputed feeds", () => {
+  it("does not backfill a pre-follow post", async () => {
+    await post(writer, `${prefix} before-follow`);
+    expect(await facade.follow(selected(reader, writer.user))).toEqual([1, 0]);
+    expect(await facade.getFollowerCount(selected(reader, writer.user))).toBe(1);
+    expect(await facade.getFolloweeCount(selected(reader, reader.user))).toBe(1);
+    expect(await facade.getIsFollowerStatus({ ...selected(reader, reader.user), selectedUser: Dto.user(writer.user) })).toBe(true);
+    expect(await timeline(reader, "feed")).toEqual([]);
   });
-  it("acknowledges posting without inserting into dummy story data", async () => {
-    const before = await statusService.loadMoreStoryItems(authToken, user.alias, 50, null);
-    expect(await statusService.postStatus(authToken, new Status("Integration @amy\nhttps://byu.edu", user, Date.now()))).toBeUndefined();
-    const after = await statusService.loadMoreStoryItems(authToken, user.alias, 50, null);
-    expect(after[0].map(Dto.status)).toEqual(before[0].map(Dto.status));
-    expect(after[1]).toBe(false);
+  it("rejects duplicate/self/missing changes without corrupting counters", async () => {
+    await expect(facade.follow(selected(reader, writer.user))).rejects.toMatchObject({ statusCode: 409 });
+    await expect(facade.follow(selected(reader, reader.user))).rejects.toMatchObject({ statusCode: 400 });
+    await expect(facade.follow(selected(reader, new User("Missing", "User", aliasFor("missing"), "image")))).rejects.toMatchObject({ statusCode: 404 });
+    expect(await facade.getFollowerCount(selected(reader, writer.user))).toBe(1);
+    expect(await facade.getFolloweeCount(selected(reader, reader.user))).toBe(1);
+  });
+  it("loads both list directions and waits for inverse-index propagation", async () => {
+    const [followers] = await eventually(() => facade.loadMoreFollowers({ ...auth(writer), userAlias: writer.user.alias, pageSize: 5, lastUser: null }),
+      ([items]) => items.some(user => user.alias === reader.user.alias));
+    expect(followers.map(user => user.alias)).toEqual([reader.user.alias]);
+    expect((await facade.loadMoreFollowees({ ...auth(reader), userAlias: reader.user.alias, pageSize: 5, lastUser: null }))[0].map(user => user.alias)).toEqual([writer.user.alias]);
+  });
+  it("stores more than ten posts, pages exact IDs and makes retries duplicate-free", async () => {
+    const retryId = randomUUID();
+    for (let i = 0; i < 12; i++) await post(writer, `${prefix} item-${i}\nhttps://byu.edu`, i === 11 ? retryId : randomUUID());
+    await post(writer, `${prefix} item-11\nhttps://byu.edu`, retryId);
+    const story = await timeline(reader, "story", writer.user.alias), feed = await timeline(reader, "feed");
+    expect(story).toHaveLength(13); expect(feed).toHaveLength(12);
+    expect(new Set(story.map(item => item.id)).size).toBe(13);
+    expect(feed.map(item => item.id)).toEqual(story.slice(0, 12).map(item => item.id));
+    expect(story.map(item => item.id)).toEqual(story.map(item => item.id).sort().reverse());
+    for (const item of story) {
+      expect(item).toBeInstanceOf(Status); expect(item.user).toBeInstanceOf(User);
+      expect(item.user.alias).toBe(writer.user.alias); expect(item.timestamp).toBeGreaterThan(0);
+      expect(item.id).toMatch(/^\d{16}#[A-Za-z0-9_-]+$/); expect(item.formattedDate).toBeTruthy();
+    }
+    expect(feed[0].segments.some(segment => segment.text.includes("https://byu.edu"))).toBe(true);
+    const [domainStory] = await new StatusService(facade).loadMoreStoryItems(reader.token, writer.user.alias, 5, null);
+    expect(domainStory[0].equals(story[0])).toBe(true);
+    expect(await facade.loadMoreFeedItems({ ...auth(reader), userAlias: reader.user.alias, pageSize: 5, lastItem: Dto.status(feed[feed.length - 1]) })).toEqual([[], false]);
+  }, 180_000);
+  it("rejects another account's feed and forged author/relationship identities", async () => {
+    await expect(facade.loadMoreFeedItems({ ...auth(stranger), userAlias: reader.user.alias, pageSize: 5, lastItem: null })).rejects.toMatchObject({ statusCode: 403 });
+    await expect(facade.postStatus({ ...auth(stranger), newStatus: { post: "forged", user: Dto.user(writer.user), timestamp: 0 }, requestId: randomUUID() })).rejects.toMatchObject({ statusCode: 403 });
+    await expect(facade.getIsFollowerStatus({ ...selected(stranger, reader.user), selectedUser: Dto.user(writer.user) })).rejects.toMatchObject({ statusCode: 403 });
+  });
+  it("keeps delivered posts after unfollow and excludes later posts", async () => {
+    const before = (await timeline(reader, "feed")).map(item => item.id);
+    expect(await facade.unfollow(selected(reader, writer.user))).toEqual([0, 0]);
+    await expect(facade.unfollow(selected(reader, writer.user))).rejects.toMatchObject({ statusCode: 409 });
+    expect(await facade.getFolloweeCount(selected(reader, reader.user))).toBe(0);
+    await post(writer, `${prefix} after-unfollow`);
+    expect((await timeline(reader, "feed")).map(item => item.id)).toEqual(before);
+    expect(await facade.getIsFollowerStatus({ ...selected(reader, reader.user), selectedUser: Dto.user(writer.user) })).toBe(false);
+  });
+  it("revokes logout tokens and preserves data on a fresh login", async () => {
+    await facade.logout(auth(writer));
+    await expect(facade.getUser({ ...auth(writer), alias: writer.user.alias })).rejects.toMatchObject({ statusCode: 401 });
+    const [user, token] = await facade.login({ alias: writer.user.alias, password }); writer = { user, token };
+    expect(await timeline(writer, "story")).toHaveLength(14);
+    await Promise.all([facade.logout(auth(writer)), facade.logout(auth(reader)), facade.logout(auth(stranger))]);
   });
 });

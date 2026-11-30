@@ -1,17 +1,20 @@
-# Deployed API documentation
+# Deployed persistent API
 
 Base URL: `https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev`
 
-API Gateway documentation version **2026-11-16-final-api** is published to `dev`.
-`tweeter-swagger.json` is the JSON Swagger 2.0 export from that stage with
-`extensions=apigateway`, including the deployed Lambda proxy integrations. All
-fourteen POST methods have descriptions and 200/400/500 response definitions.
-The SAM template remains the deployment source; this file is the deployed export.
+API Gateway documentation version **2026-11-30-persistent-api** is published to
+`dev`. `tweeter-swagger.json` is the November 30 Swagger 2.0 stage export with
+`extensions=apigateway`, fourteen described POST operations, deployed Lambda
+proxy integrations and persistent response definitions. The SAM template remains
+the deployment source. See [verification](../PERSISTENCE-VERIFICATION.md) for
+actual deployment results, limits and pending owner browser checks.
 
 All requests use POST and `Content-Type: application/json`. Except login and
-registration, include `authToken: { token: string, timestamp: number }` in the body.
-User DTOs contain `firstName`, `lastName`, `alias`, `imageUrl` strings. Status DTOs
-contain `post`, a user DTO in `user`, and a finite numeric `timestamp`.
+registration, include `authToken: { token: string, timestamp: number }` in the
+body. Tokens must identify an active stored session; client timestamps do not
+control identity or expiry. Successful responses return 200 and `success: true`.
+User DTOs contain only `firstName`, `lastName`, `alias`, `imageUrl` strings.
+Status DTOs contain `post`, a user DTO in `user`, `timestamp`, and persisted `id`.
 
 | Path | Request fields besides authToken | Success payload besides `success: true` |
 | --- | --- | --- |
@@ -19,76 +22,63 @@ contain `post`, a user DTO in `user`, and a finite numeric `timestamp`.
 | `/user/login` | `alias`, `password`; no token | `user`, `authToken` |
 | `/user/get` | `alias` | `user` DTO or null |
 | `/user/logout` | None | None |
-| `/follow/followers` | `userAlias`, positive integer `pageSize`, `lastUser` user DTO or null | `users` array, `hasMore` |
+| `/follow/followers` | `userAlias`, integer `pageSize` 1–100, `lastUser` user DTO or null | `users`, `hasMore` |
 | `/follow/followees` | Same page fields | `users`, `hasMore` |
-| `/follow/is-follower` | `user`, `selectedUser` user DTOs | `isFollower` boolean: whether user follows selectedUser |
+| `/follow/is-follower` | `user`, `selectedUser` user DTOs | `isFollower`: whether user follows selectedUser |
 | `/follow/follower-count` | `user` user DTO | `count` |
 | `/follow/followee-count` | `user` user DTO | `count` |
-| `/follow/follow` | `user` DTO to follow | `followerCount`, `followeeCount` |
-| `/follow/unfollow` | `user` DTO to unfollow | `followerCount`, `followeeCount` |
-| `/status/feed` | `userAlias`, positive integer `pageSize`, `lastItem` status DTO or null | `statuses` array, `hasMore` |
+| `/follow/follow` | `user` DTO to follow | `followerCount`, `followeeCount` for the selected target |
+| `/follow/unfollow` | `user` DTO to unfollow | Same counts |
+| `/status/feed` | `userAlias`, integer `pageSize` 1–100, `lastItem` status DTO or null | `statuses`, `hasMore` |
 | `/status/story` | Same page fields | `statuses`, `hasMore` |
-| `/status/post` | `newStatus` status DTO | None |
+| `/status/post` | `newStatus` status DTO, stable `requestId` | None |
 
-First-page cursors are null; subsequent cursors are the last returned item.
-Follow lists omit the selected alias. Dummy feed/story lists intentionally remain
-unfiltered by alias. Unknown cursors restart at the beginning. Follow status is
-random and counts are integers from 1 to 10. Registration/login return the dummy
-Allen Anderson session. Posts, relationships and logout are not persisted; tokens
-are validated for shape, without real authentication. These are development APIs.
+First-page cursors are null. Continue with the last returned user/status DTO;
+status continuation must retain its exact `id`. Relationships seek after the
+last alias; timelines order descending by timestamp plus unique identity, including
+equal timestamps. Unknown valid continuation positions seek after the position;
+they do not restart. Pages are not snapshots. Follower lists use the eventually
+consistent inverse index; followees, edges and stored counters read consistently.
 
-Invalid input returns 400 and `{ "success": false, "message": "..." }`.
-Unexpected failures return 500 with `Internal server error`. Successful responses
-return 200. Proxy responses include CORS, SAM supplies OPTIONS preflight, and
-API Gateway's default error responses include CORS. There is no need for AWS
-credentials in browser configuration or to run the deployed Jest suite.
+Registration validates image signature/type and a 2-MiB decoded size limit,
+conditionally creates an account with zero counts, and issues a session. Passwords
+are salted bcrypt hashes server-side, limited to 72 UTF-8 bytes; aliases are at
+most 100 bytes. Duplicate aliases return 409 with safe image compensation.
+Committed accounts/photos survive later sign-in failure; retry login. Sessions
+use unpredictable bearer tokens stored only as digests, with a default 30-minute
+sliding inactivity timeout. Logout revokes the stored session. TTL only cleans up.
+See [accounts/sessions](../ACCOUNTS-AND-SESSIONS.md) for exact limits and recovery.
 
-To export a newer deployed version, use API Gateway's stage export with Swagger
-and API Gateway extensions, or the GetExport API with `exportType: swagger`,
-`accepts: application/json`, and `parameters: { extensions: apigateway }`.
-Recheck all fourteen POST descriptions, integration definitions, and responses.
+Follow mutations derive the actor from the session and atomically update the edge
+and both counters. They reject self, missing, duplicate and absent relationships.
+A failed response may follow a successful write: refresh status/counts before
+retrying. See [persistent follows](../PERSISTENT-FOLLOWS.md).
 
-## Pending account/session contract (local source, November 18, 2026)
+Stories and feeds are stored; feeds are private to the session owner. Post authors
+and is-follower actors must match that owner. Posting chooses server time/profile/ID,
+freezes the verified audience and checkpoints batches of at most 25 recipients.
+A new follow gets future posts only; unfollow preserves earlier feed history.
+`requestId` is 16–100 letters/digits/underscore/hyphen. Reuse the same ID/content
+after an ambiguous failure. Success requires complete delivery. Partial stories
+and feeds may already be visible after failure; recovery requires a caller retry,
+with no worker/scheduler. Synchronous audience/time/size bounds and client intent
+storage limits are in [persistent timelines](../PERSISTENT-TIMELINES.md).
 
-The deployed export and dummy behavior described above have not been updated by
-this PR. Current source in `tweeter-server/template.json` adds persistent login,
-registration/photos, logout revocation, and server-side sliding expiry. All other
-routes validate stored sessions. Expected authentication/authorization/conflict
-failures are 401/403/409 with JSON/CORS; malformed token DTOs remain 400. Feed
-reads and post/is-follower actor aliases must match the session owner. Follow
-and timeline results still used FakeData at the account/session PR boundary;
-current relationship behavior is described below. See
-[account/session documentation](../ACCOUNTS-AND-SESSIONS.md) for limits, error
-messages, recovery behavior, and local verification. Regenerate the deployed
-export only after the final persistence deployment.
+| Status | Meaning |
+| --- | --- |
+| 400 | Malformed/oversized request, invalid cursor/page size or self-relationship |
+| 401 | Invalid credentials, unknown/expired/revoked session |
+| 403 | Forged actor/author or another account's private feed |
+| 404 | Missing account on relationship operations or posting author |
+| 409 | Duplicate alias, relationship conflict or conflicting posting intent/audience |
+| 500 | Unexpected failure, masked as `Internal server error`; account-created/sign-in-failed is actionable |
+| 503 | Posting audience updating, synchronous bounds or incomplete delivery; retry the same intent |
 
-## Pending persistent follow contract (local source, November 20, 2026)
+Error bodies contain `success: false` and a safe `message`. Proxy responses and
+API Gateway default errors include CORS; SAM supplies OPTIONS preflight. The
+browser, deployed Jest and demo need no AWS credentials.
 
-All seven follow routes now use stored relationships/counts; endpoint shapes and
-presenter signatures are unchanged. Page sizes are 1–100, and lastUser's alias
-is the exact continuation position within the requested owner/direction, even
-after the prior edge is removed. Public profiles are hydrated from stored users.
-Followees/edge status/counts read consistently; follower lists use an eventually
-consistent inverse index. Self-relationships return 400; missing accounts on
-count/page/mutation operations return 404; duplicate/absent relationship changes
-return 409. Mutations derive actors from sessions and return the target's fresh
-follower and followee counts in the existing order. Only status results remain
-dummy. See [PERSISTENT-FOLLOWS.md](../PERSISTENT-FOLLOWS.md) for failure/retry and
-index-propagation limits. This source contract is not deployed; the Swagger
-export above remains historical until the final persistence deployment.
-
-## Pending persistent timeline contract (local source, November 20, 2026)
-
-Status DTOs now include persisted `id`; later page requests must retain that ID
-in lastItem. Page sizes are 1–100, equal timestamps are ordered by the full ID,
-and reads use stored stories or the session owner's precomputed feed. Posting
-requires `requestId` (16–100 letters/digits/underscore/hyphen) alongside newStatus.
-The server chooses stored time/profile/identity, freezes verified followers,
-and checkpoints fanout. Reuse the same requestId/content after ambiguous failure;
-409 denotes a conflicting intent/audience, 503 pending capture/delivery or
-synchronous limits, and success denotes completed delivery. Oversized/malformed
-posts return 400, invalid sessions 401, forged authors/private feeds 403, and a
-missing posting author 404. All server FakeData behavior is now removed. See
-[PERSISTENT-TIMELINES.md](../PERSISTENT-TIMELINES.md) for partial visibility,
-recovery limits, and actual verification. The client/shared/server contract must
-be deployed together; the deployed Swagger export still describes the older API.
+To refresh this export after an authorized deployment, publish the API Gateway
+DocumentationVersion to the dev stage, then GetExport with `exportType: swagger`,
+`accepts: application/json`, `parameters: { extensions: apigateway }`. Verify all
+fourteen descriptions, proxy integrations, schema references and response codes.

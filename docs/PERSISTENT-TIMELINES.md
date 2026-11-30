@@ -2,7 +2,9 @@
 
 Implemented locally November 20, 2026 on `feature/persistent-timelines`, from
 `c933216` after PR #14 merged. No server service now uses FakeData. This is
-persistence PR 4, not deployment or final full-system verification.
+the persistence PR 4 implementation record. The subsequent November 30 deployment
+and live evidence are in [PERSISTENCE-VERIFICATION.md](PERSISTENCE-VERIFICATION.md).
+Browser verification remains pending; the checks below retain their PR 4 scope.
 
 ## Identity, authorization, and pagination
 
