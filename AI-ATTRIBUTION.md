@@ -253,3 +253,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Replace historical dummy deployed assertions with uniquely scoped real account, image, credential, follow/count/page, persistent story/feed, retry, fresh-login and revocation checks through the actual client facade/service and public HTTP API. Cover all fourteen success/preflight/error routes, public DTO privacy, forged actors, follow-time delivery and image/post limits. All 29 deployed tests pass in two suites against the updated dev stack without mocks; integration TypeScript compilation passes. Keep transient posting retries bounded to 503 with a stable intent; preserve other unexpected failures.
 - Review: TODO
+
+## 2026-11-30: package.json, scripts/prepare-deployment.py (new file), scripts/setup-demo.cjs (new file), tweeter-web/scripts/setup-demo.ts (new file), AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add a credential-free deterministic fourteen-handler deployment packager and a repeatable scoped API demo with private mode-0600 credential state, resumable login/setup, stable post IDs, strong-edge reconciliation, bounded retries and pacing for small dev tables. Check complete five-item relationship/timeline page chains and exact counts, avoid shared resets and credential output, and pace/revoke setup sessions. Typechecking passes; the packager reproduces deployed ZIP/template hashes. After two earlier masked-error attempts, two consecutive complete demo runs pass with unchanged 27 followers, twelve followees and twelve story/feed items; consistent queries confirm twelve feed rows for all 27 recipients. No production runtime or capacity change in this commit.
+- Review: TODO
