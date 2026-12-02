@@ -12,7 +12,7 @@
   "paths": {
     "/follow/follow": {
       "post": {
-        "description": "Follow user and return the selected user follower and followee counts; no relationship is persisted.",
+        "description": "Follow the target as the session owner, atomically updating the edge and both counts. Reject self-follow with 400, missing users with 404, duplicates/conflicts with 409. Return the target's fresh follower and followee counts.",
         "operationId": "Follow",
         "consumes": [
           "application/json"
@@ -42,6 +42,21 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
+          },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "404": {
+            "description": "Requested account does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
           },
           "500": {
             "description": "Unexpected server error",
@@ -106,7 +121,7 @@
     },
     "/follow/followee-count": {
       "post": {
-        "description": "Return the selected user followee count (random dummy count from 1 to 10).",
+        "description": "Require an active session and read the selected account's stored followee count, including zero. Return 404 for a missing account.",
         "operationId": "GetFolloweeCount",
         "consumes": [
           "application/json"
@@ -136,6 +151,21 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
+          },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "404": {
+            "description": "Requested account does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
           },
           "500": {
             "description": "Unexpected server error",
@@ -200,7 +230,7 @@
     },
     "/follow/followees": {
       "post": {
-        "description": "Return followees after lastUser, omitting userAlias; null starts the first page.",
+        "description": "Require an active session; query stored followees consistently and hydrate public profiles. Continue after lastUser alias.",
         "operationId": "GetFollowees",
         "consumes": [
           "application/json"
@@ -230,6 +260,21 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
+          },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "404": {
+            "description": "Requested account does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
           },
           "500": {
             "description": "Unexpected server error",
@@ -294,7 +339,7 @@
     },
     "/follow/follower-count": {
       "post": {
-        "description": "Return the selected user follower count (random dummy count from 1 to 10).",
+        "description": "Require an active session and read the selected account's stored follower count, including zero. Return 404 for a missing account.",
         "operationId": "GetFollowerCount",
         "consumes": [
           "application/json"
@@ -324,6 +369,21 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
+          },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "404": {
+            "description": "Requested account does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
           },
           "500": {
             "description": "Unexpected server error",
@@ -388,7 +448,7 @@
     },
     "/follow/followers": {
       "post": {
-        "description": "Return followers after lastUser, omitting userAlias; null starts the first page.",
+        "description": "Require an active session; query stored followers through the inverse index and hydrate public profiles. Continue after lastUser alias; list propagation is eventual.",
         "operationId": "GetFollowers",
         "consumes": [
           "application/json"
@@ -418,6 +478,21 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
+          },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "404": {
+            "description": "Requested account does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
           },
           "500": {
             "description": "Unexpected server error",
@@ -482,7 +557,7 @@
     },
     "/follow/is-follower": {
       "post": {
-        "description": "Return whether user follows selectedUser (random dummy status).",
+        "description": "Require an active session matching user; read whether that account follows selectedUser from the stored directional edge.",
         "operationId": "IsFollower",
         "consumes": [
           "application/json"
@@ -512,6 +587,15 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
+          },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
           },
           "500": {
             "description": "Unexpected server error",
@@ -576,7 +660,7 @@
     },
     "/follow/unfollow": {
       "post": {
-        "description": "Unfollow user and return the selected user follower and followee counts; no relationship is persisted.",
+        "description": "Unfollow the target as the session owner, atomically removing the edge and decrementing both counts. Reject self-unfollow with 400, missing users with 404, absent edges/conflicts with 409. Return the target's fresh counts.",
         "operationId": "Unfollow",
         "consumes": [
           "application/json"
@@ -606,6 +690,21 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
+          },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "404": {
+            "description": "Requested account does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
           },
           "500": {
             "description": "Unexpected server error",
@@ -670,7 +769,7 @@
     },
     "/status/feed": {
       "post": {
-        "description": "Return dummy feed statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+        "description": "Require the session owner to match userAlias; query stored, precomputed feed rows newest first using the last status ID. No story aggregation at read time.",
         "operationId": "GetFeed",
         "consumes": [
           "application/json"
@@ -700,6 +799,15 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
+          },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
           },
           "500": {
             "description": "Unexpected server error",
@@ -764,7 +872,7 @@
     },
     "/status/post": {
       "post": {
-        "description": "Accept a status post without persisting it and return success.",
+        "description": "Post as the session owner using server time/profile and a stable requestId. Atomically freeze a complete audience and story; checkpoint idempotent feed batches. Return success only after delivery completes. Retry the same intent after 409/503 or an ambiguous response.",
         "operationId": "PostStatus",
         "consumes": [
           "application/json"
@@ -795,8 +903,29 @@
               "$ref": "#/definitions/ErrorResponse"
             }
           },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "404": {
+            "description": "Author account does not exist",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
+          },
           "500": {
             "description": "Unexpected server error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "503": {
+            "description": "Audience is updating, synchronous bounds reached, or delivery remains pending; retry the same requestId",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -858,7 +987,7 @@
     },
     "/status/story": {
       "post": {
-        "description": "Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+        "description": "Require an active session; query the requested author's stored story newest first, continuing after the exact last status ID. Posting journal records are excluded.",
         "operationId": "GetStory",
         "consumes": [
           "application/json"
@@ -888,6 +1017,15 @@
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
+          },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
           },
           "500": {
             "description": "Unexpected server error",
@@ -952,13 +1090,22 @@
     },
     "/user/get": {
       "post": {
-        "description": "Find a user by alias; return null when absent.",
+        "description": "Require an active session and return a public profile by alias, or null when absent.",
         "responses": {
           "200": {
             "description": "Success"
           },
           "400": {
             "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
           },
           "500": {
             "description": "Unexpected server error"
@@ -1020,13 +1167,22 @@
     },
     "/user/login": {
       "post": {
-        "description": "Sign in and return a dummy user session.",
+        "description": "Verify stored credentials and issue a persistent session. Invalid alias/password returns 401.",
         "responses": {
           "200": {
             "description": "Success"
           },
           "400": {
             "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
           },
           "500": {
             "description": "Unexpected server error"
@@ -1088,13 +1244,22 @@
     },
     "/user/logout": {
       "post": {
-        "description": "Sign out using the supplied session token.",
+        "description": "Validate the session and revoke it by deleting its stored digest.",
         "responses": {
           "200": {
             "description": "Success"
           },
           "400": {
             "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
           },
           "500": {
             "description": "Unexpected server error"
@@ -1156,13 +1321,22 @@
     },
     "/user/register": {
       "post": {
-        "description": "Register with an image and return a dummy user session.",
+        "description": "Create a persistent account with a bcrypt password hash and validated photo, then issue a session. Duplicate aliases return 409.",
         "responses": {
           "200": {
             "description": "Success"
           },
           "400": {
             "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or expired/revoked session"
+          },
+          "403": {
+            "description": "Session identity does not permit this operation"
+          },
+          "409": {
+            "description": "Alias or stored record conflicts"
           },
           "500": {
             "description": "Unexpected server error"
@@ -1235,6 +1409,11 @@
         "post": {
           "type": "string",
           "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "description": "Immutable persisted status identity; required in subsequent timeline lastItem DTOs.",
+          "pattern": "^[0-9]{16}#[A-Za-z0-9_-]{1,100}$"
         },
         "user": {
           "$ref": "#/definitions/UserDto"
@@ -1342,6 +1521,7 @@
       ],
       "properties": {
         "lastUser": {
+          "description": "Continue after this user alias within userAlias and this list direction; null starts at the beginning. Other profile fields do not affect the position.",
           "$ref": "#/definitions/UserDto"
         },
         "authToken": {
@@ -1353,7 +1533,8 @@
         },
         "pageSize": {
           "type": "integer",
-          "minimum": 1.0
+          "minimum": 1,
+          "maximum": 100
         }
       }
     },
@@ -1450,11 +1631,19 @@
       "type": "object",
       "required": [
         "authToken",
-        "newStatus"
+        "newStatus",
+        "requestId"
       ],
       "properties": {
         "newStatus": {
           "$ref": "#/definitions/StatusDto"
+        },
+        "requestId": {
+          "type": "string",
+          "description": "Stable author-scoped posting intent ID. Reuse unchanged after ambiguous failures.",
+          "minLength": 16,
+          "maxLength": 100,
+          "pattern": "^[A-Za-z0-9_-]+$"
         },
         "authToken": {
           "$ref": "#/definitions/AuthTokenDto"
@@ -1478,11 +1667,13 @@
           "minLength": 1
         },
         "lastItem": {
+          "description": "Null starts a timeline. Subsequent DTOs must include the exact persisted ID, including for equal timestamps.",
           "$ref": "#/definitions/StatusDto"
         },
         "pageSize": {
           "type": "integer",
-          "minimum": 1.0
+          "minimum": 1,
+          "maximum": 100
         }
       }
     },
@@ -1503,8 +1694,8 @@
     }
   },
   "x-amazon-apigateway-documentation": {
-    "version": "2026-11-16-final-api",
-    "createdDate": "2026-11-17T03:22:47Z",
+    "version": "2026-11-30-persistent-api",
+    "createdDate": "2026-11-30T20:44:43Z",
     "documentationParts": [
       {
         "location": {
@@ -1523,7 +1714,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Follow user and return the selected user follower and followee counts; no relationship is persisted."
+          "description": "Follow the target as the session owner, atomically updating the edge and both counts. Reject self-follow with 400, missing users with 404, duplicates/conflicts with 409. Return the target's fresh follower and followee counts."
         }
       },
       {
@@ -1543,7 +1734,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Return the selected user followee count (random dummy count from 1 to 10)."
+          "description": "Require an active session and read the selected account's stored followee count, including zero. Return 404 for a missing account."
         }
       },
       {
@@ -1563,7 +1754,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Return followees after lastUser, omitting userAlias; null starts the first page."
+          "description": "Require an active session; query stored followees consistently and hydrate public profiles. Continue after lastUser alias."
         }
       },
       {
@@ -1583,7 +1774,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Return the selected user follower count (random dummy count from 1 to 10)."
+          "description": "Require an active session and read the selected account's stored follower count, including zero. Return 404 for a missing account."
         }
       },
       {
@@ -1603,7 +1794,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Return followers after lastUser, omitting userAlias; null starts the first page."
+          "description": "Require an active session; query stored followers through the inverse index and hydrate public profiles. Continue after lastUser alias; list propagation is eventual."
         }
       },
       {
@@ -1623,7 +1814,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Return whether user follows selectedUser (random dummy status)."
+          "description": "Require an active session matching user; read whether that account follows selectedUser from the stored directional edge."
         }
       },
       {
@@ -1643,7 +1834,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Unfollow user and return the selected user follower and followee counts; no relationship is persisted."
+          "description": "Unfollow the target as the session owner, atomically removing the edge and decrementing both counts. Reject self-unfollow with 400, missing users with 404, absent edges/conflicts with 409. Return the target's fresh counts."
         }
       },
       {
@@ -1663,7 +1854,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Return dummy feed statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias."
+          "description": "Require the session owner to match userAlias; query stored, precomputed feed rows newest first using the last status ID. No story aggregation at read time."
         }
       },
       {
@@ -1683,7 +1874,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Accept a status post without persisting it and return success."
+          "description": "Post as the session owner using server time/profile and a stable requestId. Atomically freeze a complete audience and story; checkpoint idempotent feed batches. Return success only after delivery completes. Retry the same intent after 409/503 or an ambiguous response."
         }
       },
       {
@@ -1703,7 +1894,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias."
+          "description": "Require an active session; query the requested author's stored story newest first, continuing after the exact last status ID. Posting journal records are excluded."
         }
       },
       {
@@ -1723,7 +1914,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Find a user by alias; return null when absent."
+          "description": "Require an active session and return a public profile by alias, or null when absent."
         }
       },
       {
@@ -1743,7 +1934,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Sign in and return a dummy user session."
+          "description": "Verify stored credentials and issue a persistent session. Invalid alias/password returns 401."
         }
       },
       {
@@ -1763,7 +1954,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Sign out using the supplied session token."
+          "description": "Validate the session and revoke it by deleting its stored digest."
         }
       },
       {
@@ -1783,7 +1974,43 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Register with an image and return a dummy user session."
+          "description": "Create a persistent account with a bcrypt password hash and validated photo, then issue a session. Duplicate aliases return 409."
+        }
+      },
+      {
+        "location": {
+          "type": "MODEL",
+          "name": "PostStatusRequest.requestId"
+        },
+        "properties": {
+          "description": "Stable author-scoped posting intent ID. Reuse unchanged after ambiguous failures."
+        }
+      },
+      {
+        "location": {
+          "type": "MODEL",
+          "name": "StatusDto.id"
+        },
+        "properties": {
+          "description": "Immutable persisted status identity; required in subsequent timeline lastItem DTOs."
+        }
+      },
+      {
+        "location": {
+          "type": "MODEL",
+          "name": "StatusPageRequest.lastItem"
+        },
+        "properties": {
+          "description": "Null starts a timeline. Subsequent DTOs must include the exact persisted ID, including for equal timestamps."
+        }
+      },
+      {
+        "location": {
+          "type": "MODEL",
+          "name": "UserPageRequest.lastUser"
+        },
+        "properties": {
+          "description": "Continue after this user alias within userAlias and this list direction; null starts at the beginning. Other profile fields do not affect the position."
         }
       },
       {
@@ -1824,6 +2051,50 @@
           "type": "RESPONSE",
           "path": "/follow/follow",
           "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follow",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follow",
+          "method": "POST",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "Requested account does not exist"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follow",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follow",
+          "method": "POST",
           "statusCode": "500"
         },
         "properties": {
@@ -1861,6 +2132,50 @@
         },
         "properties": {
           "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followee-count",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followee-count",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followee-count",
+          "method": "POST",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "Requested account does not exist"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followee-count",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
         }
       },
       {
@@ -1912,6 +2227,50 @@
           "type": "RESPONSE",
           "path": "/follow/followees",
           "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followees",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followees",
+          "method": "POST",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "Requested account does not exist"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followees",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followees",
+          "method": "POST",
           "statusCode": "500"
         },
         "properties": {
@@ -1949,6 +2308,50 @@
         },
         "properties": {
           "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follower-count",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follower-count",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follower-count",
+          "method": "POST",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "Requested account does not exist"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/follower-count",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
         }
       },
       {
@@ -2000,6 +2403,50 @@
           "type": "RESPONSE",
           "path": "/follow/followers",
           "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followers",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followers",
+          "method": "POST",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "Requested account does not exist"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followers",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/followers",
+          "method": "POST",
           "statusCode": "500"
         },
         "properties": {
@@ -2037,6 +2484,39 @@
         },
         "properties": {
           "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/is-follower",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/is-follower",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/is-follower",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
         }
       },
       {
@@ -2088,6 +2568,50 @@
           "type": "RESPONSE",
           "path": "/follow/unfollow",
           "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/unfollow",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/unfollow",
+          "method": "POST",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "Requested account does not exist"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/unfollow",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/follow/unfollow",
+          "method": "POST",
           "statusCode": "500"
         },
         "properties": {
@@ -2132,6 +2656,39 @@
           "type": "RESPONSE",
           "path": "/status/feed",
           "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/feed",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/feed",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/feed",
+          "method": "POST",
           "statusCode": "500"
         },
         "properties": {
@@ -2176,10 +2733,65 @@
           "type": "RESPONSE",
           "path": "/status/post",
           "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/post",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/post",
+          "method": "POST",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "Author account does not exist"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/post",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/post",
+          "method": "POST",
           "statusCode": "500"
         },
         "properties": {
           "description": "Unexpected server error"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/post",
+          "method": "POST",
+          "statusCode": "503"
+        },
+        "properties": {
+          "description": "Audience is updating, synchronous bounds reached, or delivery remains pending; retry the same requestId"
         }
       },
       {
@@ -2213,6 +2825,39 @@
         },
         "properties": {
           "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/story",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/story",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/status/story",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
         }
       },
       {
@@ -2257,6 +2902,39 @@
         },
         "properties": {
           "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/get",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/get",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/get",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
         }
       },
       {
@@ -2301,6 +2979,39 @@
         },
         "properties": {
           "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/login",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/login",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/login",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
         }
       },
       {
@@ -2345,6 +3056,39 @@
         },
         "properties": {
           "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/logout",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/logout",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/logout",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
         }
       },
       {
@@ -2389,6 +3133,39 @@
         },
         "properties": {
           "description": "Invalid request"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/register",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "Invalid credentials or expired/revoked session"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/register",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "Session identity does not permit this operation"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user/register",
+          "method": "POST",
+          "statusCode": "409"
+        },
+        "properties": {
+          "description": "Alias or stored record conflicts"
         }
       },
       {

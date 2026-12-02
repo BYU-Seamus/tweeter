@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { Link } from "react-router-dom";
 import { Status, Type } from "tweeter-shared";
 import { useUserNavigation } from "../mainLayout/hooks/useUserNavigation";
@@ -16,7 +17,7 @@ const Post = (props: Props) => {
         segment.type === Type.alias ? (
           <Link
             key={index}
-            to={`${props.featurePath}/${segment.text}`}
+            to={`/story/${encodeURIComponent(segment.text)}`}
             onClick={navigateToUser}
           >
             {segment.text}

@@ -1,9 +1,19 @@
 # Tweeter API
 
+The [account/session implementation](../docs/ACCOUNTS-AND-SESSIONS.md) wires real
+accounts, password hashing, profile photos, session expiry, and authorization to
+the [storage foundation](../docs/PERSISTENCE-STORAGE.md).
+[Persistent follows](../docs/PERSISTENT-FOLLOWS.md) now store relationships,
+counts and list pages. [Persistent timelines](../docs/PERSISTENT-TIMELINES.md)
+now store stories and precomputed feeds with resumable posting intents. The
+integrated runtime was deployed November 30, 2026. Current live results and the
+pending browser checklist are in [persistence verification](../docs/PERSISTENCE-VERIFICATION.md).
+Follow DEVELOPMENT-HANDOFF.md for the current PR gate.
+
 Build shared code, then server bundles from the repository root:
 
 ```sh
-npm install
+npm ci
 npm run build --workspace tweeter-shared
 npm run build --workspace tweeter-server
 cd tweeter-server
@@ -12,7 +22,7 @@ sam build --template-file template.json
 sam deploy --template-file .aws-sam/build/template.yaml --config-file "$PWD/samconfig.toml"
 ```
 
-SAM uses the default AWS profile in us-east-1 and creates the isolated `tweeter-users-dev` stack. Review the change set before deployment. Lambda bundles include shared runtime dependencies without a separately maintained layer. These public development endpoints use dummy authentication and do not persist users or sessions.
+SAM uses the default AWS profile in us-east-1 and updates the existing `tweeter-users-dev` development stack. Review the change set before deployment. Lambda bundles include shared runtime dependencies without a separately maintained layer. The current source persists accounts/sessions/relationships and requires real session authorization; the integrated runtime is deployed, with current evidence linked above.
 
 Copy `tweeter-web/.env.example` to `tweeter-web/.env.local` and set VITE_API_URL to the stack's ApiUrl output. Restart Vite after changing it. Never put AWS credentials in frontend configuration.
 
@@ -27,7 +37,7 @@ npm run build --workspace tweeter-shared
 npm test --workspace tweeter-server
 ```
 
-Jest uses ts-jest with tsconfig.test.json and a Node environment. The handler suites use @typestrong/ts-mockito to stub UserService and FollowService and verify delegation, DTO conversion, validation, and error responses. Separate suites check the real dummy service and domain serialization. These tests run locally without AWS credentials or a deployed API.
+Jest uses ts-jest with tsconfig.test.json and a Node environment. The handler suites use @typestrong/ts-mockito to stub UserService and FollowService and verify delegation, DTO conversion, validation, and error responses. Separate suites check account/session lifecycle and failure handling, authorization through real services/handlers, relationship/timeline pagination, durable fanout recovery through handlers/services/adapters, and domain serialization. These tests run locally without AWS credentials or a deployed API.
 
 The production build still compiles only src; it does not emit or bundle test files. Run `npm run build --workspace tweeter-server` separately to verify production compilation and Lambda bundling.
 
@@ -49,21 +59,27 @@ Lambda proxy integrations.
 | `/follow/follow` | `user` (user DTO to follow) | `followerCount`, `followeeCount` |
 | `/follow/unfollow` | `user` (user DTO to unfollow) | `followerCount`, `followeeCount` |
 
-Start a page request with `lastUser: null`; use the last returned user's DTO as
-the next cursor. Both lists omit `userAlias`, matching the previous local dummy
-behavior. A cursor that is absent from FakeData restarts at the beginning, also
-matching that behavior. Follow/unfollow return the selected user's follower count
-first and followee count second in the client tuple, using one HTTP request.
+Start with `lastUser: null`; continue after the last returned user's alias.
+Only aliases determine the continuation position, and the prior edge/profile
+need not still exist. Requested page sizes are 1–100; empty lists are valid. Pages hydrate stored public
+profiles in alias order. An unknown continuation alias seeks after that alias
+instead of restarting. Followee reads are strongly consistent; follower lists
+use the inverse index and can lag stored counts/status during propagation.
 
-FakeData returns random boolean follower status and random counts from 1 to 10.
-Follow/unfollow do not persist relationships, so subsequent status/count requests
-need not agree with earlier ones. Tokens are validated for shape; this development
-API does not verify real sessions.
+Every operation validates and refreshes a stored session. Follow/unfollow use its
+owner as the actor, reject self-relationships, and atomically update the edge and
+both stored counts. The returned tuple is the selected user's follower count
+then followee count. Count reads include zero; is-follower reads a real directional
+edge and requires its submitted actor to match the session. No follow operation
+uses FakeData. A failed response after a committed mutation does not undo it;
+refresh status/counts before retrying.
 
-Malformed bodies, tokens, users, page sizes, and cursors return HTTP 400 with
-`{ success: false, message }`. Unexpected service failures return HTTP 500 with a
-generic message. Successful responses return HTTP 200. Lambda responses include
-CORS on success and errors; SAM supplies OPTIONS and gateway-error CORS responses.
+Malformed inputs/self-relationships return 400, invalid sessions 401, forged
+is-follower actors 403, missing count/page/mutation accounts 404, and duplicate/
+absent relationship changes 409. Unexpected failures return a masked 500.
+Success is 200; JSON/CORS remains present on every proxy response. SAM supplies
+OPTIONS and gateway-error CORS. Full details and current verification:
+[Persistent follows](../docs/PERSISTENT-FOLLOWS.md).
 
 ## Follow API validation (November 16, 2026)
 
@@ -107,7 +123,7 @@ between sessions. They are not project dependencies or submission files.
 
 ## Status endpoints
 
-Status operations follow the same POST, JSON-body token and 200/400/500/CORS
+Status operations follow the same POST, JSON-body token and HTTP/CORS
 conventions described above. A status DTO contains `post` (nonblank string),
 `user` (user DTO) and `timestamp` (finite number, including zero). The complete
 status DTO is used as the cursor; generated post segments and private domain
@@ -118,22 +134,25 @@ objects, including formatted dates, parsed links, mentions and newline segments.
 | --- | --- | --- |
 | `/status/feed` | `userAlias`, positive integer `pageSize`, `lastItem` (status DTO or null) | `statuses` (status DTO array), `hasMore` |
 | `/status/story` | Same page fields | `statuses`, `hasMore` |
-| `/status/post` | `newStatus` (status DTO) | No additional fields |
+| `/status/post` | `newStatus` (status DTO), stable `requestId` | No additional fields |
 
-Start with `lastItem: null`, then send the last returned status as the next
-cursor. Both lists preserve the existing unfiltered FakeData behavior: `userAlias`
-is accepted and forwarded but does not filter dummy statuses. Unknown cursors
-restart at the beginning. Posting acknowledges the supplied status without
-persisting it, so a successful post does not insert an item into subsequent
-feed/story pages. Dummy authentication remains unchanged.
+Start with `lastItem: null`; subsequent DTOs include the returned status `id`,
+which distinguishes equal-time posts. Page sizes are 1–100. Story reads query the
+requested author; feed reads query only the authenticated recipient's stored,
+precomputed feed. New accounts have empty timelines. No server service uses
+FakeData.
 
-All fourteen client service operations now call ServerFacade and
-ClientCommunicator; no client source uses FakeData or artificial service delays.
-The SAM template documents all fourteen POST routes and their separate Lambda
-proxy integrations. Feed/story/post handler tests cover reconstructed nested
-objects and cursors, empty final pages, base64 requests, invalid input and masked
-service errors. Client tests cover service forwarding, JSON transport, domain
-rehydration, generated segments and HTTP errors.
+Posting requires a stable `requestId` alongside `newStatus`. The server supplies
+time, identity and the stored author profile, atomically freezes a verified
+follower audience with a story/journal record, then delivers and checkpoints
+idempotent batches of at most 25. The client preserves pending request IDs across
+tab reloads. Retry the same ID/content after an uncertain response; success means
+all saved recipients were delivered. Later follows do not get old posts, and
+unfollow does not remove delivered posts. Delivery is not atomic across feeds.
+
+Read [PERSISTENT-TIMELINES.md](../docs/PERSISTENT-TIMELINES.md) for error contracts,
+version checks, synchronous limits, recovery triggers and client-ID retention
+limitations. The coordinated source changes remain undeployed.
 
 ## Status API validation (November 16, 2026, America/Denver)
 
@@ -166,3 +185,15 @@ rehydration, generated segments and HTTP errors.
   CORS and OPTIONS for all three routes. The existing user/follow live runner
   also passed again after the status update. These are temporary smoke checks,
   separate from the scheduled deployed Jest integration suite.
+
+Current account/session verification and failure semantics are recorded in
+[ACCOUNTS-AND-SESSIONS.md](../docs/ACCOUNTS-AND-SESSIONS.md). The November 16
+validation sections above are historical deployment records.
+
+The follow validation section dated November 16 describes the previous dummy
+deployment. The persistent follow implementation was locally verified November 20
+and deployed November 30; see the current verification linked above.
+
+Current timeline verification and read-only AWS stack checks are recorded in
+[PERSISTENT-TIMELINES.md](../docs/PERSISTENT-TIMELINES.md). Historical dummy
+deployment results above do not verify the new persistent runtime.

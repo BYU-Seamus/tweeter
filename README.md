@@ -1,6 +1,10 @@
 # Tweeter-Web
 
-A starter project for the Tweeter Web application.
+Tweeter uses a persistent AWS development API for accounts, sessions, relationships,
+stories and precomputed feeds. See [current verification](docs/PERSISTENCE-VERIFICATION.md)
+for setup commands, repeatable demo data and the pending browser checklist, and
+[the handoff](DEVELOPMENT-HANDOFF.md) for PR/review state. API details are in
+[docs/api](docs/api/README.md).
 
 ## Setting Up the Project
 

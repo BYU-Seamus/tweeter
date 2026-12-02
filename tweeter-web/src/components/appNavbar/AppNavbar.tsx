@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import "./AppNavbar.css";
 import { Container, Nav, Navbar } from "react-bootstrap";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -9,7 +10,7 @@ import { useRef } from "react";
 
 const AppNavbar = () => {
   const location = useLocation();
-  const { authToken, displayedUser } = useUserInfo();
+  const { authToken, currentUser, displayedUser } = useUserInfo();
   const { clearUserInfo } = useUserInfoActions();
   const navigate = useNavigate();
   const { displayInfoMessage, displayErrorMessage, deleteMessage } = useMessageActions();
@@ -63,7 +64,7 @@ const AppNavbar = () => {
           <Nav className="ml-auto">
             <Nav.Item>
               <NavLink
-                to={`/feed/${displayedUser!.alias}`}
+                to={`/feed/${currentUser!.alias}`}
                 className={() =>
                   location.pathname.startsWith("/feed/")
                     ? "nav-link active"

@@ -1,13 +1,39 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
   "Transform": "AWS::Serverless-2016-10-31",
-  "Description": "Tweeter development API with separate user, follow and status Lambdas backed by nonpersistent fake data.",
+  "Description": "Tweeter development API with persistent accounts, sessions, relationships, stories and precomputed feeds; synchronous fanout uses durable posting intents.",
   "Globals": {
     "Function": {
       "Runtime": "nodejs22.x",
       "Timeout": 10,
       "MemorySize": 256,
-      "CodeUri": "bundle/"
+      "CodeUri": "bundle/",
+      "Environment": {
+        "Variables": {
+          "USERS_TABLE": {
+            "Ref": "UsersTable"
+          },
+          "SESSIONS_TABLE": {
+            "Ref": "SessionsTable"
+          },
+          "FOLLOWS_TABLE": {
+            "Ref": "FollowsTable"
+          },
+          "STORIES_TABLE": {
+            "Ref": "StoriesTable"
+          },
+          "FEEDS_TABLE": {
+            "Ref": "FeedsTable"
+          },
+          "PROFILE_BUCKET": {
+            "Ref": "ProfileImageBucket"
+          },
+          "FOLLOWER_INDEX": "FolloweeIndex",
+          "SESSION_INACTIVITY_MINUTES": {
+            "Ref": "SessionInactivityMinutes"
+          }
+        }
+      }
     }
   },
   "Resources": {
@@ -56,7 +82,7 @@
           "paths": {
             "/user/register": {
               "post": {
-                "description": "Register with an image and return a dummy user session.",
+                "description": "Create a persistent account with a bcrypt password hash and validated photo, then issue a session. Duplicate aliases return 409.",
                 "consumes": [
                   "application/json"
                 ],
@@ -72,6 +98,15 @@
                   },
                   "500": {
                     "description": "Unexpected server error"
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -85,7 +120,7 @@
             },
             "/user/login": {
               "post": {
-                "description": "Sign in and return a dummy user session.",
+                "description": "Verify stored credentials and issue a persistent session. Invalid alias/password returns 401.",
                 "consumes": [
                   "application/json"
                 ],
@@ -101,6 +136,15 @@
                   },
                   "500": {
                     "description": "Unexpected server error"
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -114,7 +158,7 @@
             },
             "/user/logout": {
               "post": {
-                "description": "Sign out using the supplied session token.",
+                "description": "Validate the session and revoke it by deleting its stored digest.",
                 "consumes": [
                   "application/json"
                 ],
@@ -130,6 +174,15 @@
                   },
                   "500": {
                     "description": "Unexpected server error"
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -143,7 +196,7 @@
             },
             "/user/get": {
               "post": {
-                "description": "Find a user by alias; return null when absent.",
+                "description": "Require an active session and return a public profile by alias, or null when absent.",
                 "consumes": [
                   "application/json"
                 ],
@@ -159,6 +212,15 @@
                   },
                   "500": {
                     "description": "Unexpected server error"
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -172,7 +234,7 @@
             },
             "/follow/followers": {
               "post": {
-                "description": "Return followers after lastUser, omitting userAlias; null starts the first page.",
+                "description": "Require an active session; query stored followers through the inverse index and hydrate public profiles. Continue after lastUser alias; list propagation is eventual.",
                 "consumes": [
                   "application/json"
                 ],
@@ -194,6 +256,21 @@
                   },
                   "500": {
                     "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Requested account does not exist",
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
@@ -221,7 +298,7 @@
             },
             "/follow/followees": {
               "post": {
-                "description": "Return followees after lastUser, omitting userAlias; null starts the first page.",
+                "description": "Require an active session; query stored followees consistently and hydrate public profiles. Continue after lastUser alias.",
                 "consumes": [
                   "application/json"
                 ],
@@ -243,6 +320,21 @@
                   },
                   "500": {
                     "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Requested account does not exist",
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
@@ -270,7 +362,7 @@
             },
             "/follow/is-follower": {
               "post": {
-                "description": "Return whether user follows selectedUser (random dummy status).",
+                "description": "Require an active session matching user; read whether that account follows selectedUser from the stored directional edge.",
                 "consumes": [
                   "application/json"
                 ],
@@ -295,6 +387,15 @@
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -319,7 +420,7 @@
             },
             "/follow/follower-count": {
               "post": {
-                "description": "Return the selected user follower count (random dummy count from 1 to 10).",
+                "description": "Require an active session and read the selected account's stored follower count, including zero. Return 404 for a missing account.",
                 "consumes": [
                   "application/json"
                 ],
@@ -341,6 +442,21 @@
                   },
                   "500": {
                     "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Requested account does not exist",
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
@@ -368,7 +484,7 @@
             },
             "/follow/followee-count": {
               "post": {
-                "description": "Return the selected user followee count (random dummy count from 1 to 10).",
+                "description": "Require an active session and read the selected account's stored followee count, including zero. Return 404 for a missing account.",
                 "consumes": [
                   "application/json"
                 ],
@@ -390,6 +506,21 @@
                   },
                   "500": {
                     "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Requested account does not exist",
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
@@ -417,7 +548,7 @@
             },
             "/follow/follow": {
               "post": {
-                "description": "Follow user and return the selected user follower and followee counts; no relationship is persisted.",
+                "description": "Follow the target as the session owner, atomically updating the edge and both counts. Reject self-follow with 400, missing users with 404, duplicates/conflicts with 409. Return the target's fresh follower and followee counts.",
                 "consumes": [
                   "application/json"
                 ],
@@ -439,6 +570,21 @@
                   },
                   "500": {
                     "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Requested account does not exist",
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
@@ -466,7 +612,7 @@
             },
             "/follow/unfollow": {
               "post": {
-                "description": "Unfollow user and return the selected user follower and followee counts; no relationship is persisted.",
+                "description": "Unfollow the target as the session owner, atomically removing the edge and decrementing both counts. Reject self-unfollow with 400, missing users with 404, absent edges/conflicts with 409. Return the target's fresh counts.",
                 "consumes": [
                   "application/json"
                 ],
@@ -488,6 +634,21 @@
                   },
                   "500": {
                     "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Requested account does not exist",
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
@@ -515,7 +676,7 @@
             },
             "/status/feed": {
               "post": {
-                "description": "Return dummy feed statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+                "description": "Require the session owner to match userAlias; query stored, precomputed feed rows newest first using the last status ID. No story aggregation at read time.",
                 "consumes": [
                   "application/json"
                 ],
@@ -540,6 +701,15 @@
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -564,7 +734,7 @@
             },
             "/status/story": {
               "post": {
-                "description": "Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+                "description": "Require an active session; query the requested author's stored story newest first, continuing after the exact last status ID. Posting journal records are excluded.",
                 "consumes": [
                   "application/json"
                 ],
@@ -589,6 +759,15 @@
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
                   }
                 },
                 "x-amazon-apigateway-integration": {
@@ -613,7 +792,7 @@
             },
             "/status/post": {
               "post": {
-                "description": "Accept a status post without persisting it and return success.",
+                "description": "Post as the session owner using server time/profile and a stable requestId. Atomically freeze a complete audience and story; checkpoint idempotent feed batches. Return success only after delivery completes. Retry the same intent after 409/503 or an ambiguous response.",
                 "consumes": [
                   "application/json"
                 ],
@@ -635,6 +814,27 @@
                   },
                   "500": {
                     "description": "Unexpected server error",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "401": {
+                    "description": "Invalid credentials or expired/revoked session"
+                  },
+                  "403": {
+                    "description": "Session identity does not permit this operation"
+                  },
+                  "409": {
+                    "description": "Alias or stored record conflicts"
+                  },
+                  "404": {
+                    "description": "Author account does not exist",
+                    "schema": {
+                      "$ref": "#/definitions/ErrorResponse"
+                    }
+                  },
+                  "503": {
+                    "description": "Audience is updating, synchronous bounds reached, or delivery remains pending; retry the same requestId",
                     "schema": {
                       "$ref": "#/definitions/ErrorResponse"
                     }
@@ -719,11 +919,13 @@
                 },
                 "pageSize": {
                   "type": "integer",
-                  "minimum": 1
+                  "minimum": 1,
+                  "maximum": 100
                 },
                 "lastUser": {
                   "$ref": "#/definitions/UserDto",
-                  "x-nullable": true
+                  "x-nullable": true,
+                  "description": "Continue after this user alias within userAlias and this list direction; null starts at the beginning. Other profile fields do not affect the position."
                 }
               }
             },
@@ -864,6 +1066,11 @@
                 },
                 "timestamp": {
                   "type": "number"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[0-9]{16}#[A-Za-z0-9_-]{1,100}$",
+                  "description": "Immutable persisted status identity; required in subsequent timeline lastItem DTOs."
                 }
               }
             },
@@ -885,11 +1092,13 @@
                 },
                 "pageSize": {
                   "type": "integer",
-                  "minimum": 1
+                  "minimum": 1,
+                  "maximum": 100
                 },
                 "lastItem": {
                   "$ref": "#/definitions/StatusDto",
-                  "x-nullable": true
+                  "x-nullable": true,
+                  "description": "Null starts a timeline. Subsequent DTOs must include the exact persisted ID, including for equal timestamps."
                 }
               }
             },
@@ -919,7 +1128,8 @@
               "type": "object",
               "required": [
                 "authToken",
-                "newStatus"
+                "newStatus",
+                "requestId"
               ],
               "properties": {
                 "authToken": {
@@ -927,6 +1137,13 @@
                 },
                 "newStatus": {
                   "$ref": "#/definitions/StatusDto"
+                },
+                "requestId": {
+                  "type": "string",
+                  "minLength": 16,
+                  "maxLength": 100,
+                  "pattern": "^[A-Za-z0-9_-]+$",
+                  "description": "Stable author-scoped posting intent ID. Reuse unchanged after ambiguous failures."
                 }
               }
             },
@@ -949,9 +1166,10 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Register with an image and return a dummy user session.",
+          "why": "Create a persistent account with a bcrypt password hash and validated photo, then issue a session. Duplicate aliases return 409.",
           "must": [
-            "Delegate to the server UserService; return JSON with CORS headers."
+            "Delegate to the server UserService; return JSON with CORS headers.",
+            "Retain a committed account and photo if session creation fails; never delete an image with uncertain ownership."
           ]
         }
       },
@@ -968,14 +1186,62 @@
               "Method": "post"
             }
           }
-        }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:PutItem",
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:PutItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "s3:PutObject",
+                  "s3:DeleteObject"
+                ],
+                "Resource": [
+                  {
+                    "Fn::Sub": "${ProfileImageBucket.Arn}/image/*"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "LoginFunction": {
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Sign in and return a dummy user session.",
+          "why": "Verify stored credentials and issue a persistent session. Invalid alias/password returns 401.",
           "must": [
             "Delegate to the server UserService; return JSON with CORS headers."
           ]
@@ -994,16 +1260,52 @@
               "Method": "post"
             }
           }
-        }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:PutItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "LogoutFunction": {
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Sign out using the supplied session token.",
+          "why": "Validate the session and revoke it by deleting its stored digest.",
           "must": [
-            "Delegate to the server UserService; return JSON with CORS headers."
+            "Delegate to the server UserService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1020,16 +1322,66 @@
               "Method": "post"
             }
           }
-        }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:DeleteItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "GetUserFunction": {
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Find a user by alias; return null when absent.",
+          "why": "Require an active session and return a public profile by alias, or null when absent.",
           "must": [
-            "Delegate to the server UserService; return JSON with CORS headers."
+            "Delegate to the server UserService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1046,16 +1398,67 @@
               "Method": "post"
             }
           }
-        }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "GetFollowersFunction": {
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return followers after lastUser, omitting userAlias; null starts the first page.",
+          "why": "Require an active session; query stored followers through the inverse index and hydrate public profiles. Continue after lastUser alias; list propagation is eventual.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Keep continuation scoped to the requested owner and direction; return only hydrated public profiles."
           ]
         }
       },
@@ -1072,16 +1475,98 @@
               "Method": "post"
             }
           }
-        }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:Query"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FollowsTable",
+                      "Arn"
+                    ]
+                  },
+                  {
+                    "Fn::Sub": "${FollowsTable.Arn}/index/FolloweeIndex"
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:BatchGetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "GetFolloweesFunction": {
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return followees after lastUser, omitting userAlias; null starts the first page.",
+          "why": "Require an active session; query stored followees consistently and hydrate public profiles. Continue after lastUser alias.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Keep continuation scoped to the requested owner and direction; return only hydrated public profiles."
           ]
         }
       },
@@ -1098,16 +1583,97 @@
               "Method": "post"
             }
           }
-        }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:Query"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FollowsTable",
+                      "Arn"
+                    ]
+                  },
+                  {
+                    "Fn::Sub": "${FollowsTable.Arn}/index/FolloweeIndex"
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:BatchGetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "IsFollowerFunction": {
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return whether user follows selectedUser (random dummy status).",
+          "why": "Require an active session matching user; read whether that account follows selectedUser from the stored directional edge.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1124,16 +1690,66 @@
               "Method": "post"
             }
           }
-        }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FollowsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "GetFollowerCountFunction": {
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return the selected user follower count (random dummy count from 1 to 10).",
+          "why": "Require an active session and read the selected account's stored follower count, including zero. Return 404 for a missing account.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1150,16 +1766,66 @@
               "Method": "post"
             }
           }
-        }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "GetFolloweeCountFunction": {
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return the selected user followee count (random dummy count from 1 to 10).",
+          "why": "Require an active session and read the selected account's stored followee count, including zero. Return 404 for a missing account.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing."
           ]
         }
       },
@@ -1176,16 +1842,67 @@
               "Method": "post"
             }
           }
-        }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "FollowFunction": {
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Follow user and return the selected user follower and followee counts; no relationship is persisted.",
+          "why": "Follow the target as the session owner, atomically updating the edge and both counts. Reject self-follow with 400, missing users with 404, duplicates/conflicts with 409. Return the target's fresh follower and followee counts.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Derive the follower from the session and change its edge plus both stored counts in one transaction."
           ]
         }
       },
@@ -1202,16 +1919,95 @@
               "Method": "post"
             }
           }
-        }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:PutItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FollowsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "UnfollowFunction": {
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Unfollow user and return the selected user follower and followee counts; no relationship is persisted.",
+          "why": "Unfollow the target as the session owner, atomically removing the edge and decrementing both counts. Reject self-unfollow with 400, missing users with 404, absent edges/conflicts with 409. Return the target's fresh counts.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers."
+            "Delegate to the server FollowService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Derive the follower from the session and change its edge plus both stored counts in one transaction."
           ]
         }
       },
@@ -1228,16 +2024,95 @@
               "Method": "post"
             }
           }
-        }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:DeleteItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FollowsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "GetFeedFunction": {
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return dummy feed statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+          "why": "Require the session owner to match userAlias; query stored, precomputed feed rows newest first using the last status ID. No story aggregation at read time.",
           "must": [
-            "Delegate to the server StatusService; return JSON with CORS headers."
+            "Delegate to the server StatusService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Preserve full status IDs across pagination; never return posting journal rows in timelines."
           ]
         }
       },
@@ -1254,16 +2129,67 @@
               "Method": "post"
             }
           }
-        }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:Query"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FeedsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "GetStoryFunction": {
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Return dummy story statuses after lastItem; null starts the first page. userAlias is accepted but FakeData does not filter by alias.",
+          "why": "Require an active session; query the requested author's stored story newest first, continuing after the exact last status ID. Posting journal records are excluded.",
           "must": [
-            "Delegate to the server StatusService; return JSON with CORS headers."
+            "Delegate to the server StatusService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Preserve full status IDs across pagination; never return posting journal rows in timelines."
           ]
         }
       },
@@ -1280,16 +2206,68 @@
               "Method": "post"
             }
           }
-        }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:Query"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "StoriesTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "PostStatusFunction": {
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Accept a status post without persisting it and return success.",
+          "why": "Post as the session owner using server time/profile and a stable requestId. Atomically freeze a complete audience and story; checkpoint idempotent feed batches. Return success only after delivery completes. Retry the same intent after 409/503 or an ambiguous response.",
           "must": [
-            "Delegate to the server StatusService; return JSON with CORS headers."
+            "Delegate to the server StatusService; return JSON with CORS headers.",
+            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
+            "Preserve full status IDs across pagination; never return posting journal rows in timelines.",
+            "Freeze recipients with a transactional relationship-version/count check; only acknowledge completed fanout and retain retry identity/progress on failure."
           ]
         }
       },
@@ -1306,6 +2284,379 @@
               "Method": "post"
             }
           }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:PutItem",
+                  "dynamodb:GetItem",
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "StoriesTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:Query"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FollowsTable",
+                      "Arn"
+                    ]
+                  },
+                  {
+                    "Fn::Sub": "${FollowsTable.Arn}/index/FolloweeIndex"
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:BatchWriteItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FeedsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem",
+                  "dynamodb:ConditionCheckItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "UsersTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FollowsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "Timeout": 30
+      }
+    },
+    "UsersTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "alias",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "alias",
+            "KeyType": "HASH"
+          }
+        ],
+        "ProvisionedThroughput": {
+          "ReadCapacityUnits": 1,
+          "WriteCapacityUnits": 1
+        },
+        "SSESpecification": {
+          "SSEEnabled": true
+        }
+      }
+    },
+    "SessionsTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "tokenDigest",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "tokenDigest",
+            "KeyType": "HASH"
+          }
+        ],
+        "ProvisionedThroughput": {
+          "ReadCapacityUnits": 1,
+          "WriteCapacityUnits": 1
+        },
+        "SSESpecification": {
+          "SSEEnabled": true
+        },
+        "TimeToLiveSpecification": {
+          "AttributeName": "ttl",
+          "Enabled": true
+        }
+      }
+    },
+    "FollowsTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "followerAlias",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "followeeAlias",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "followerAlias",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "followeeAlias",
+            "KeyType": "RANGE"
+          }
+        ],
+        "ProvisionedThroughput": {
+          "ReadCapacityUnits": 1,
+          "WriteCapacityUnits": 1
+        },
+        "SSESpecification": {
+          "SSEEnabled": true
+        },
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "FolloweeIndex",
+            "KeySchema": [
+              {
+                "AttributeName": "followeeAlias",
+                "KeyType": "HASH"
+              },
+              {
+                "AttributeName": "followerAlias",
+                "KeyType": "RANGE"
+              }
+            ],
+            "Projection": {
+              "ProjectionType": "ALL"
+            },
+            "ProvisionedThroughput": {
+              "ReadCapacityUnits": 1,
+              "WriteCapacityUnits": 1
+            }
+          }
+        ]
+      }
+    },
+    "StoriesTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "ownerAlias",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "statusKey",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "ownerAlias",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "statusKey",
+            "KeyType": "RANGE"
+          }
+        ],
+        "ProvisionedThroughput": {
+          "ReadCapacityUnits": 1,
+          "WriteCapacityUnits": 1
+        },
+        "SSESpecification": {
+          "SSEEnabled": true
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Co-locate ordered public story rows and author-scoped durable posting intents without a new table.",
+          "must": [
+            "Retain stored data on replacement/deletion.",
+            "Numeric status-key range excludes !post# intent records from public story queries.",
+            "Create story and intent with the audience version/count check atomically."
+          ]
+        }
+      }
+    },
+    "FeedsTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "ownerAlias",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "statusKey",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "ownerAlias",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "statusKey",
+            "KeyType": "RANGE"
+          }
+        ],
+        "ProvisionedThroughput": {
+          "ReadCapacityUnits": 1,
+          "WriteCapacityUnits": 1
+        },
+        "SSESpecification": {
+          "SSEEnabled": true
+        }
+      }
+    },
+    "ProfileImageBucket": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "OwnershipControls": {
+          "Rules": [
+            {
+              "ObjectOwnership": "BucketOwnerEnforced"
+            }
+          ]
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": false,
+          "RestrictPublicBuckets": false
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ProfileImageBucketPolicy": {
+      "Type": "AWS::S3::BucketPolicy",
+      "Properties": {
+        "Bucket": {
+          "Ref": "ProfileImageBucket"
+        },
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": "*",
+              "Action": "s3:GetObject",
+              "Resource": {
+                "Fn::Sub": "${ProfileImageBucket.Arn}/image/*"
+              }
+            },
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:*",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "ProfileImageBucket",
+                    "Arn"
+                  ]
+                },
+                {
+                  "Fn::Sub": "${ProfileImageBucket.Arn}/*"
+                }
+              ],
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
         }
       }
     }
@@ -1321,6 +2672,15 @@
   "Metadata": {
     "AWSToolsMetrics": {
       "AWSAgentToolkit": "aws-cloudformation@3"
+    }
+  },
+  "Parameters": {
+    "SessionInactivityMinutes": {
+      "Type": "Number",
+      "Default": 30,
+      "MinValue": 1,
+      "MaxValue": 1440,
+      "Description": "Server-enforced inactivity expiry; DynamoDB TTL is cleanup only."
     }
   }
 }

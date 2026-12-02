@@ -1,4 +1,9 @@
-# Final verification and submission artifacts
+# Historical API verification and submission artifacts
+
+The November 30 persistent deployment supersedes the dummy API described below.
+Current results, commands, artifacts and pending owner browser checks are in
+[PERSISTENCE-VERIFICATION.md](PERSISTENCE-VERIFICATION.md). This historical record
+preserves the owner's November 17 notes verbatim.
 
 Verification date: **November 16, 2026 (America/Denver)**. The project owner
 explicitly authorized starting this work ahead of the original November 17
@@ -93,6 +98,7 @@ Everything is working correctly. No issues found, except that when I accidentall
   and alongside it. Regenerate after tomorrow's changes; do not use a stale ZIP.
 
 The ZIP and manifest are rebuildable local outputs, excluded from Git to avoid
-self-reference. This record does not submit anything to Canvas. After this PR is
-reviewed/merged and the owner's remaining verification is recorded, the next PR
-is `feature/backend-integration` to `main` for final review. Do not merge it.
+self-reference. This record does not submit anything to Canvas. The previous
+`feature/backend-integration` workflow described by this record is
+complete. Follow DEVELOPMENT-HANDOFF.md for the current persistence review gate
+and eventual integration-to-main PR. Do not merge without owner authorization.

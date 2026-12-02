@@ -7,14 +7,14 @@ import { apiHandler, BadRequest, text, token, user } from "./ApiHandler";
 type Operation = "followers" | "followees" | "is-follower" | "follower-count" | "followee-count" | "follow" | "unfollow";
 type FollowApiResponse = UserPageResponse | IsFollowerResponse | FollowCountResponse | FollowResponse;
 
-export function followHandler(operation: Operation, service = new FollowService()): APIGatewayProxyHandler {
+export function followHandler(operation: Operation, service: FollowService): APIGatewayProxyHandler {
   return apiHandler(async (body): Promise<FollowApiResponse> => {
     const authToken = token(body);
     if (operation === "followers" || operation === "followees") {
       const alias = text(body, "userAlias");
       const pageSize = body.pageSize;
-      if (typeof pageSize !== "number" || !Number.isSafeInteger(pageSize) || pageSize <= 0) {
-        throw new BadRequest("pageSize must be a positive integer");
+      if (typeof pageSize !== "number" || !Number.isSafeInteger(pageSize) || pageSize <= 0 || pageSize > 100) {
+        throw new BadRequest("pageSize must be between 1 and 100");
       }
       const lastUser = body.lastUser === null ? null : user(body, "lastUser");
       const [users, hasMore] = operation === "followers"

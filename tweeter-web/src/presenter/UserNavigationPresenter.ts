@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { UserService } from "../model.service/UserService";
 import { AuthToken, User } from "tweeter-shared";
 import { NavigationObserver, Observer, Presenter } from "./Presenter";
@@ -38,17 +39,15 @@ export class UserNavigationPresenter extends Presenter<UserNavigationObserver> {
   }
 
   private extractAlias(value: string): string {
-    const index = value.indexOf("@");
-    return value.substring(index);
+    const pathname = new URL(value, window.location.origin).pathname;
+    const segment = pathname.split("/").filter(Boolean).at(-1);
+    if (!segment) throw new Error("Malformed user link");
+    return decodeURIComponent(segment);
   }
 
   private extractFeaturePath(value: string): string {
-    const path = value.match(/\/\/[^\/]+(\/[a-zA-Z+\-]+)\//);
-
-    if (path === null || path[1] === undefined)
-      throw new Error("Malformed URL");
-
-    return path[1];
+    if (!value) throw new Error("Malformed user link");
+    return "/story";
   }
 
 
