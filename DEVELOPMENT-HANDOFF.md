@@ -2,22 +2,43 @@
 
 Updated December 7, 2026 (America/Denver).
 
-## Start here: what “read DEVELOPMENT-HANDOFF.md and get started” means
+## Start here: current review gate
 
-Treat that prompt as direction to **resume milestone 4B implementation and finish
-the next tested, reviewable PR**. Read the required course sources below, inspect
-the actual branch/worktree, run the relevant baseline, and start coding the first
-slice described here. Do not stop after a plan or ask the owner to repeat the
-requirements, choose routine implementation details, or authorize beginning.
-Resolve ordinary design choices from the course guidance and existing code;
-record material decisions in the design note and PR. Ask only for a genuine
-missing requirement or conflict that prevents safe progress, while continuing
-independent work. This handoff replaces the obsolete 4A restart/review instructions.
+The first delivery/service boundary slice is implemented on
+`feature/async-status-processing` as of December 7, 2026. It is being submitted as
+one review PR against `main`; inspect `gh pr view` for its current URL/status and
+reviews before doing further implementation. **Stop for owner review; do not
+self-merge or start the next slice automatically.** The owner handles submission.
 
-The end goal is two-stage asynchronous status processing, a 10k-follower fixture,
-the required real presenter integration test, and measured performance evidence.
-Work in small review PRs. Finish the current PR and stop for owner review; do not
-self-merge or automatically start another PR. The owner handles submission/passoff.
+Read [docs/ASYNC-STATUS-PROCESSING.md](docs/ASYNC-STATUS-PROCESSING.md) for the
+implemented boundaries, course references, failure decisions and remaining work.
+Public posting remains synchronous. All six original empty scaffolds are now
+populated; do not recreate them. `PostingDeliveryService` reloads the durable
+journal through injected StoryDAO/FeedDAO contracts; StatusService delegates with
+its existing budget/error policy. PostingWorkHandler validates/processes every
+record and returns individual failures, but has no production Lambda entry point.
+
+December 7 validation: all three workspace builds pass, **380 server tests /
+nineteen suites** and **84 web tests / nine suites** pass, and integration/demo
+TypeScript compilation passes. Baseline was 335 passing server tests with two
+empty scaffold suites failing. Existing npm/Node and bundle-size warnings remain.
+No AWS inspection, deployment, live tests or performance evidence in this slice.
+Source packaging is regenerated for review; generated archives remain ignored.
+
+**Next exact task, only after owner-directed review/merge:** start a fresh branch
+from the agreed updated base and design/implement durable acceptance plus
+recoverable dispatch into the first queue behind injected contracts. Specify the
+HTTP/story receipt and post-time audience protocol before changing production
+acknowledgement; test a database commit followed by queue-publication failure
+that completes without a browser retry or live user session. See the design
+note's open decisions; chunked audience/progress, the second queue, infrastructure,
+10k seeding, real presenter integration and measured performance remain undone.
+
+The existing ancestor commits `4aafa09` (owner's Vite build-warning fix) and
+`45ae757` (self-contained handoff/attribution) are preserved in the PR ancestry
+and are separate from the new delivery implementation. Do not reset or rewrite
+them. The remaining sections retain detailed project constraints and the
+original first-slice checklist for review context, not permission to repeat it.
 
 ## Establish the current working state; preserve existing work
 
@@ -26,8 +47,9 @@ self-merge or automatically start another PR. The owner handles submission/passo
   [#17](https://github.com/BYU-Seamus/tweeter/pull/17) merged November 30 UTC;
   [#18](https://github.com/BYU-Seamus/tweeter/pull/18) merged persistence into
   `main` December 2 UTC. There is no outstanding 4A integration-to-main PR.
-- Current branch: **`feature/async-status-processing`**, at `4aafa09` when this
-  handoff was prepared. Local `main` also points there. `origin/main` is `77945e5`.
+- Current branch: **`feature/async-status-processing`**, based on `45ae757`
+  before the delivery extraction. Local `main` points at `4aafa09`; fetched
+  `origin/main` remains `77945e5` on December 7.
   The one local ancestor commit, `4aafa09` (`fix: resolve build warnings`), is the
   owner's existing Vite CommonJS configuration fix. Keep it; do not reset, rebase
   it away or silently discard it. If included in the eventual PR, identify it
@@ -35,15 +57,15 @@ self-merge or automatically start another PR. The owner handles submission/passo
 - No open PR was reported December 7. Recheck with `gh`; if a PR for this branch
   now exists, address its reviews before opening another. Default next PR base is
   `main`; do not resurrect `feature/persistence-integration` as the active base.
-- Six existing intent-to-add files are **empty scaffolds, not implemented work**:
+- The six original intent-to-add files were **empty scaffolds at the start** and
+  are now implemented in this review slice:
   `docs/ASYNC-STATUS-PROCESSING.md`,
   `tweeter-server/src/queue/PostWorkReference.ts`,
   `tweeter-server/src/service/PostingDeliveryService.ts`,
   `tweeter-server/src/handler/PostingWorkHandler.ts`,
   `tweeter-server/test/PostingDeliveryService.test.ts`, and
   `tweeter-server/test/PostingWorkHandler.test.ts`.
-  Continue this branch and inspect those files before filling them: another turn
-  may have added work. Do not overwrite nonempty changes or commit empty stubs.
+  Inspect those implementations and tests before making follow-up changes. Do not overwrite nonempty changes or commit empty stubs.
   These uncommitted scaffolds may be absent in a fresh checkout; create the
   first-slice files if needed rather than waiting for another handoff.
   The empty `*.test.ts` files can make an initial Jest run fail because they have
@@ -143,10 +165,10 @@ PostStatusPresenter, verify its success notification, fetch the author's story,
 and verify the stored post details. Preserve useful existing regressions. Work
 incrementally; 4B has no fixed substantial-commit quota. No automated submission.
 
-## First concrete task: finish the delivery/service boundary slice
+## Completed first-slice checklist (review context)
 
-Continue the existing branch; no separate “approve a plan” turn is needed before
-coding. Populate the six empty scaffolds as a small, testable first slice:
+The December 7 implementation follows this first-slice checklist. Review the
+actual diff and results above; subsequent implementation waits for owner direction:
 
 1. Write the design note's current-state/first-slice section with course references.
    Keep public posting behavior unchanged while extracting testable journal-driven
