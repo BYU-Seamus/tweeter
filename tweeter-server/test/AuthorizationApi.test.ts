@@ -30,6 +30,9 @@ describe("authorization through real services and handlers", () => {
     follows = mock<FollowDAO>();
     const stories = mock<StoryDAO>(), feeds = mock<FeedDAO>();
     when(factory.stories()).thenReturn(instance(stories)); when(factory.feeds()).thenReturn(instance(feeds));
+    when(stories.beginPost(anything(), anything(), anything())).thenCall(async posting => {
+      when(stories.getPost(profile.alias, posting.requestId)).thenResolve(posting);
+    });
     when(stories.page(anything(), anything())).thenResolve({ items: [], cursor: null });
     when(feeds.page(anything(), anything())).thenResolve({ items: [], cursor: null });
     when(factory.follows()).thenReturn(instance(follows));

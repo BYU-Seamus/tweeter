@@ -2,11 +2,13 @@
 import { randomUUID } from "node:crypto";
 import { AuthToken, Dto, Status } from "tweeter-shared";
 import { DAOFactory } from "../dao/DAOFactory";
-import { PostingRecord, StoredStatus } from "../dao/Records";
+import { StoredStatus } from "../dao/Records";
 import { ConflictError, StorageError } from "../dao/Errors";
 import { REQUEST_ID_PATTERN, STATUS_ID_PATTERN } from "../dao/StatusIdentity";
 import { AuthorizationService, Clock } from "./AuthorizationService";
 import { ForbiddenError, ServiceError } from "./ServiceError";
+import { PostingDeliveryService } from "./PostingDeliveryService";
+import { PostWorkReference } from "../queue/PostWorkReference";
 
 export const MAX_POST_BYTES = 10_000;
 export const MAX_SYNCHRONOUS_FOLLOWERS = 1000;
@@ -81,17 +83,12 @@ export class StatusService {
       }
     }
     if (posting.status.post !== newStatus.post) throw new ServiceError(409, "This posting request ID belongs to different content.");
-    let delivered = posting.delivered;
-    while (delivered < posting.recipients.length) {
-      this.checkBudget(started);
-      const next = Math.min(delivered + 25, posting.recipients.length);
-      try {
-        await this.factory.feeds().deliver(posting.recipients.slice(delivered, next), posting.status);
-        delivered = await stories.advancePost(actor, requestId, delivered, next);
-      } catch (error) {
-        if (error instanceof StorageError || error instanceof ConflictError) throw new ServiceError(503, "Post delivery is pending. Retry the same post to finish.");
-        throw error;
-      }
+    try {
+      await new PostingDeliveryService(stories, this.factory.feeds()).deliver(
+        PostWorkReference.from({ authorAlias: actor, requestId }), () => this.checkBudget(started));
+    } catch (error) {
+      if (error instanceof StorageError || error instanceof ConflictError) throw new ServiceError(503, "Post delivery is pending. Retry the same post to finish.");
+      throw error;
     }
   }
   private checkBudget(started: number) {
