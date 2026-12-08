@@ -268,3 +268,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Fix cross-user feed navigation by sending author and mention links to stories and keeping Feed tied to the signed-in account. Restore local login access after expired/revoked-session logout while preserving state on transient failures. Restrict new aliases to route-safe characters and add logout recovery regression coverage. Update handoff status for the new fix PR.
 - Review: I noticed a few errors when running validation, so I worked with codex to create a plan to fix them. They were a navigation link error (links were going to the wrong place) and a bug with logouts not actually logging a user out. I also had codex restrict allowed characters in aliases.
+
+## 2026-12-07: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Rewrite and commit the stale development handoff as a self-contained instruction to resume milestone 4B from a single read-and-get-started prompt. Verify the current branch, preserved local build fix and six empty starter files; link the official course GitHub/specification, project semantics, performance guidance, design principles/commandments, DAO/Adapter, dependency inversion/Abstract Factory, SQS and testing instruction. Require concrete application of those principles, define the first tested delivery-boundary slice and sequential PR workflow, and record async durability/audience/test/deployment concerns and dated baseline evidence. Preserve all existing application scaffolds and owner reviews; documentation/reference validation only, with no application implementation, runtime tests, AWS changes or pushes.
+- Review: TODO
