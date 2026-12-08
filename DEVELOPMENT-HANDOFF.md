@@ -5,9 +5,10 @@ Updated December 7, 2026 (America/Denver).
 ## Start here: current review gate
 
 The first delivery/service boundary slice is implemented on
-`feature/async-status-processing` as of December 7, 2026. It is being submitted as
-one review PR against `main`; inspect `gh pr view` for its current URL/status and
-reviews before doing further implementation. **Stop for owner review; do not
+`feature/async-status-processing` as of December 7, 2026. It is submitted as
+[PR #19](https://github.com/BYU-Seamus/tweeter/pull/19) against `main` (open,
+awaiting owner review). Implementation commit: `150cff7`. Inspect `gh pr view`
+for current status/reviews before doing further implementation. **Stop for owner review; do not
 self-merge or start the next slice automatically.** The owner handles submission.
 
 Read [docs/ASYNC-STATUS-PROCESSING.md](docs/ASYNC-STATUS-PROCESSING.md) for the
@@ -54,8 +55,8 @@ original first-slice checklist for review context, not permission to repeat it.
   owner's existing Vite CommonJS configuration fix. Keep it; do not reset, rebase
   it away or silently discard it. If included in the eventual PR, identify it
   separately from new 4B work so its scope is visible to the owner.
-- No open PR was reported December 7. Recheck with `gh`; if a PR for this branch
-  now exists, address its reviews before opening another. Default next PR base is
+- PR #19 was opened December 7 for this branch. Recheck with `gh` and address
+  its reviews before opening another. Default next PR base is
   `main`; do not resurrect `feature/persistence-integration` as the active base.
 - The six original intent-to-add files were **empty scaffolds at the start** and
   are now implemented in this review slice:
