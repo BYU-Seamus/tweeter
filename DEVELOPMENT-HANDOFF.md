@@ -5,8 +5,10 @@ Updated December 8, 2026 (America/Denver).
 ## Start here: current review gate
 
 PR #19 merged December 8 (America/Denver) as `c122cc1`. The next slice is on
-`feature/durable-post-dispatch`, based on that merged main. It is being submitted
-as one review PR against `main`; inspect `gh pr view` for its URL/status/reviews.
+`feature/durable-post-dispatch`, based on that merged main.
+[PR #20](https://github.com/BYU-Seamus/tweeter/pull/20) is open against `main`,
+awaiting owner review. Implementation commit: `9ae2cdd`. Inspect `gh pr view` for
+current status/reviews.
 **Stop for owner review after opening this PR. Do not self-merge or start another
 slice automatically.** The owner handles submission/passoff.
 

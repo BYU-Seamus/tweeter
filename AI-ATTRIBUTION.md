@@ -288,3 +288,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Verify owner-merged PR #19, publish the requested annotated milestone-4a tag at merge first parent 77945e5, and branch from merged main for the next review slice. Implement internal accepted receipts and an atomic version/count-checked story/journal/outbox write; retain legacy synchronous behavior and reject silent mode upgrades. Add known-partition bounded outbox queries, exact-reference retirement, injected dispatch with per-record failures, and the SDK v3 SQS reference-only adapter. Exercise crash-before-send, failed/ambiguous publication and failed deletion with fresh service instances and duplicate-safe saved-audience delivery. Consult AWS database/DynamoDB, messaging, serverless and SDK skills plus current official outbox/SQS guidance; document trust/access patterns, recovery requirements, audience limits and deferred production wiring. Clean dependency restore, all workspace builds, 424 server tests in 24 suites, 84 web tests in nine suites and integration/demo typechecking pass. Preserve owner work/reviews and update handoff/source packaging; no AWS resource mutation, deployment, live verification or performance claim.
 - Review: TODO
+
+## 2026-12-08: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record verified open PR #20, its main base and implementation commit 9ae2cdd in the handoff; retain the owner-review stop, published milestone tag target and next-slice constraints. Regenerate final review source packaging and verify the pushed branch is clean.
+- Review: TODO
