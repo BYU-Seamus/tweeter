@@ -268,3 +268,18 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Fix cross-user feed navigation by sending author and mention links to stories and keeping Feed tied to the signed-in account. Restore local login access after expired/revoked-session logout while preserving state on transient failures. Restrict new aliases to route-safe characters and add logout recovery regression coverage. Update handoff status for the new fix PR.
 - Review: I noticed a few errors when running validation, so I worked with codex to create a plan to fix them. They were a navigation link error (links were going to the wrong place) and a bug with logouts not actually logging a user out. I also had codex restrict allowed characters in aliases.
+
+## 2026-12-07: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Rewrite and commit the stale development handoff as a self-contained instruction to resume milestone 4B from a single read-and-get-started prompt. Verify the current branch, preserved local build fix and six empty starter files; link the official course GitHub/specification, project semantics, performance guidance, design principles/commandments, DAO/Adapter, dependency inversion/Abstract Factory, SQS and testing instruction. Require concrete application of those principles, define the first tested delivery-boundary slice and sequential PR workflow, and record async durability/audience/test/deployment concerns and dated baseline evidence. Preserve all existing application scaffolds and owner reviews; documentation/reference validation only, with no application implementation, runtime tests, AWS changes or pushes.
+- Review: TODO
+
+## 2026-12-07: docs/ASYNC-STATUS-PROCESSING.md (new file), tweeter-server/src/queue/PostWorkReference.ts (new file), tweeter-server/src/service/PostingDeliveryService.ts (new file), tweeter-server/src/handler/PostingWorkHandler.ts (new file), tweeter-server/src/service/StatusService.ts, tweeter-server/test/PostingDeliveryService.test.ts (new file), tweeter-server/test/PostingWorkHandler.test.ts (new file), tweeter-server/test/StatusService.test.ts, tweeter-server/test/AuthorizationApi.test.ts, DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Extract saved-audience delivery behind injected journal/feed contracts while retaining synchronous HTTP completion, content deduplication, budget and retry messages. Validate immutable author/request references, process every work record with retained failures, and test partial/ambiguous batches, lost checkpoint responses, duplicate retries, newer concurrent progress and invalid journals. Read required course guidance and document actual boundaries plus deferred acceptance/outbox, audience/chunking, queue infrastructure and performance work. All workspace builds, 380 server tests in nineteen suites, 84 web tests in nine suites and integration/demo typechecking pass. Refresh handoff for owner review and regenerate ignored source packaging. Preserve existing build-fix/handoff ancestors and owner reviews; no AWS changes, deployment or live/performance claims.
+- Review: TODO
+
+## 2026-12-07: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record open review PR #19 and implementation commit 150cff7 in the handoff after verifying its main base, preserved ancestors, empty check rollup and clean pushed branch. Retain the owner-review stop and next-slice constraints; regenerate source packaging for the final review head.
+- Review: TODO

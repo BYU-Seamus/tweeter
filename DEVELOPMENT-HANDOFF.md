@@ -1,154 +1,346 @@
-# Tweeter development handoff
+# Tweeter development handoff — milestone 4B
 
-Updated November 30, 2026 (America/Denver). Read the owner-approved
-`docs/PERSISTENCE-PLAN.md`, `docs/PERSISTENCE-VERIFICATION.md`, persistence storage,
-accounts/sessions, follows and timelines documents, and `AI-ATTRIBUTION.md`.
+Updated December 7, 2026 (America/Denver).
 
-## Current review gate
+## Start here: current review gate
 
-- Repository: https://github.com/BYU-Seamus/tweeter
-- PR #15 is merged (November 30, 2026 UTC); integration is `5e755e1`.
-  The owner's attribution reviews through that merge are preserved verbatim.
-- Current topic: `fix/m4a-navigation-session-aliases`, created from the clean
-  `feature/persistence-integration` commit `af0caae` at the owner's direction.
-  It fixes feed/story navigation, expired-session recovery, and route-safe alias
-  validation. The owner requested a review PR targeting
-  `feature/persistence-integration`; no base-branch push or merge is authorized.
-- The persistent runtime is deployed and automated verification passed. Browser
-  checks remain pending because computer-use inventory has no enabled browser.
-  Exact owner checks are in `docs/PERSISTENCE-VERIFICATION.md`; full verification
-  remains incomplete until those results are recorded.
-- Do not merge this topic, open the final main PR, or start unrelated implementation.
-  After this review/checklist and merge, the only planned PR remaining is
-  `feature/persistence-integration` → `main`, then stop for review.
-- Preserve local `main` at `e345f73` and `origin/main` at `93858b1`; they differ.
-  This work did not move either ref. Never reset, force-push, or submit to Canvas.
-  Older PRs #1/#2 are abandoned; #3–#11 belong to the previous integration.
+The first delivery/service boundary slice is implemented on
+`feature/async-status-processing` as of December 7, 2026. It is submitted as
+[PR #19](https://github.com/BYU-Seamus/tweeter/pull/19) against `main` (open,
+awaiting owner review). Implementation commit: `150cff7`. Inspect `gh pr view`
+for current status/reviews before doing further implementation. **Stop for owner review; do not
+self-merge or start the next slice automatically.** The owner handles submission.
 
-## Restart procedure
+Read [docs/ASYNC-STATUS-PROCESSING.md](docs/ASYNC-STATUS-PROCESSING.md) for the
+implemented boundaries, course references, failure decisions and remaining work.
+Public posting remains synchronous. All six original empty scaffolds are now
+populated; do not recreate them. `PostingDeliveryService` reloads the durable
+journal through injected StoryDAO/FeedDAO contracts; StatusService delegates with
+its existing budget/error policy. PostingWorkHandler validates/processes every
+record and returns individual failures, but has no production Lambda entry point.
 
-1. Inspect `git status --short --branch`; preserve local changes and read any
-   applicable AGENTS.md. Do not reset, clean or overwrite work.
-2. Fetch origin and inspect this PR's actual reviews/comments with `gh`. If it is
-   open, address requested revisions and record owner browser results, then stop.
-   A new session is not permission to merge or bypass that review gate.
-3. Restore dependencies using `npm ci` and build `tweeter-shared` before checks.
-   Temporary tools/caches and private demo state are machine-local, not portable.
-4. Never stack a later topic branch on this branch. Follow the plan's fresh-branch
-   workflow and owner review gates.
+December 7 validation: all three workspace builds pass, **380 server tests /
+nineteen suites** and **84 web tests / nine suites** pass, and integration/demo
+TypeScript compilation passes. Baseline was 335 passing server tests with two
+empty scaffold suites failing. Existing npm/Node and bundle-size warnings remain.
+No AWS inspection, deployment, live tests or performance evidence in this slice.
+Source packaging is regenerated for review; generated archives remain ignored.
 
-## Implemented behavior to preserve
+**Next exact task, only after owner-directed review/merge:** start a fresh branch
+from the agreed updated base and design/implement durable acceptance plus
+recoverable dispatch into the first queue behind injected contracts. Specify the
+HTTP/story receipt and post-time audience protocol before changing production
+acknowledgement; test a database commit followed by queue-publication failure
+that completes without a browser retry or live user session. See the design
+note's open decisions; chunked audience/progress, the second queue, infrastructure,
+10k seeding, real presenter integration and measured performance remain undone.
 
-The merged foundation/accounts/follows/timelines PRs deliver DAO/Adapter contracts
-and an Abstract Factory; services depend on abstractions, and Lambda composition
-selects the reusable AWS factory. Presenter signatures and domain/DTO separation
-remain intact. No server service uses FakeData.
+The existing ancestor commits `4aafa09` (owner's Vite build-warning fix) and
+`45ae757` (self-contained handoff/attribution) are preserved in the PR ancestry
+and are separate from the new delivery implementation. Do not reset or rewrite
+them. The remaining sections retain detailed project constraints and the
+original first-slice checklist for review context, not permission to repeat it.
 
-Accounts have conditional alias uniqueness, bcryptjs cost 12, validated 2-MiB
-photos with compensating cleanup, public profiles and zero initial counts.
-Passwords are limited to 72 UTF-8 bytes. Tokens are random, stored as SHA-256
-digests, with conditional sliding inactivity expiry and logout deletion. Default
-expiry is thirty minutes; TTL is cleanup, never authorization. Every authenticated
-route validates a stored session. Private feeds, post authors and is-follower
-actors must match its owner; client timestamps do not control identity or expiry.
-Session authorization is not transactionally coupled to feature writes: an already
-authorized operation may finish after logout.
+## Establish the current working state; preserve existing work
 
-Relationships and both counters change atomically; self, missing, duplicate and
-absent mutations fail explicitly. Lists page exact aliases and hydrate public
-profiles. Follower GSI reads can lag strong edge/count/followee reads. Pages are
-not snapshots. Failed responses can follow committed writes: reconcile status
-and counts before retrying, without speculative undo.
+- Project repository: https://github.com/BYU-Seamus/tweeter.
+- PRs [#16](https://github.com/BYU-Seamus/tweeter/pull/16) and
+  [#17](https://github.com/BYU-Seamus/tweeter/pull/17) merged November 30 UTC;
+  [#18](https://github.com/BYU-Seamus/tweeter/pull/18) merged persistence into
+  `main` December 2 UTC. There is no outstanding 4A integration-to-main PR.
+- Current branch: **`feature/async-status-processing`**, based on `45ae757`
+  before the delivery extraction. Local `main` points at `4aafa09`; fetched
+  `origin/main` remains `77945e5` on December 7.
+  The one local ancestor commit, `4aafa09` (`fix: resolve build warnings`), is the
+  owner's existing Vite CommonJS configuration fix. Keep it; do not reset, rebase
+  it away or silently discard it. If included in the eventual PR, identify it
+  separately from new 4B work so its scope is visible to the owner.
+- PR #19 was opened December 7 for this branch. Recheck with `gh` and address
+  its reviews before opening another. Default next PR base is
+  `main`; do not resurrect `feature/persistence-integration` as the active base.
+- The six original intent-to-add files were **empty scaffolds at the start** and
+  are now implemented in this review slice:
+  `docs/ASYNC-STATUS-PROCESSING.md`,
+  `tweeter-server/src/queue/PostWorkReference.ts`,
+  `tweeter-server/src/service/PostingDeliveryService.ts`,
+  `tweeter-server/src/handler/PostingWorkHandler.ts`,
+  `tweeter-server/test/PostingDeliveryService.test.ts`, and
+  `tweeter-server/test/PostingWorkHandler.test.ts`.
+  Inspect those implementations and tests before making follow-up changes. Do not overwrite nonempty changes or commit empty stubs.
+  These uncommitted scaffolds may be absent in a fresh checkout; create the
+  first-slice files if needed rather than waiting for another handoff.
+  The empty `*.test.ts` files can make an initial Jest run fail because they have
+  no tests; record that scaffold state and implement their tests in the first
+   slice rather than treating it as a regression in the merged 4A runtime.
+- Run `git status --short --branch`, inspect applicable AGENTS.md, fetch origin,
+  and inspect actual reviews/commits. Preserve this handoff and attribution edits
+  as well as application work. Never clean/reset the checkout, force-push, rewrite
+  pushed history, push directly to main, or merge without owner authorization.
+  No subagents unless explicitly requested.
 
-Stories and feeds page newest-first using exact stored IDs, including ties.
-Posting requires a stable requestId; the client preserves pending IDs/content
-in sessionStorage across reloads and retains them on failure. The server freezes
-a complete audience using strong edge reads plus a version/count transaction,
-creates story and journal atomically, writes batches of at most 25 recipients,
-and checkpoints monotonic progress. Retries use saved audience/identity. New
-follows get future posts only; unfollow preserves old feed history. Feed reads
-never aggregate stories.
+## Required external reading: specifications and course guidance
 
-This is bounded synchronous delivery: 1,000 recipients, 2,000 candidates,
-40 capture pages, 300,000-byte journal, 10,000-byte post, 20-second application
-budget and 30-second posting Lambda. Partial results may be visible after error;
-success means completed fanout. A caller must retry the same author/requestId.
-There is no background recovery worker. SessionStorage loss may require explicit
-journal recovery. Queues and large-scale performance remain deferred.
+**Course GitHub home:** https://github.com/BYU-CS-340/softwaredesign.
+Its README links to Tweeter specifications and the `instruction/` materials.
+Read the following before making architectural changes, following relevant linked
+notes/exercises rather than relying only on a remembered pattern name.
 
-## Deployed AWS state
+| Read | Why it is required |
+| --- | --- |
+| [Milestone 4B specification](https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/milestone-4b/milestone-4b.md) | Current requirements, testing, rubric and passoff guidance |
+| [Tweeter project overview](https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/project-overview/tweeter.md) | Domain, authentication, pagination and follow-time feed semantics |
+| [4B performance test](https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/milestone-4b/performance-test.md) and [Milestone 4 FAQ](https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/milestone-4a/milestone-4-faq.md) | Load procedure, burst-capacity pitfalls and queue/batch troubleshooting |
+| [Design principles](https://github.com/BYU-CS-340/softwaredesign/blob/main/instruction/design-principles/design-principles.md) and [Ten Design Commandments](https://github.com/BYU-CS-340/softwaredesign/blob/main/instruction/design-principles/ten-design-commandments.md) | Simplicity, decomposition, abstractions, dependencies, testability and error handling; read the linked Principles of Software Design paper too |
+| [Abstracting dependencies, Adapter and DAO/DTO](https://github.com/BYU-CS-340/softwaredesign/blob/main/instruction/abstracting-dependencies-adapter-dao/abstracting-dependencies-adapter-dao.md) | Keep AWS/storage implementation details behind project interfaces |
+| [Dependency Inversion and Abstract Factory](https://github.com/BYU-CS-340/softwaredesign/blob/main/instruction/dependency-inversion-abstract-factory/dependency-inversion-abstract-factory.md) | Inject dependencies and select implementations at composition roots |
+| [Asynchronous Messaging and SQS](https://github.com/BYU-CS-340/softwaredesign/blob/main/instruction/async-messaging-sqs/async-messaging-sqs.md) | Two-stage messaging, exercises and current AWS reference links |
+| [Unit Testing with Mocks and Spies](https://github.com/BYU-CS-340/softwaredesign/blob/main/instruction/unit-testing-mocking/unit-testing-mocking.md) | Jest/ts-mockito collaboration testing; distinguish unit and live integration tests |
 
-The owner authorized AWS on this device November 20; the approved plan authorizes
-this final development deployment. Use existing authentication and official AWS
-MCP tools. Never copy/create credentials or dump tokens/passwords.
+Also consult the course [post architecture](https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/milestone-4b/PostStatusArchitectureDiagram-M4B.pdf)
+and [activity diagram](https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/milestone-4b/PostStatusActivityFlowDiagram-M4B.pdf).
+If a GitHub preview fails, use Raw or `gh api` against the same repository. If a
+linked book/video requires a course login, use the accessible official notes,
+exercises and linked AWS documentation; record that access limit without
+pretending to have read it or stopping all implementation.
 
-November 30 identity and resource checks confirmed account `697589240884`, region
-`us-east-1`, existing stack `tweeter-users-dev`. Reviewed packaged change set
-`persistent-runtime-20261130` completed `UPDATE_COMPLETE` with 52 resources,
-without existing-resource replacement. API URL is unchanged:
-`https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev`.
+Read local `AI-ATTRIBUTION.md`, `docs/PERSISTENT-TIMELINES.md`,
+`docs/PERSISTENCE-STORAGE.md`, `docs/ACCOUNTS-AND-SESSIONS.md`,
+`docs/PERSISTENT-FOLLOWS.md`, and `docs/PERSISTENCE-VERIFICATION.md` before changing
+those behaviors. `docs/PERSISTENCE-PLAN.md` contains the completed owner-approved
+4A design/principles; its old branch dates and approval gates do not block 4B.
 
-Five tables and the inverse index are ACTIVE, each at 1 RCU/1 WCU (six of each
-aggregate). Session TTL is enabled on `ttl`; tables and image bucket are retained.
-The bucket permits public GET only under `image/`, blocks/ignores ACLs, disables
-ACL ownership and encrypts new objects with AES256. No account-wide restriction
-was weakened. No unrelated resource cleanup or capacity increase occurred.
-Physical names, artifact hashes, validation and scoped live evidence are in
-`docs/PERSISTENCE-VERIFICATION.md`. No configured CloudTrail trail was found;
-durable audit retention is not verified.
+## Apply the course principles in the implementation
 
-The new credential-free deployment packager is `scripts/prepare-deployment.py`.
-Build first; it produces a deterministic fourteen-handler ZIP, packaged SAM JSON
-and hash manifest for official AWS uploads/change-set review. The large template
-must use S3, not an inline request. Reuse the existing stack/artifact bucket.
-Never repeat a deployment merely to reproduce already-passing checks.
+The course's design guidance is an implementation constraint, not an optional
+reference list. Make the following visible in the code, tests and review notes:
 
-## Verification and local continuation
+- **Simplicity and useful abstractions:** give work references, posting state and
+  errors clear domain names and validated types. Avoid passing loose AWS-shaped
+  dictionaries through services or adding a framework for two workers.
+- **Single responsibility and decomposition:** request/SQS handlers decode,
+  validate and serialize; services coordinate business rules; adapters execute
+  storage/queue operations. Separate acceptance, audience planning and feed
+  delivery. Do not make StatusService, one Lambda, or one DAO own all three.
+- **Dependency inversion and information hiding:** business code depends on
+  queue/storage contracts. Put SQS commands, DynamoDB keys, SDK retries and
+  transport exceptions in concrete adapters. Extend the existing factory or a
+  focused injected collaborator; construct AWS implementations only at Lambda
+  composition roots. Reuse warm clients and never instantiate an SDK in a service.
+- **Focused reuse:** share identical validation, authorization, paging or retry
+  policy through small collaborators. Keep message transport failures distinct
+  from business conflicts. Use composition; introduce inheritance/generics only
+  when actual repeated behavior justifies them. Preserve presenter signatures
+  and DTO/domain separation unless a coordinated contract change is necessary.
+- **Testability:** inject storage, queues and time where relevant. Use Jest and
+  @typestrong/ts-mockito to exercise observable behavior and failures, with real
+  Status/User objects for serialization. Unit tests isolate external boundaries;
+  the required presenter integration test must actually call the deployed API.
+- **Explicit errors:** preserve safe user messages and HTTP/CORS contracts, and
+  let worker failures remain retryable/observable. Never swallow a failed queue
+  send or incomplete batch, report successful delivery after dropping records,
+  or hide a lost job with an unconditional success response.
+- **Access-pattern design:** query known partitions/indexes, preserve conditional
+  writes/count invariants and stable feed keys. Precompute feeds; do not move
+  fanout into feed reads or use table scans as an application shortcut.
 
-- All shared/server/web production builds passed.
-- Server: **334 tests / 17 suites**. Web: **83 tests / nine suites**.
-- New real deployed suites: **29 tests / two suites**, no mocks, using scoped
-  real accounts and actual client services/facade plus HTTP/CORS on fourteen routes.
-- Live probes confirmed refresh/expiry before TTL cleanup, logout nonresurrection,
-  public image reads, denied anonymous writes/out-of-prefix reads, compensating
-  duplicate-image cleanup, exact equal-time pages and saved 25-of-27 fanout recovery.
-  Probe writes/deletes touched only explicitly scoped records. IAM negative checks
-  were simulations, while application calls exercised actual positive permissions.
-- Repeatable demo: `npm run demo:setup` with TWEETER_API_URL and a scope. Scope
-  `verification-20261130` contains 27 writer followers, twelve reader followees,
-  twelve story/feed items and 324 total feed rows across 27 recipients.
-  Credentials are only in private mode-0600 `/tmp/tweeter-demo-<scope>.json`.
-  Preserve that state for reruns; use a new scope if it is lost. Early masked
-  500s and the fixture's bounded pacing/reconciliation are documented accurately.
-- API documentation version `2026-11-30-persistent-api` is published to dev and
-  exported to `docs/api/tweeter-swagger.json`. The sequence source/PDF now show
-  authorization, factory/DAOs, frozen audience and durable delivery progress.
-- cfn-lint 1.60.1: zero findings; SAM 1.173.0 builds fourteen functions. Scoped
-  offline managed Guard: **13 pass / 14 skip / five fail**, unchanged baseline,
-  not a compliance pass. Existing web/dependency warnings remain.
-- Browser checks remain pending. Preserve the owner's November 17 notes verbatim
-  in `docs/VERIFICATION.md`; they describe the older dummy deployment.
+In `docs/ASYNC-STATUS-PROCESSING.md`, cite the relevant course pages and explain
+how the actual class/interface boundaries and failure handling apply them. Each
+PR should state the design decisions and relevant validation. Do not add patterns
+just to name them, or claim design/performance compliance without evidence.
 
-Commands and the exact pending browser checklist are in the new verification
-record. On this machine, ignored `tweeter-web/.env.local` should point VITE_API_URL
-to the verified URL above; restart Vite/rebuild after changing it. Never put AWS
-credentials in frontend settings. Deployed Jest generates fresh unique scopes;
-demo setup reuses its saved scope/password and stable posting IDs. No table resets
-or unrelated data deletion. Temporary uvx caches are disposable (`/tmp/tweeter-uv-cache`,
-`/tmp/tweeter-sam-cache`, `/tmp/tweeter-guard-cache`, `/tmp/tweeter-pdf-cache`).
+## 4B completion criteria
 
-## Attribution and review rules
+Verified against the specification December 7; recheck upstream before passoff.
 
-One PR at a time targeting `feature/persistence-integration`; use `gh`. Stop for
-owner review; no self-merge, force-push, rewritten pushed history or submission.
-Use actual-date meaningful conventional commits. Every created/modified TypeScript
-file starts `// AI-assisted: see AI-ATTRIBUTION.md`. Every commit appends an entry
+| Requirement | Target |
+| --- | --- |
+| Author-perceived posting latency | Less than one second |
+| Every follower receives a post, for authors with up to 10,000 followers | Within 120 seconds |
+| Client-perceived latency for each feed page | Less than one second |
+| Feed update architecture | Two SQS work queues; update feeds when posts are written |
+| Feed table write capacity | No more than 100 provisioned WCUs |
+| Repeatable fixture | About 10,000 users, including one author with at least 10,000 followers |
+
+The new Jest/ts-mockito integration test must log in, submit through the actual
+PostStatusPresenter, verify its success notification, fetch the author's story,
+and verify the stored post details. Preserve useful existing regressions. Work
+incrementally; 4B has no fixed substantial-commit quota. No automated submission.
+
+## Completed first-slice checklist (review context)
+
+The December 7 implementation follows this first-slice checklist. Review the
+actual diff and results above; subsequent implementation waits for owner direction:
+
+1. Write the design note's current-state/first-slice section with course references.
+   Keep public posting behavior unchanged while extracting testable journal-driven
+   delivery. Record later acceptance/outbox, audience and chunking decisions as
+   open design work; do not claim the full asynchronous pipeline already exists.
+2. Define a validated lightweight work reference identifying an author/requestId.
+   Resolve canonical status/progress from durable storage rather than trusting
+   status content or credentials in queue payloads.
+3. Implement PostingDeliveryService using injected DAO/factory abstractions for
+   saved-audience, stable-ID delivery in batches of at most 25 and monotonic
+   checkpoints. Preserve idempotence after duplicate work or an ambiguous batch
+   result. Keep it independent of SQS event shapes and SDK classes.
+4. Implement PostingWorkHandler as a transport boundary that handles every record,
+   validates each reference, delegates business work, and retains per-record failure
+   information. Follow current SQS/Lambda guidance when adding the concrete event
+   entry point; one bad record must not be silently dropped or hide another.
+5. Complete focused tests for valid/invalid work, all-record processing, saved
+   identity/audience, partial delivery, duplicate retries and checkpoint races.
+   Use existing journal/DAO semantics and test collaborators rather than inventing
+   a second persistence model. Wire the extraction only where behavior stays
+   compatible; leave unimplemented infrastructure out of production composition.
+6. Run the relevant tests and builds. Finish the slice with actual-date attribution
+   and meaningful conventional commits, update this handoff with the next exact
+   task, and open one review PR against main. Preserve and describe the existing
+   build-fix ancestor. Stop for owner review; do not merge.
+
+Routine details can be adjusted after reading the code; this slice is guidance,
+not permission to replace existing nonempty work. If the first slice is already
+implemented on restart, inspect its tests/review state and continue the next
+unfinished slice below instead of recreating it.
+
+## Subsequent slices and important design decisions
+
+After each preceding PR is merged with owner direction, use a fresh topic branch
+from the updated agreed base. Work toward:
+
+- Durable acceptance and dispatch into the first queue; a follower-planning worker
+  creates bounded work in the second queue; feed workers consume it. Keep queue
+  operations behind interfaces and workers behind testable service boundaries.
+- SAM queues, worker entry points/event sources, narrow IAM, bounded concurrency,
+  retry/visibility/redrive configuration and observable recovery. Apply relevant
+  AWS skills (serverless, messaging/SQS, database/DynamoDB, IAM, CloudFormation and
+  SDK JS v3) and current official docs before writing service-specific code.
+- A separate resumable 10k seed tool, the real presenter integration test, then
+  reviewed development deployment and client-visible performance measurements.
+  Update API/export, diagrams, evidence and handoff to the actual async contract.
+
+Resolve these in implementation/design notes; do not weaken existing guarantees
+merely to make a test pass:
+
+- HTTP acknowledgement, durable story visibility and completed feed delivery
+  become different states. Preserve requestId/content deduplication and recover
+  from crashes between a database commit and queue publication. Accepted work
+  must finish without a browser retry or a still-live user session.
+- Current audience capture runs before the story transaction. Moving it to a
+  delayed worker changes follow/unfollow timing; design how post-time recipients
+  are preserved. A version/count check at worker time alone does not establish
+  who followed at acceptance. See the project overview's feed semantics.
+- The current all-recipient journal and synchronous bounds cannot simply be raised
+  to 10k. Design compatible chunked progress and recovery for existing journal rows.
+  Size actual feed items: replicated text/profile data can consume more than one
+  write unit. A capacity setting by itself is not proof of the latency targets.
+- The current presenter says `Status posted!`; the course test specifies
+  `Successfully Posted!`. Reconcile that intentionally and update assertions.
+  Use the presenter statusService getter's existing spy pattern where useful,
+  keeping the service/API real in the integration test and observing the toast.
+- Existing deployed tests assume completed synchronous delivery. Adapt them to a
+  bounded async completion contract while retaining exact IDs, privacy, details,
+  all-recipient coverage and duplicate-free paging. Keep latency probes separate
+  from helpers whose retries could conceal a slow acknowledgement.
+
+## Code map and preserved behavior
+
+| Area | Files |
+| --- | --- |
+| Current synchronous orchestration | `tweeter-server/src/service/StatusService.ts` |
+| Request/worker composition | `tweeter-server/src/handler/StatusHandler.ts`, `tweeter-server/src/handler/PostStatusLambda.ts`, `tweeter-server/src/handler/Services.ts` |
+| Abstractions and journal data | `tweeter-server/src/dao/DAOFactory.ts`, `tweeter-server/src/dao/StoryDAO.ts`, `tweeter-server/src/dao/FeedDAO.ts`, `tweeter-server/src/dao/Records.ts` |
+| Concrete journal/feed/follow adapters | `tweeter-server/src/dao/aws/DynamoStoryDAO.ts`, `tweeter-server/src/dao/aws/DynamoFeedDAO.ts`, `tweeter-server/src/dao/aws/DynamoFollowDAO.ts` |
+| Concrete factory/clients | `tweeter-server/src/dao/aws/AwsDAOFactory.ts` |
+| Infrastructure/build/package | `tweeter-server/template.json`, `tweeter-server/build.cjs`, `scripts/prepare-deployment.py` |
+| Client posting and intent retention | `tweeter-web/src/presenter/PostStatusPresenter.ts`, `tweeter-web/src/model.service/StatusService.ts`, `tweeter-web/src/model.service/PostIntentStore.ts` |
+| Shared DTO contracts | `tweeter-shared/src/model/net/StatusApi.ts`, `tweeter-shared/src/model/net/Dtos.ts` |
+| Regression examples | `tweeter-server/test/TimelineLifecycle.test.ts`, `tweeter-server/test/dao/PostingJournal.test.ts`, `tweeter-web/test/presenter/PostStatusPresenter.test.ts` |
+| Live suites/demo | `tweeter-web/integration/DeployedApi.test.ts`, `tweeter-web/integration/HttpContract.test.ts`, `tweeter-web/integration/LiveFixture.ts`, `tweeter-web/scripts/setup-demo.ts` |
+
+Source still has fourteen public API Lambdas and no SQS resources. Synchronous
+posting is capped at 1,000 recipients, 2,000 candidates, forty capture pages,
+300,000-byte intent, 10,000-byte post and a twenty-second application budget.
+Story/journal creation checks the follower version/count transactionally; journals
+use `!post#` keys excluded from public story queries. Feed keys are stable status IDs.
+`build.cjs` discovers `*Lambda.ts` entries, but **the deployment packager currently
+hardcodes exactly fourteen bundles**; update it when workers are added.
+
+Retain real accounts/photos, hashed passwords, digest-only sessions with sliding
+expiry/logout, private feeds, server-derived actors, exact pagination and DTO
+privacy. GSI follower reads can lag strong edges/counts. New follows get future
+posts only; unfollow retains delivered history. Preserve PR #17's story navigation,
+owner-only Feed links, expired-session logout recovery and route-safe new aliases.
+Client intent IDs/content currently survive reload in sessionStorage until success.
+No server FakeData, dummy credentials or credentials in frontend/queue payloads.
+
+## AWS and verification continuation
+
+Existing device AWS authorization persists; use existing authentication and
+prefer official AWS MCP tools. Before mutations verify STS account, region,
+stack/resources, deployed code and capacity. Never create/copy credentials or
+print tokens/passwords. Last verified November 30: account `697589240884`, region
+`us-east-1`, stack `tweeter-users-dev`, API
+`https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev`. No AWS state was
+rechecked for this December 7 handoff. PR #17 recorded no deployment; merged source
+is not proof that its server fix is live. Resource names/hashes and retained
+storage details are in `docs/PERSISTENCE-VERIFICATION.md`.
+
+Source capacity is 1 RCU/1 WCU per table/index (six of each aggregate); it is not
+10k-performance evidence. Review packaged change sets against the existing stack,
+preserve retention/public-access boundaries and record/restore bounded test
+capacity changes. Feed WCUs must respect the specification; do not use on-demand
+as a workaround. Historical Guard: 13 pass, 14 skip, five fail, not a compliance
+pass. Durable CloudTrail retention was not verified.
+
+The small demo has 28 users/27 followers and is not the required 10k fixture.
+Private credentials live in mode-0600 `/tmp/tweeter-demo-<scope>.json`; use a new
+scope if the file is lost. Seed only uniquely scoped users/edges, maintain both
+counts and relationship versions on rerun, and preserve unrelated data. Never
+reset tables, blindly overwrite shared profiles, or purge unrelated queued work.
+Measure a unique status over its known 10k recipients, record client timings and
+completion/capacity/item-size/worker evidence, warm/drain and repeat to avoid
+mistaking burst credits for sustained performance. Restore temporary capacity.
+
+PR #17 recorded builds plus **335 server tests / seventeen suites** and **84 web
+tests / nine suites**. November 30 recorded **29 live tests / two suites**. Those
+are historical results, not December 7 test runs or 4B performance evidence.
+Pending browser boxes in `docs/PERSISTENCE-VERIFICATION.md` remain unrecorded;
+preserve owner notes in `docs/VERIFICATION.md` without reviving merged PR gates.
+
+From the repository root:
+
+```sh
+npm ci
+npm run build --workspace tweeter-shared
+npm run build --workspace tweeter-server
+npm test --workspace tweeter-server
+npm run build --workspace tweeter-web
+npm test --workspace tweeter-web -- --runInBand
+npx tsc --project tweeter-web/tsconfig.integration.json --noEmit
+```
+
+After checking the live API/version, run real suites with fresh scoped data:
+
+```sh
+TWEETER_API_URL=https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev npm run test:integration --workspace tweeter-web
+```
+
+Create ignored `tweeter-web/.env.local` from `.env.example`, set VITE_API_URL to the
+verified output, and restart Vite/rebuild for UI checks. No AWS frontend credentials.
+Temporary tools/caches and private `/tmp` state are not portable dependencies.
+
+## Attribution, review and handoff maintenance
+
+Every created/modified TypeScript file begins
+`// AI-assisted: see AI-ATTRIBUTION.md`. Every commit appends an actual-date entry
 listing every affected file including attribution itself, Tool: OpenAI Codex,
-a concrete Task and Review: TODO. Preserve completed owner reviews verbatim.
-Use Jest/ts-mockito and real domain objects for serialization. No subagents unless
-asked. Update this handoff with review state and evidence in every PR.
+a concrete Task and Review: TODO. Preserve all owner reviews verbatim. Use
+behavior-based conventional commits, not course/rubric step labels or padded dates.
+Keep the source, tests, API contract and design explanation consistent.
 
-`python3 scripts/package-source.py` regenerates the ignored source ZIP/manifest
-from versioned files; stage new files first. Exclude local settings/secrets and
-output artifacts. Editable diagram/rendering instructions are in `docs/diagrams/`.
-Regenerate deliverables after final source changes; no submission is authorized.
+Update this handoff in each PR with branch/review state, actual test/deployment
+results, remaining design decisions and one concrete next task. Future agents
+must be able to resume from this file without the prior chat. Regenerate source
+packaging (`python3 scripts/package-source.py`, after staging new files) and any
+changed diagrams/PDF at the appropriate delivery stage. Do not claim work complete
+from empty files, mocked tests or an unmeasured capacity change. Stop at owner
+review; never submit or self-merge.
