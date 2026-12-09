@@ -30,6 +30,9 @@ describe("persistent StatusService", () => {
     when(authorization.authorize(anything())).thenResolve(author.alias);
     when(users.get(author.alias)).thenResolve({ profile, passwordHash: "secret", followerCount: 0, followeeCount: 0 });
     when(stories.getPost(anything(), anything())).thenResolve(null);
+    when(stories.beginPost(anything(), anything(), anything())).thenCall(async posting => {
+      when(stories.getPost(author.alias, requestId)).thenResolve(posting);
+    });
     when(stories.page(anything(), anything())).thenResolve({ items: [stored], cursor: null });
     when(feeds.page(anything(), anything())).thenResolve({ items: [stored], cursor: null });
     when(follows.followers(anything(), anything())).thenResolve({ items: [], cursor: null });
