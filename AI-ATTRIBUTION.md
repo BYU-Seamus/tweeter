@@ -433,3 +433,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Preserve each accepted request identity and unretried acknowledgement timing before observation, so an instrument failure cannot erase the accepted-post evidence or imply a delivery pass.
 - Review: TODO
+
+## 2026-12-10: tweeter-server/src/dao/PacedFeedDAO.ts, tweeter-server/src/handler/Workers.ts, tweeter-server/test/PacedFeedDAO.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add an injected feed adapter that paces conservative per-item UTF-8 write-unit costs at 50 WCUs per worker, matching two consumers to the course 100-WCU ceiling, subtracts write time and preserves retries and feed reads.
+- Review: TODO
