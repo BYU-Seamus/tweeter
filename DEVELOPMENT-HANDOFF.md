@@ -5,9 +5,10 @@ Updated December 9, 2026 (America/Denver).
 ## Start here: current review gate
 
 PR #20 merged as `64a0dae`. The next slice is implemented on
-`feature/chunked-feed-planning`, based on that merged main, and is being submitted
-as one review PR against `main`. Inspect `gh pr view` for its actual URL/status
-and reviews. **Stop for owner review after opening this PR; do not self-merge or
+`feature/chunked-feed-planning`, based on that merged main.
+[PR #21](https://github.com/BYU-Seamus/tweeter/pull/21) is open against `main`,
+awaiting owner review. Implementation commit: `d57d4f2`. Inspect `gh pr view` for
+current status/reviews. **Stop for owner review after opening this PR; do not self-merge or
 automatically start another slice.** The owner handles submission/passoff.
 
 Read the December 9 section of
