@@ -5,8 +5,10 @@ Updated December 9, 2026 (America/Denver).
 ## Start here: current review gate
 
 PR #21 merged as `a559951`. The complete passoff-focused runtime source is on
-`feature/async-runtime`, based on that main, and is being submitted as one review
-PR against `main`. Inspect `gh pr view` for the current URL/status/reviews.
+`feature/async-runtime`, based on that main.
+[PR #22](https://github.com/BYU-Seamus/tweeter/pull/22) is open against `main`,
+awaiting owner review. Implementation commit: `b83c5cb`. Inspect `gh pr view` for
+current status/reviews.
 **Stop for owner review after opening this PR; do not self-merge or automatically
 start another PR.** The owner handles submission/passoff.
 
