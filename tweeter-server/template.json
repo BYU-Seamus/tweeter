@@ -3024,7 +3024,7 @@
                   "Arn"
                 ]
               },
-              "BatchSize": 1,
+              "BatchSize": 10,
               "FunctionResponseTypes": [
                 "ReportBatchItemFailures"
               ],

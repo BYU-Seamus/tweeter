@@ -443,3 +443,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Settle bounded observation reads and retain confirmed rows when a sibling read reaches the overall timeout, while still surfacing earlier aborts and permanent storage failures.
 - Review: TODO
+
+## 2026-12-10: tweeter-server/template.json, tweeter-server/test/PacedFeedDAO.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Use ten sequential chunk references per SQS invocation to remove measured inter-invocation polling overhead while retaining two consumers, 50-WCU per-consumer pacing, partial failures and a verified invocation-time reserve.
+- Review: TODO

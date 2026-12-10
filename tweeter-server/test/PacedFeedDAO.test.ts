@@ -16,7 +16,11 @@ it("paces two consumers to 100 single-WCU rows/second, subtracting actual write 
   await paced.deliver(Array.from({ length: 25 }, (_, i) => `@${i}`), status);
   expect(pause).toHaveBeenCalledWith(375);
   const template = JSON.parse(readFileSync(join(__dirname, "../template.json"), "utf8"));
-  expect(template.Resources.DeliverFeedChunkFunction.Properties.Events.Queue.Properties.ScalingConfig.MaximumConcurrency).toBe(2);
+  const worker = template.Resources.DeliverFeedChunkFunction.Properties;
+  expect(worker.Events.Queue.Properties.ScalingConfig.MaximumConcurrency).toBe(2);
+  expect(worker.Events.Queue.Properties.BatchSize).toBe(10);
+  // Ten 100-recipient, single-WCU chunks at 50 WCUs/s fit below the timeout reserve.
+  expect(worker.Timeout).toBeGreaterThanOrEqual(10 * 100 / 50 + 5);
 });
 it("rounds UTF-8 item costs separately and does not double-count duplicate recipients", async () => {
   const { paced, pause } = fixture();
