@@ -4,6 +4,7 @@ hide footbox
 skinparam backgroundColor white
 skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 15
+skinparam maxMessageSize 170
 skinparam sequenceMessageAlign center
 skinparam sequence {
   ArrowColor #20485C
@@ -15,7 +16,7 @@ skinparam sequence {
   NoteBackgroundColor #FFF8E9
   NoteBorderColor #C7A96B
 }
-title Persistent status submission - captured audience and completed delivery
+title Asynchronous status submission - durable acceptance and independent feed delivery
 actor User as Actor
 box "Browser / React client" #F5F9FB
 participant "PostStatus\ncomponent" as Component
@@ -28,11 +29,12 @@ end box
 box "AWS" #F7F8F9
 participant "API Gateway\nPOST /status/post" as Gateway
 participant "PostStatusLambda\n+ StatusHandler" as Handler
-participant "server\nStatusService" as Service
+participant "server\nAsyncPostService" as Service
 participant AuthorizationService as Auth
 participant DAOFactory as Factory
 participant "DAO interfaces /\nAWS adapters" as DAO
 participant DynamoDB as DB
+participant "Independent async workers\n+ two SQS work queues" as Workers
 end box
 Actor -> Component : submitPost(event)
 activate Component
@@ -70,39 +72,42 @@ DB --> DAO : valid, refreshed session
 DAO --> Auth : owning alias
 Auth --> Service : authenticated actor alias
 deactivate Auth
-Service -> Factory : stories(), users(), follows(), feeds()
-Factory --> Service : cached DAO implementations
-note over Factory, DAO
-  Lambda composition selects AwsDAOFactory.
-  Services depend only on database-agnostic interfaces.
-end note
-Service ->> DAO : getPost(actor, requestId)
+Service -> Service : validate posting input and actor\nbefore accessing posting state
+Service ->> DAO : asyncPosts.get({authorAlias, requestId})
 DAO ->> DB : consistent intent read
 DB --> DAO : no prior intent (new-post success path)
 DAO --> Service : null
-Service ->> DAO : read stored author/count/version;\npage followers and strongly validate each edge
-DAO ->> DB : GetItem / inverse-index Query / GetItem
-DB --> DAO : complete current follower set
-DAO --> Service : public author and verified recipients
-Service -> Service : server timestamp + unique status ID;\nfreeze recipients and initial progress
-Service ->> DAO : beginPost(intent, expectedVersion, count)
-DAO ->> DB : TransactWriteItems: version/count check\n+ immutable intent + story
+Service -> Factory : users()
+Factory --> Service : cached UserDAO implementation
+note over Factory, DAO
+  Lambda composition injects AsyncPostingDAO and selects AwsDAOFactory.
+  Services depend on storage contracts; AWS implementations stay in adapters.
+end note
+Service ->> DAO : users.get(actor)
+DAO ->> DB : consistent author metadata read
+DB --> DAO : public profile, follower count, version, history readiness
+DAO --> Service : stored author metadata
+Service -> Service : validate history readiness;\nserver time + unique ID; capture version/count
+note over Service, DB
+  No follower enumeration in the HTTP request.
+  The accepted journal stays constant-size for 10k recipients.
+end note
+Service ->> DAO : asyncPosts.accept(historyPosting)
+DAO ->> DB : TransactWriteItems: version/count/readiness check\n+ immutable journal + story + durable outbox marker
 DB --> DAO : atomic commit
-DAO --> Service : audience and story persisted
-loop Each saved recipient batch (at most 25)
-  Service ->> DAO : deliver(batch, originalStatus)
-  DAO ->> DB : BatchWriteItem (stable recipient/status keys)
-  note right of DAO
-    Retry only unprocessed writes with bounded backoff.
-    A replay uses the same keys and cannot add duplicates.
+DAO --> Service : durable acceptance
+par Independent durable recovery and feed delivery (not awaited)
+  DB -->> Workers : filtered outbox INSERT; scheduled sweep also recovers markers
+  note over DB, Workers
+    Dispatcher confirms publication to post-work SQS before retiring the marker.
+    Planner reads the accepted history version in bounded pages;
+    it saves immutable 100-recipient chunks before feed-work SQS publication.
+    Feed workers write stable recipient/status keys in batches of <=25
+    and checkpoint each chunk. Failures retain retryable work and DLQs.
+    Browser retries and a live user session are not needed for fanout.
   end note
-  DB --> DAO : batch complete
-  DAO --> Service : delivered
-  Service ->> DAO : advancePost(expectedOffset, nextOffset)
-  DAO ->> DB : conditional, monotonic journal update
-  DB --> DAO : progress saved
-  DAO --> Service : persisted offset
-end
+  Workers ->> DB : history/chunk reads, precomputed feed writes, checkpoints
+else HTTP acknowledgement after durable acceptance
 Service --> Handler : Promise<void> fulfilled
 deactivate Service
 Handler --> Gateway : proxy response: statusCode 200, CORS,\nbody = JSON.stringify({success: true})
@@ -118,14 +123,17 @@ ClientService -> ClientService : clear confirmed intent ID
 ClientService --> Presenter : Promise<void> fulfilled
 deactivate ClientService
 Presenter -> Listener : setPost("")
-Presenter -> Listener : displayInfoMessage("Status posted!", 2000)
+Presenter -> Listener : displayInfoMessage("Successfully Posted!", 2000)
 deactivate Presenter
+end
 legend bottom left
   Solid open arrows: asynchronous calls / awaited work.
   Dashed arrows: results delivered when the awaited work completes.
-  This new-post success path acknowledges only completed delivery. Failures retain the
-  request ID and journal progress; retry uses the original audience, status and keys.
-  This is synchronous delivery, not an atomic multi-recipient transaction or a worker.
+  Enabled history-mode success acknowledges the atomic story/journal/outbox commit.
+  Background delivery is independent and can finish after the success toast.
+  A lost response reuses the same request ID/content and saved audience/identity.
+  The background participant summarizes both queues and their separately composed workers.
+  The retained legacy inline-intent recovery path is not shown.
   The sequence ends at the success notification. Afterwards, finally
   removes the progress message and clears loading; those cleanup calls are omitted.
 endlegend

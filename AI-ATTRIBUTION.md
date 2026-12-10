@@ -388,3 +388,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Publish API Gateway documentation snapshot 2026-12-10-asynchronous-api to dev after discovering the old stage snapshot overrode already-current source descriptions. Save the actual fourteen-route Swagger export with deployed proxy integrations and update durable acceptance, versioned follow membership, independent recovery and preserved legacy semantics. Verify all fourteen described POST operations and proxy integration types; DTO shapes are unchanged. No runtime or data changes in this documentation commit.
 - Review: TODO
+
+## 2026-12-10: docs/diagrams/README.md, docs/diagrams/post-status-sequence.puml, output/pdf/post-status-sequence.pdf, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Update the editable PlantUML and matching vector PDF to show input authorization/validation, constant-size version/count/readiness acceptance, atomic story/journal/outbox commit, independent stream/sweep plus two-queue delivery, and Successfully Posted! after durable acceptance. Preserve exact retry identity and omitted legacy-path notes. Wrap labels, regenerate through the pinned compatible renderer and visually inspect the final PNG for clipping, overlap, warnings and readable zoomed labels.
+- Review: TODO
