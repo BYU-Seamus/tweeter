@@ -318,3 +318,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Record verified open PR #22 and implementation commit b83c5cb in the handoff, preserving the rollout gate, actual local/security/AWS-read evidence and the remaining fixture/testing then live verification PRs. Regenerate final source packaging and verify the pushed branch is clean. No deployment or self-merge.
 - Review: TODO
+
+## 2026-12-10: tweeter-web/src/presenter/PostStatusPresenter.ts, tweeter-web/test/presenter/PostStatusPresenter.test.ts, tweeter-web/integration/PostStatusPresenter.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add an injectable real status service for the presenter integration boundary, intentionally align the success toast with Successfully Posted!, and verify login, observer cleanup, exact stored identity/profile/content/time and repeat story reads through the real facade. Preserve failure regressions. Four focused presenter unit tests and integration TypeScript compilation pass; the live test has not run yet.
+- Review: TODO

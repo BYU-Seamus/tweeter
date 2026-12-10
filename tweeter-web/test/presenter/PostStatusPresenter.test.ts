@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { AuthToken, User } from "tweeter-shared";
 import { PostStatusObserver, PostStatusPresenter } from "../../src/presenter/PostStatusPresenter";
 import { anything, capture, instance, mock, spy, verify, when } from "@typestrong/ts-mockito";
@@ -46,7 +47,7 @@ describe("PostStatusPresenter", () => {
 
     verify(mockPostStatusObserver.deleteMessage(messageId)).once();
     verify(mockPostStatusObserver.setPost("")).once();
-    verify(mockPostStatusObserver.displayInfoMessage("Status posted!", anything())).once();
+    verify(mockPostStatusObserver.displayInfoMessage("Successfully Posted!", 2000)).once();
 
     verify(mockPostStatusObserver.displayErrorMessage(anything())).never();
   });
@@ -58,7 +59,7 @@ describe("PostStatusPresenter", () => {
     await postStatusPresenter.submitPost(post, user, authToken);
 
     verify(mockPostStatusObserver.setPost("")).never();
-    verify(mockPostStatusObserver.displayInfoMessage("Status posted!", anything())).never();
+    verify(mockPostStatusObserver.displayInfoMessage("Successfully Posted!", anything())).never();
 
     verify(mockPostStatusObserver.deleteMessage(messageId)).once();
     verify(mockPostStatusObserver.displayErrorMessage(`Failed to do post status because of exception: ${error}`)).once();
