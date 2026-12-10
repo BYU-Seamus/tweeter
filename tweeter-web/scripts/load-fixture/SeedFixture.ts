@@ -25,7 +25,7 @@ const selected = (account: Account, target: User) => ({ ...auth(account), user: 
 export async function seedFixture(api: FixtureApi, state: FixtureState,
   save: (next: FixtureState) => Promise<void>, options: SeedOptions = {}, progress: (nextMember: number) => void = () => {}) {
   const { concurrency = 1, maxMembers = state.followers, pauseMs = 1000, retryTimeoutMs = 90_000, retryDelayMs = 5000, verifyTimeoutMs = 120_000 } = options;
-  if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 4 ||
+  if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 8 ||
     !Number.isInteger(maxMembers) || maxMembers < 1 || !Number.isFinite(pauseMs) || pauseMs < 0 ||
     [retryTimeoutMs, retryDelayMs, verifyTimeoutMs].some(value => !Number.isFinite(value) || value <= 0)) {
     throw new Error("Fixture limits and timing options are invalid");

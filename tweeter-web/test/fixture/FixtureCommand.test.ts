@@ -76,6 +76,8 @@ it("shows help without a readiness claim and rejects missing readiness, in-repos
   const before = requests;
   expect((await command({ TWEETER_HISTORY_WRITERS_READY: "" }, ["--help"])).stdout).toContain("TWEETER_LOAD_SCOPE");
   await expect(command({ TWEETER_HISTORY_WRITERS_READY: "" })).rejects.toMatchObject({ code: 1 });
+  await expect(command({ TWEETER_LOAD_CONCURRENCY: "8", TWEETER_LOAD_QUEUES_DRAINED: "" })).rejects.toMatchObject({ code: 1 });
+  await expect(command({ TWEETER_LOAD_CONCURRENCY: "9" })).rejects.toMatchObject({ code: 1 });
   await expect(command({ TWEETER_LOAD_STATE: join(root, "fixture-state.json") })).rejects.toMatchObject({ code: 1 });
   await writeFile(join(directory, "state.json.lock"), "active runner", { mode: 0o600 });
   await expect(command()).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining("EEXIST") });

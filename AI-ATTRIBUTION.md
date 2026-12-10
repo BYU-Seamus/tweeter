@@ -378,3 +378,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Use direct registration for new owned fixture members after live CloudWatch data showed roughly three seconds each for the previous login and registration calls at 256 MiB. Reconcile uncertain registration outcomes with login on retry and require credential ownership on alias conflicts; preserve foreign accounts, private state and interrupted checkpoints. Twenty-seven fixture tests and integration/script types pass. Temporary authentication memory was raised separately for live setup and must return to 256 MiB after verification.
 - Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/load-fixture/SeedFixture.ts, tweeter-web/scripts/setup-load-fixture.ts, tweeter-web/test/fixture/SeedFixture.test.ts, tweeter-web/test/fixture/FixtureCommand.test.ts, docs/LOAD-FIXTURE.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: After live setup reached only about seventy members per minute, permit opt-in concurrency up to eight under the verified account quota of ten only after operator-confirmed queue drain and with load posting stopped. Expose bounded retry delay tuning for provisioned setup capacity while preserving sequential/five-second defaults, full-batch settlement, ownership checks and contiguous checkpoints. Full synthetic 10k setup now runs at eight-way concurrency; all twenty-seven fixture tests and script types pass. The prior live runner was stopped at its private checkpoint for safe reconciliation on resume; no account or graph data was reset.
+- Review: TODO

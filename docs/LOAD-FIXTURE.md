@@ -57,7 +57,12 @@ lock. Never run two seeders against the same scope or share a state file.
 
 Requests default to sequential setup and a 1000ms pause. After reviewing temporary
 capacity and the account Lambda quota, `TWEETER_LOAD_CONCURRENCY=4` enables at most
-four member operations at once (accepted range 1–4). Batches settle before the
+four member operations at once. Up to eight is available only with
+`TWEETER_LOAD_QUEUES_DRAINED=true` after verifying both work queues/DLQs are empty;
+do not post load statuses concurrently with that setup under the quota of ten.
+`TWEETER_LOAD_RETRY_DELAY_MS` defaults to 5000; shorter delays (at least 100ms)
+are for reviewed higher-capacity setup, with the same 90-second retry budget.
+Batches settle before the
 command reports failure, and only the contiguous successful prefix is checkpointed;
 later completed siblings reconcile on resumption. Follow version conflicts are
 retried after checking the strong edge, within the same bounded retry budget.

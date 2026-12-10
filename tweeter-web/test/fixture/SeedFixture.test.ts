@@ -62,7 +62,7 @@ const options = { pauseMs: 0, retryDelayMs: 1, retryTimeoutMs: 100, verifyTimeou
 it("seeds and verifies all 10000 followers, then reruns without changing accounts, edges or counts", async () => {
   const api = new RetainedApi();
   const save = jest.fn(async (_state: FixtureState) => {});
-  const first = await seedFixture(api, initial(10_000), save, options);
+  const first = await seedFixture(api, initial(10_000), save, { ...options, concurrency: 8 });
   expect(first.complete).toBe(true);
   expect(first.state.nextMember).toBe(10_000);
   expect(first.state.verifiedAt).toBeTruthy();
