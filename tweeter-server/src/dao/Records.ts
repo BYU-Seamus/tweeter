@@ -21,5 +21,12 @@ export interface Page<T> { items: T[]; cursor: string | null; }
 export interface PageRequest { limit: number; cursor?: string | null; }
 export interface TimelinePageRequest extends PageRequest { afterId?: string | null; }
 /** Immutable audience/status plus monotonic delivery progress for a posting intent. */
-export interface PostingRecord { requestId: string; status: StoredStatus; recipients: string[]; delivered: number; }
+export interface PostingRecord {
+  requestId: string;
+  status: StoredStatus;
+  recipients: string[];
+  delivered: number;
+  /** Absent on legacy synchronous journals; queued creation also commits an outbox marker. */
+  deliveryMode?: "queued";
+}
 export interface ProfileImage { bytes: Uint8Array; contentType: "image/png" | "image/jpeg" | "image/gif" | "image/webp"; }
