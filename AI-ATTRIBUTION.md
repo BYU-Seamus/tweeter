@@ -363,3 +363,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Fix the live cutover failure where SQS rejected a shared policy statement containing five queue ARNs. Bind one TLS-only denial policy to each work/DLQ queue, preserving denial semantics and scoped grants. Add a regression for the live single-resource policy constraint. Focused Jest, SAM lint and offline transform pass; Guard remains 18 pass, 10 fail, 14 skip with no new rule categories. The first change set rolled back without replacing tables; graph writers remain paused for the corrected cutover.
 - Review: TODO
+
+## 2026-12-10: package.json, scripts/measure-load.cjs, tweeter-web/scripts/measure-load.ts, tweeter-web/scripts/load-fixture/ObserveDelivery.ts, tweeter-web/test/fixture/ObserveDelivery.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add a reproducible timed harness that sends exactly one real HTTP posting request, validates the accepted history journal, and observes every known recipient key using bounded consistent BatchGet reads. Check exact saved identity/content/profile, keep missing and unprocessed keys unconfirmed, report deadlines and conservative JSON item-size bounds, and measure real authenticated feed pages separately. Guard table account/region/provisioned capacity and full stored audience membership; keep credentials in private state only. Twenty-seven offline fixture tests and integration/script types pass, including complete synthetic 10k row coverage, partial reads, invalid rows and storage failures. Live results remain pending.
+- Review: TODO
