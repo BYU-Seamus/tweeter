@@ -1,5 +1,16 @@
 # Asynchronous status processing
 
+## Complete runtime source — December 9, 2026
+
+The current passoff-focused runtime PR implements fast version-selected history
+acceptance, atomic follow membership intervals, both queue workers, stream/scheduled
+outbox dispatch, infrastructure and a guarded retained-audience migration tool.
+See [ASYNC-RUNTIME.md](ASYNC-RUNTIME.md) for the current protocol, rollout and actual
+validation/limitations. That runbook supersedes older snapshot-subsystem proposals
+below. Source defaults queued acceptance off for a controlled history cutover;
+there is no new AWS deployment or measured performance claim yet. Earlier sections
+remain dated implementation history and do not require extra architecture PRs.
+
 ## Passoff-focused remaining scope — December 9 owner revision
 
 The owner directed focus on passoff requirements after reviewing the prior PR

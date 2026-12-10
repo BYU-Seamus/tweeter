@@ -4,88 +4,87 @@ Updated December 9, 2026 (America/Denver).
 
 ## Start here: current review gate
 
-PR #20 merged as `64a0dae`. The next slice is implemented on
-`feature/chunked-feed-planning`, based on that merged main.
-[PR #21](https://github.com/BYU-Seamus/tweeter/pull/21) is open against `main`,
-awaiting owner review. Implementation commit: `d57d4f2`. Inspect `gh pr view` for
-current status/reviews. **Stop for owner review after opening this PR; do not self-merge or
-automatically start another slice.** The owner handles submission/passoff.
+PR #21 merged as `a559951`. The complete passoff-focused runtime source is on
+`feature/async-runtime`, based on that main, and is being submitted as one review
+PR against `main`. Inspect `gh pr view` for the current URL/status/reviews.
+**Stop for owner review after opening this PR; do not self-merge or automatically
+start another PR.** The owner handles submission/passoff.
 
-Read the December 9 section of
-[docs/ASYNC-STATUS-PROCESSING.md](docs/ASYNC-STATUS-PROCESSING.md) for protocol,
-access patterns, evidence and the acceptance bottleneck that remains.
+Read [docs/ASYNC-RUNTIME.md](docs/ASYNC-RUNTIME.md) for the authoritative current
+protocol, guarded migration, rollout sequence and verification findings. It
+supersedes the earlier mandatory snapshot-cache/rebuild proposal. The current
+source has fourteen API Lambdas plus four stream/queue/recovery Lambdas, two work
+queues, retained DLQs, failure alarms and complete composition/packaging.
 
-- PostingPlannerService reads the saved inline journal through PostingPlanDAO,
-  prepares immutable <=100-recipient chunks, publishes reference-only work to
-  FeedChunkQueue, then advances a versioned monotonic planning checkpoint.
-- DynamoFeedChunkDAO stores hidden `!feedchunk#` rows in StoriesTable with
-  immutable saved status/recipients and independent delivered offsets. Repeated
-  preparation cannot reset progress or replace content. Delivery reads just its
-  own chunk and checkpoints successful batches of at most 25.
-- FeedChunkReference validates author/request/chunk identity only. New second-
-  queue handler/adapter share the existing record-loop/send-ack policy; SDK and
-  event details remain outside business services. Existing worker contracts pass.
-- Retained journals start at implicit planning offset zero. Their original
-  synchronous delivered prefix seeds each newly prepared chunk's progress;
-  retries preserve identity/audience and allow chunks to finish out of order.
-  The original posting.delivered remains a synchronous prefix, not a queued
-  aggregate. Planning completion means publication, not feed completion.
+With AsyncPostingEnabled=true, acceptance authorizes once and atomically saves
+story, constant-size history-version/count journal and outbox. It does not query
+followers. Follow mutations atomically update edge/counters/version plus retained
+half-open membership intervals. Planning reads the accepted version in bounded,
+deterministic pages; independent chunks are persisted before publication and feed
+workers checkpoint stable-key batches. Stream dispatch and a scheduled sweep
+recover outbox publication without a browser retry or live user session. Existing
+inline journals preserve their original recovery semantics.
 
-All this remains outside production composition. HTTP is still synchronous;
-source still has fourteen API Lambdas and no SQS resources/worker entry points.
-There is no API cap increase, infrastructure/IAM change, live AWS mutation,
-deployment, real 10k seed or measured performance evidence in this slice.
+**No runtime deployment or data migration has happened.** The template defaults
+AsyncPostingEnabled=false for initial cutover. Before enabling it, pause graph/
+registration writes during the first writer update, drain old invocations and
+backfill every retained populated author with the explicit-author migration tool.
+This prevents old edge-deleting writers from leaving incomplete history. New
+accounts after cutover are immediately ready. Do not bypass readiness or silently
+accept incomplete audiences. The wrapper checks expected STS account, selected
+stack table IDs and table account/region before any writes. No table reset/scan or
+credential copying is part of the tool.
 
-December 9: merged server baseline 424 tests passes; final **517 server tests /
-27 suites**, **84 web tests / nine suites**, all three builds and integration/demo
-TypeScript compilation pass. New tests exercise both real handlers/services over
-a synthetic 10k saved journal: 100 chunks, 400 feed batches, complete coverage
-and no extra writes on duplicate work. Storage/SQS are mocked, so this proves
-orchestration behavior only. Existing npm/Node and bundle warnings remain.
-Attribution and source packaging are updated for review.
+December 9 validation: merged baseline 517 server tests; current **553 server
+tests / 31 suites**, **84 web tests / nine suites**, all shared/server/web builds
+and integration/demo typechecking pass. SAM lint and eighteen-function build pass;
+the packager now checks the template's actual handler set instead of fourteen.
+Real HTTP/stream/queue handlers and services cover enabled acceptance and 10k
+fanout through mocked durable-state/queue boundaries. There is no real 10k fixture,
+live latency result, deployment validation or compliance-pass claim yet.
 
-## Owner-directed scope revision — passoff first
+Approved temporary Guard check: guardpycfn 0.1.0, official registry revision
+7f7340c26ae5d5e8874651dbffeb12e0e9f505b6, 42 scoped managed rule files on fresh
+baseline/current offline transforms. Baseline 14 pass / 6 fail / 22 skip; current
+18 pass / 10 fail / 14 skip. The runbook explains existing failures and new
+SSE-SQS/default-log-encryption, no-notification-action and required ListStreams
+exceptions. IAM Policy Autopilot 0.4.0 analyzed the runtime SDK call sites; broad
+unused KMS/replication/retention suggestions were not applied. Tools/results under
+/tmp are disposable, not project dependencies. Source packaging is regenerated.
 
-On December 9 the owner explicitly requested focus on passoff requirements and
-re-evaluation of the remaining work. This revision supersedes the earlier
-mandatory standalone audience-snapshot PR and the five-PR estimate. Target
-**three more PRs after #21**, allowing a fourth if measured failures or review
-size require it. Do not create extra abstraction/reliability projects merely to
-complete the earlier roadmap.
+Read-only AWS MCP checks verified account 697589240884, us-east-1, the
+UPDATE_COMPLETE existing stack with 52 resources, and fourteen deployed functions.
+Posting code was last modified December 2. The account's total Lambda concurrency
+is **10**, so source makes no reserved allocations; SQS mappings cap workers at
+two each and stream parallelization is one. Recheck throttling and capacity during
+live tests. No AWS mutation, policy upload, change set, migration or quota request
+was performed. Default table capacity remains one; feed test capacity must stay
+provisioned and <=100 WCUs.
 
-1. **Working asynchronous runtime.** After owner-directed merge of #21, branch
-   from updated main and connect acceptance, both queues, planner/feed workers,
-   retry/failure reporting, existing outbox recovery, narrow IAM and deployment
-   packaging. Resolve the minimum audience storage/membership protocol needed to
-   keep acceptance fast and preserve the project's follow-time behavior as part
-   of this working path. Do not build a general snapshot cache/rebuild framework
-   as a prerequisite. Reuse reviewed components and keep migration limited to
-   actual retained data. Do not query 10k followers in the HTTP request or merely
-   raise synchronous limits. Prepare a runnable, tested end-to-end change.
-2. **Required fixture and integration verification.** Add the repeatable scoped
-   10k user/follower seed, required real PostStatusPresenter login/post/toast/story
-   test, and adapt existing deployed checks to bounded asynchronous completion.
-   Intentionally reconcile the required success message. Keep useful regressions.
-3. **Live passoff verification.** Review/deploy the development change, run real
-   functional checks, measure acknowledgement and feed-page latency under one
-   second and all 10k recipients within 120 seconds at <=100 provisioned feed
-   WCUs. Tune actual bottlenecks, repeat to rule out burst-credit artifacts,
-   restore temporary capacity and finish attribution/evidence/source packaging.
+## Next exact task after owner-directed review/merge
 
-Preserve authentication, privacy, stable request/status IDs, follow-time behavior,
-explicit failed work and the owner-review/no-self-merge workflow. Keep the existing
-recovery components that help deliver the pipeline; defer additional hardening,
-general cleanup and architecture work unless a requirement or observed failure
-makes it necessary. No additional feature implementation is authorized by this
-planning update before the current PR's owner-review gate is satisfied.
+Start a fresh branch from agreed updated main and finish the **fixture/testing
+PR**: repeatable scoped 10k accounts/followers with coherent membership history,
+stored counts and resumable private seed state; the real PostStatusPresenter
+login/post/success-toast/story integration test; and existing deployed suites
+adapted to bounded asynchronous completion. Reconcile Successfully Posted!
+intentionally. Preserve exact IDs, DTO privacy, all-recipient coverage, duplicate-
+free paging and useful regressions. Do not start a new architecture phase.
 
-The annotated `milestone-4a` tag remains published at `77945e5`, PR #19 merge's
-first parent (main immediately before that PR). The Vite fix `4aafa09` and all
-prior attribution/handoff commits remain preserved in main history.
+The following final PR is reviewed development rollout, actual functional/browser
+checks, warm/drained sustained measurements/tuning and final passoff evidence.
+Measure <1-second author acknowledgement/feed pages and complete 10k delivery in
+120 seconds at <=100 feed WCUs; inspect item sizes, quota/throttling and worker/
+queue evidence, then restore bounded temporary capacity. Refresh deployed Swagger,
+sequence PDF and source packaging with actual evidence there. No self-merge or
+submission. A fourth PR remains a contingency for observed failures/review size.
+
+The `milestone-4a` tag remains at `77945e5`, main before PR #19. Preserve all
+owner commits and attribution reviews verbatim.
 
 ## Establish the current working state; preserve existing work
 
-- Repository: https://github.com/BYU-Seamus/tweeter. PRs #16–#20 are merged.
+- Repository: https://github.com/BYU-Seamus/tweeter. PRs #16–#21 are merged.
   Before creating another PR, fetch origin, inspect actual branch/review state,
   and address reviews on the current branch's PR. Default PR base is `main`.
 - Run `git status --short --branch` and inspect applicable AGENTS.md. Preserve
@@ -219,52 +218,45 @@ not permission to replace existing nonempty work. If the first slice is already
 implemented on restart, inspect its tests/review state and continue the next
 unfinished slice below instead of recreating it.
 
-## Subsequent slices and important design decisions
+## Remaining passoff slices and constraints
 
-After each preceding PR is merged with owner direction, use a fresh topic branch
-from the updated agreed base. Work toward:
+Runtime source is complete in this review PR; do not recreate the acceptance,
+queues/workers or an additional snapshot platform. Current details and rollout
+requirements are in docs/ASYNC-RUNTIME.md. After owner-directed merge, only the
+fixture/testing PR and final live verification/tuning PR remain planned.
 
-- Durable acceptance and dispatch into the first queue; a follower-planning worker
-  creates bounded work in the second queue; feed workers consume it. Keep queue
-  operations behind interfaces and workers behind testable service boundaries.
-- SAM queues, worker entry points/event sources, narrow IAM, bounded concurrency,
-  retry/visibility/redrive configuration and observable recovery. Apply relevant
-  AWS skills (serverless, messaging/SQS, database/DynamoDB, IAM, CloudFormation and
-  SDK JS v3) and current official docs before writing service-specific code.
-- A separate resumable 10k seed tool, the real presenter integration test, then
-  reviewed development deployment and client-visible performance measurements.
-  Update API/export, diagrams, evidence and handoff to the actual async contract.
-
-Resolve these in implementation/design notes; do not weaken existing guarantees
-merely to make a test pass:
-
-- HTTP acknowledgement, durable story visibility and completed feed delivery
-  become different states. Preserve requestId/content deduplication and recover
-  from crashes between a database commit and queue publication. Accepted work
-  must finish without a browser retry or a still-live user session.
-- Current audience capture runs before the story transaction. Moving it to a
-  delayed worker changes follow/unfollow timing; design how post-time recipients
-  are preserved. A version/count check at worker time alone does not establish
-  who followed at acceptance. See the project overview's feed semantics.
-- The current all-recipient journal and synchronous bounds cannot simply be raised
-  to 10k. Design compatible chunked progress and recovery for existing journal rows.
-  Size actual feed items: replicated text/profile data can consume more than one
-  write unit. A capacity setting by itself is not proof of the latency targets.
-- The current presenter says `Status posted!`; the course test specifies
-  `Successfully Posted!`. Reconcile that intentionally and update assertions.
-  Use the presenter statusService getter's existing spy pattern where useful,
-  keeping the service/API real in the integration test and observing the toast.
-- Existing deployed tests assume completed synchronous delivery. Adapt them to a
-  bounded async completion contract while retaining exact IDs, privacy, details,
-  all-recipient coverage and duplicate-free paging. Keep latency probes separate
-  from helpers whose retries could conceal a slow acknowledgement.
+- Seed about 10,000 uniquely scoped users and one author with 10,000 followers,
+  coherent membership history/counts/version/readiness and resumable private state.
+  Keep account credentials outside Git/frontend/queue payloads. Preserve unrelated
+  data and reconcile reruns instead of overwriting shared profiles or resetting
+  tables. New test accounts after history-writer cutover need no legacy backfill.
+- The required Jest/ts-mockito test must log in, call the actual deployed API through
+  PostStatusPresenter, observe Successfully Posted!, fetch the story and verify all
+  stored details. Update the existing Status posted! message intentionally. Keep
+  exact IDs, privacy and all-recipient coverage while adapting live tests from
+  synchronous delivery to bounded async completion.
+- The final deployment must verify identity/resources/capacity/quota, inspect the
+  packaged change set, quiesce old relationship writers, migrate retained audiences
+  and enable async acceptance in that order. Record actual IAM/worker/recovery,
+  browser and API behavior. No source merge is a deployment or latency result.
+- Measure acknowledgement separately from helpers whose retries could conceal slow
+  requests. Use a unique post and known 10k recipients, measure item sizes and
+  sustained capacity, warm/drain/repeat to rule out burst credits, and restore
+  temporary capacity only after work drains. Feed capacity stays provisioned and
+  <=100 WCUs. Account concurrency is currently 10; investigate measured throttles
+  before requesting a quota change or redesigning working components.
+- Retained synchronous posting.delivered remains a whole-audience prefix; queued
+  completion uses chunk checkpoints. History planning completion means published
+  work, not delivered feeds. Preserve IDs/content deduplication, safe errors and
+  recovery across lost acknowledgements. Retain closed intervals needed by posts.
 
 ## Code map and preserved behavior
 
 | Area | Files |
 | --- | --- |
-| Current synchronous orchestration | `tweeter-server/src/service/StatusService.ts` |
+| HTTP reads and retained synchronous path | `tweeter-server/src/service/StatusService.ts` |
 | Request/worker composition | `tweeter-server/src/handler/StatusHandler.ts`, `tweeter-server/src/handler/PostStatusLambda.ts`, `tweeter-server/src/handler/Services.ts` |
+| History acceptance/planning | `tweeter-server/src/service/AsyncPostService.ts`, `tweeter-server/src/service/HistoryPostingPlannerService.ts`, `tweeter-server/src/dao/aws/DynamoAsyncPostingDAO.ts`, `tweeter-server/src/dao/aws/DynamoAudienceHistoryDAO.ts` |
 | Chunk planning/delivery | `tweeter-server/src/service/PostingPlannerService.ts`, `tweeter-server/src/service/FeedChunkDeliveryService.ts`, `tweeter-server/src/dao/PostingChunks.ts`, `tweeter-server/src/dao/aws/DynamoPostingPlanDAO.ts`, `tweeter-server/src/dao/aws/DynamoFeedChunkDAO.ts`, `tweeter-server/src/handler/FeedChunkWorkHandler.ts` |
 | Queued acceptance/dispatch | `tweeter-server/src/service/PostingAcceptanceService.ts`, `tweeter-server/src/service/PostingDispatchService.ts`, `tweeter-server/src/dao/PostingAcceptanceDAO.ts`, `tweeter-server/src/dao/PostingOutboxDAO.ts`, `tweeter-server/src/dao/aws/DynamoPostingOutboxDAO.ts`, `tweeter-server/src/queue/aws/SqsPostWorkQueue.ts` |
 | Abstractions and journal data | `tweeter-server/src/dao/DAOFactory.ts`, `tweeter-server/src/dao/StoryDAO.ts`, `tweeter-server/src/dao/FeedDAO.ts`, `tweeter-server/src/dao/Records.ts` |
@@ -276,13 +268,14 @@ merely to make a test pass:
 | Regression examples | `tweeter-server/test/TimelineLifecycle.test.ts`, `tweeter-server/test/dao/PostingJournal.test.ts`, `tweeter-web/test/presenter/PostStatusPresenter.test.ts` |
 | Live suites/demo | `tweeter-web/integration/DeployedApi.test.ts`, `tweeter-web/integration/HttpContract.test.ts`, `tweeter-web/integration/LiveFixture.ts`, `tweeter-web/scripts/setup-demo.ts` |
 
-Source still has fourteen public API Lambdas and no SQS resources. Synchronous
+Source has fourteen public API Lambdas and four worker/recovery Lambdas with two SQS work queues. Synchronous
 posting is capped at 1,000 recipients, 2,000 candidates, forty capture pages,
 300,000-byte intent, 10,000-byte post and a twenty-second application budget.
 Story/journal creation checks the follower version/count transactionally; journals
 use `!post#` keys excluded from public story queries. Feed keys are stable status IDs.
-`build.cjs` discovers `*Lambda.ts` entries, but **the deployment packager currently
-hardcodes exactly fourteen bundles**; update it when workers are added.
+`build.cjs` discovers `*Lambda.ts` entries; the deployment packager now verifies
+all eighteen template-declared handlers dynamically. History acceptance is gated
+by AsyncPostingEnabled; synchronous limits below describe the retained path.
 
 Retain real accounts/photos, hashed passwords, digest-only sessions with sliding
 expiry/logout, private feeds, server-derived actors, exact pagination and DTO
@@ -299,8 +292,9 @@ prefer official AWS MCP tools. Before mutations verify STS account, region,
 stack/resources, deployed code and capacity. Never create/copy credentials or
 print tokens/passwords. Last verified November 30: account `697589240884`, region
 `us-east-1`, stack `tweeter-users-dev`, API
-`https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev`. No AWS state was
-rechecked for this December 7 handoff. PR #17 recorded no deployment; merged source
+`https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev`. December 9 read-only MCP checks verified account/region, the existing stack with
+52 resources/fourteen deployed functions and concurrency quota 10. No async
+runtime was deployed; see docs/ASYNC-RUNTIME.md for the exact check scope. PR #17 recorded no deployment; merged source
 is not proof that its server fix is live. Resource names/hashes and retained
 storage details are in `docs/PERSISTENCE-VERIFICATION.md`.
 
