@@ -29,7 +29,7 @@ export class UserService {
     const profile = { alias: request.alias, firstName: request.firstName,
       lastName: request.lastName, imageUrl: uploaded.url };
     try {
-      await this.factory.users().create({ profile, passwordHash, followerCount: 0, followeeCount: 0 });
+      await this.factory.users().create({ profile, passwordHash, followerCount: 0, followeeCount: 0, audienceHistoryReady: true });
     } catch (error) {
       // A transport error can occur after a successful write. Never delete a photo
       // referenced by a committed account, or if its write outcome is still unknown.
