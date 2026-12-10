@@ -318,3 +318,38 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Record verified open PR #22 and implementation commit b83c5cb in the handoff, preserving the rollout gate, actual local/security/AWS-read evidence and the remaining fixture/testing then live verification PRs. Regenerate final source packaging and verify the pushed branch is clean. No deployment or self-merge.
 - Review: TODO
+
+## 2026-12-10: tweeter-web/src/presenter/PostStatusPresenter.ts, tweeter-web/test/presenter/PostStatusPresenter.test.ts, tweeter-web/integration/PostStatusPresenter.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add an injectable real status service for the presenter integration boundary, intentionally align the success toast with Successfully Posted!, and verify login, observer cleanup, exact stored identity/profile/content/time and repeat story reads through the real facade. Preserve failure regressions. Four focused presenter unit tests and integration TypeScript compilation pass; the live test has not run yet.
+- Review: TODO
+
+## 2026-12-10: tweeter-web/integration/AsyncState.ts, tweeter-web/integration/LiveFixture.ts, tweeter-web/integration/DeployedApi.test.ts, tweeter-web/jest.integration.config.cjs, tweeter-web/test/network/AsyncState.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Adapt deployed timeline regressions to bounded asynchronous convergence for every scoped follower, verify full DTO equality and exact descending IDs across all pages, and wait for a remaining follower before checking unfollow exclusion. Add bounded polling including stalled reads and immediate unexpected-error propagation. Ten focused offline tests and integration TypeScript compilation pass; no live or latency claim.
+- Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/load-fixture/FixtureState.ts, tweeter-web/test/fixture/FixtureState.test.ts, tweeter-web/jest.fixture.config.cjs, tweeter-web/package.json, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Save generated scoped credentials before any remote fixture mutation and atomically checkpoint progress in private owner-only files. Reject API/scope/count reuse, corrupt state, public permissions and symlinks. Add a dedicated offline Node test command without changing browser test assumptions. Ten fixture state tests and integration TypeScript compilation pass; no remote seed has run.
+- Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/load-fixture/SeedFixture.ts, tweeter-web/test/fixture/SeedFixture.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Implement paced sequential owned-account setup with configurable per-run limits, checkpoint resumption, bounded transient retries, strong-edge reconciliation after uncertain writes and cleanup of setup sessions. Let deployed application transactions maintain hashed accounts, stored counts, relationship versions and history; never directly seed AWS-shaped rows or overwrite collisions. Verify every expected follower through complete duplicate-free pages and exact author/member counts. Fifteen offline fixture tests include a full synthetic 10000-follower run and rerun, lost acknowledgements, interrupted checkpoints, collisions and corrupt pagination; integration types pass. No live seed or performance result.
+- Review: TODO
+
+## 2026-12-10: package.json, scripts/setup-load-fixture.cjs, tweeter-web/scripts/setup-load-fixture.ts, tweeter-web/test/fixture/FixtureCommand.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add the bundled fixture:setup command with explicit history-writer prerequisite, scoped run limits and pacing, private state outside the checkout, one-runner lock, request timeouts and credential-safe output. Smoke-test the bundled command over local HTTP through the real facade, partial completion and reruns, readiness/checkout/lock rejection and private state output. Seventeen offline fixture tests and integration types pass; command help works. No AWS resources, capacity or live fixture data changed.
+- Review: TODO
+
+## 2026-12-10: DEVELOPMENT-HANDOFF.md, README.md, docs/ASYNC-STATUS-PROCESSING.md, docs/LOAD-FIXTURE.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Document guarded 10k setup, private state and stale-lock recovery, request pacing, exact graph verification and source-versus-live limits. Update the handoff and course design rationale for the fixture/testing slice after owner-merged PR #22 and the preserved-date history rewrite. Record passing shared/server/web builds, integration/script types, 553 server tests, 94 web tests, 17 offline fixture tests and all 30 real deployed tests including the presenter. AWS MCP read-only checks confirm the old fourteen-function December 2 deployment; public tests created only scoped test data. No async deployment, migration, capacity change, live 10k fixture or latency claim. Preserve owner attribution reviews and leave final rollout/measurement as the next owner-directed PR.
+- Review: TODO
+
+## 2026-12-10: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record verified open PR #23 against main and the two-to-six-file commit sizes. Preserve the owner-review gate, passing validation and explicit next controlled rollout/measurement task; regenerate final source packaging. No runtime, test data or deployment changes in this documentation commit.
+- Review: TODO

@@ -64,17 +64,26 @@ describe("persistent relationships and precomputed feeds", () => {
     expect(await facade.getFolloweeCount(selected(reader, reader.user))).toBe(1);
   });
   it("loads both list directions and waits for inverse-index propagation", async () => {
+    await facade.follow(selected(stranger, writer.user));
     const [followers] = await eventually(() => facade.loadMoreFollowers({ ...auth(writer), userAlias: writer.user.alias, pageSize: 5, lastUser: null }),
-      ([items]) => items.some(user => user.alias === reader.user.alias));
-    expect(followers.map(user => user.alias)).toEqual([reader.user.alias]);
+      ([items]) => items.length === 2);
+    expect(followers.map(user => user.alias)).toEqual([reader.user.alias, stranger.user.alias].sort());
     expect((await facade.loadMoreFollowees({ ...auth(reader), userAlias: reader.user.alias, pageSize: 5, lastUser: null }))[0].map(user => user.alias)).toEqual([writer.user.alias]);
   });
   it("stores more than ten posts, pages exact IDs and makes retries duplicate-free", async () => {
     const retryId = randomUUID();
     for (let i = 0; i < 12; i++) await post(writer, `${prefix} item-${i}\nhttps://byu.edu`, i === 11 ? retryId : randomUUID());
     await post(writer, `${prefix} item-11\nhttps://byu.edu`, retryId);
-    const story = await timeline(reader, "story", writer.user.alias), feed = await timeline(reader, "feed");
-    expect(story).toHaveLength(13); expect(feed).toHaveLength(12);
+    const story = await timeline(reader, "story", writer.user.alias);
+    const expectedIds = story.slice(0, 12).map(item => item.id);
+    const feeds = await eventually(() => Promise.all([timeline(reader, "feed"), timeline(stranger, "feed")]),
+      values => values.every(items => items.length === 12 && items.every((item, index) => item.id === expectedIds[index])));
+    const feed = feeds[0];
+    expect(story).toHaveLength(13);
+    for (const items of feeds) {
+      expect(items).toHaveLength(12);
+      expect(items.map(item => Dto.status(item))).toEqual(story.slice(0, 12).map(item => Dto.status(item)));
+    }
     expect(new Set(story.map(item => item.id)).size).toBe(13);
     expect(feed.map(item => item.id)).toEqual(story.slice(0, 12).map(item => item.id));
     expect(story.map(item => item.id)).toEqual(story.map(item => item.id).sort().reverse());
@@ -87,7 +96,7 @@ describe("persistent relationships and precomputed feeds", () => {
     const [domainStory] = await new StatusService(facade).loadMoreStoryItems(reader.token, writer.user.alias, 5, null);
     expect(domainStory[0].equals(story[0])).toBe(true);
     expect(await facade.loadMoreFeedItems({ ...auth(reader), userAlias: reader.user.alias, pageSize: 5, lastItem: Dto.status(feed[feed.length - 1]) })).toEqual([[], false]);
-  }, 180_000);
+  }, 300_000);
   it("rejects another account's feed and forged author/relationship identities", async () => {
     await expect(facade.loadMoreFeedItems({ ...auth(stranger), userAlias: reader.user.alias, pageSize: 5, lastItem: null })).rejects.toMatchObject({ statusCode: 403 });
     await expect(facade.postStatus({ ...auth(stranger), newStatus: { post: "forged", user: Dto.user(writer.user), timestamp: 0 }, requestId: randomUUID() })).rejects.toMatchObject({ statusCode: 403 });
@@ -95,13 +104,16 @@ describe("persistent relationships and precomputed feeds", () => {
   });
   it("keeps delivered posts after unfollow and excludes later posts", async () => {
     const before = (await timeline(reader, "feed")).map(item => item.id);
-    expect(await facade.unfollow(selected(reader, writer.user))).toEqual([0, 0]);
+    expect(await facade.unfollow(selected(reader, writer.user))).toEqual([1, 0]);
     await expect(facade.unfollow(selected(reader, writer.user))).rejects.toMatchObject({ statusCode: 409 });
     expect(await facade.getFolloweeCount(selected(reader, reader.user))).toBe(0);
     await post(writer, `${prefix} after-unfollow`);
+    const [latest] = await timeline(writer, "story");
+    // Wait for a still-following recipient to witness delivery before checking exclusion.
+    await eventually(() => timeline(stranger, "feed"), items => items.some(item => item.id === latest.id));
     expect((await timeline(reader, "feed")).map(item => item.id)).toEqual(before);
     expect(await facade.getIsFollowerStatus({ ...selected(reader, reader.user), selectedUser: Dto.user(writer.user) })).toBe(false);
-  });
+  }, 180_000);
   it("revokes logout tokens and preserves data on a fresh login", async () => {
     await facade.logout(auth(writer));
     await expect(facade.getUser({ ...auth(writer), alias: writer.user.alias })).rejects.toMatchObject({ statusCode: 401 });

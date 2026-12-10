@@ -28,6 +28,7 @@
     "serve": "vite preview",
     "reload": "npm run build && npm run serve",
     "test": "jest --passWithNoTests",
+    "test:fixtures": "jest --config jest.fixture.config.cjs --runInBand",
     "test:integration": "jest --config jest.integration.config.cjs --runInBand"
   },
   "eslintConfig": {
@@ -77,6 +78,7 @@
       "<rootDir>/test/**/*.test.tsx",
       "<rootDir>/test/**/*.test.ts"
     ],
+    "testPathIgnorePatterns": ["/test/fixture/"],
     "transform": {
       "^.+\\.tsx?$": "ts-jest",
       "\\.js$": "babel-jest"

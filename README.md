@@ -5,6 +5,8 @@ stories and precomputed feeds. See [current verification](docs/PERSISTENCE-VERIF
 for setup commands, repeatable demo data and the pending browser checklist, and
 [the handoff](DEVELOPMENT-HANDOFF.md) for PR/review state. API details are in
 [docs/api](docs/api/README.md).
+The scoped 10,000-follower setup command and rollout prerequisites are documented
+in [the load fixture runbook](docs/LOAD-FIXTURE.md).
 
 ## Setting Up the Project
 

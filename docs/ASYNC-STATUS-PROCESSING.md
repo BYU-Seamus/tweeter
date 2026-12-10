@@ -1,5 +1,44 @@
 # Asynchronous status processing
 
+## Fixture and integration slice — December 10, 2026
+
+Runtime source merged in PR #22. The next source slice adds the repeatable fixture
+and required presenter test; [LOAD-FIXTURE.md](LOAD-FIXTURE.md) gives commands,
+resumption, capacity prerequisites and explicit evidence limits.
+
+Following the [design commandments](https://github.com/BYU-CS-340/softwaredesign/blob/main/instruction/design-principles/ten-design-commandments.md),
+the fixture separates private state persistence (`FixtureStateFile`), setup and
+reconciliation (`seedFixture`) and command configuration/composition. The seed
+loop depends on a narrow client API contract and an injected checkpoint function;
+it does not create AWS clients or synthesize DynamoDB rows. Existing server
+transactions continue to own accounts, counts, versions and membership intervals,
+applying the [adapter/dependency guidance](https://github.com/BYU-CS-340/softwaredesign/blob/main/instruction/abstracting-dependencies-adapter-dao/abstracting-dependencies-adapter-dao.md)
+without adding a fixture-specific persistence model. Lost acknowledgements use
+login and strong edge checks before another write. Terminal errors, inconsistent
+counts, missing/duplicate recipients and failed checkpoints remain visible.
+
+The [required presenter integration test](https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/milestone-4b/milestone-4b.md)
+uses Jest/ts-mockito for the view only. A real injected StatusService uses the real
+facade/HTTP path after login. It verifies `Successfully Posted!`, loading/message
+cleanup and stored content, complete public author profile, exact ID/time and
+repeat story reads. Existing failure tests retain input and suppress success.
+The success toast intentionally replaces `Status posted!`; it means durable
+acceptance rather than completed recipient delivery.
+
+Functional feed tests wait for every scoped follower's complete exact-ID/DTO list
+and use a still-following recipient as a completion witness after another unfollows.
+Polling rejects unexpected API failures and has a deadline even for a stalled
+read; pagination rejects missing, repeated or unordered IDs across page boundaries.
+These helpers are not performance timers. The seed verifies the complete expected
+10k author graph, while actual 10k feed-row coverage remains rollout work.
+
+December 10: all builds and integration/script typechecking pass; **553 server,
+94 web, 17 offline fixture and 30 live integration tests pass**. The fixture tests
+include full synthetic 10k setup/rerun and bundled-command tests over local HTTP.
+The live suite exercised the old synchronous dev deployment, verified read-only
+as fourteen December 2 Lambdas; it does not validate deployed async workers. No
+runtime deployment, capacity change, 10k live seed or performance claim occurred.
+
 ## Complete runtime source — December 9, 2026
 
 The current passoff-focused runtime PR implements fast version-selected history
