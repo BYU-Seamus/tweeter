@@ -328,3 +328,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Adapt deployed timeline regressions to bounded asynchronous convergence for every scoped follower, verify full DTO equality and exact descending IDs across all pages, and wait for a remaining follower before checking unfollow exclusion. Add bounded polling including stalled reads and immediate unexpected-error propagation. Ten focused offline tests and integration TypeScript compilation pass; no live or latency claim.
 - Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/load-fixture/FixtureState.ts, tweeter-web/test/fixture/FixtureState.test.ts, tweeter-web/jest.fixture.config.cjs, tweeter-web/package.json, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Save generated scoped credentials before any remote fixture mutation and atomically checkpoint progress in private owner-only files. Reject API/scope/count reuse, corrupt state, public permissions and symlinks. Add a dedicated offline Node test command without changing browser test assumptions. Ten fixture state tests and integration TypeScript compilation pass; no remote seed has run.
+- Review: TODO
