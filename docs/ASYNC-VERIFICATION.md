@@ -106,19 +106,27 @@ draining the old invocation; do not count that attempt as forced-recovery proof.
 
 `npm run fixture:measure` uses the completed private fixture state and verified
 `AWS_REGION`, `TWEETER_EXPECTED_ACCOUNT`, `USERS_TABLE`, `STORIES_TABLE`,
-`FEEDS_TABLE`, `TWEETER_API_URL` and `TWEETER_LOAD_SCOPE`. Optional
+`FEEDS_TABLE`, `POST_WORK_QUEUE_URL`, `FEED_WORK_QUEUE_URL`, `TWEETER_API_URL` and
+`TWEETER_LOAD_SCOPE`. Optional
 `TWEETER_MEASURE_RUNS` accepts 1–12 and `TWEETER_MEASURE_OUTPUT` selects a local
 report directory (default `/tmp/tweeter-measure-<scope>`). It never changes capacity.
 
 The command checks table account/region, provisioned feed WCUs <=100, author
 readiness/count and **every** expected active history member before posting.
-One unretired HTTP call determines acknowledgement latency. The accepted history
+Two consecutive empty work-queue snapshots are required before each run; queue
+wait time is recorded separately. The author opens the feed before using the
+composer, matching normal UI context without warming PostStatus. One unretried
+HTTP call determines acknowledgement latency. The accepted history
 journal must match the saved story, audience version and full fixture count.
 Bounded consistent BatchGet reads observe every exact recipient/status key, verify
 content/time/profile and keep missing or unprocessed keys unconfirmed. Reports
 record observed completion upper bounds, progress samples and conservative full
 JSON item-size bounds. Authenticated feed-page timings are separate requests;
-login/retry time is not reported as page latency. The local SDK reads share the
+login/retry time is not reported as page latency. API samples must expose the
+accepted post and retain descending, duplicate-free page IDs. Reports record the
+actual Node version; run `node scripts/measure-load.cjs` from the intended Node 22
+shell if the frontend's legacy Node package shadows it inside npm scripts.
+The local SDK reads share the
 HTTP client's monotonic clock; other rollout AWS operations use official MCP.
 
 Use successive warm/drained runs and worker/queue/table metrics to distinguish

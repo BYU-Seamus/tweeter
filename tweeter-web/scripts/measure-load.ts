@@ -5,10 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DynamoDBClient, DescribeTableCommand } from "@aws-sdk/client-dynamodb";
 import { BatchGetCommand, DynamoDBDocumentClient, GetCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { GetQueueAttributesCommand, SQSClient } from "@aws-sdk/client-sqs";
 import { Dto } from "tweeter-shared";
 import { ServerFacade } from "../src/network/ServerFacade";
 import { FixtureStateFile, fixtureAlias } from "./load-fixture/FixtureState";
 import { DeliveryRow, ExpectedStatus, observeDelivery } from "./load-fixture/ObserveDelivery";
+import { drainWorkQueues } from "./load-fixture/DrainQueues";
 
 async function main() {
   const read = (name: string) => { const value = process.env[name]; if (!value) throw new Error(`Missing ${name}`); return value; };
@@ -23,6 +25,16 @@ async function main() {
   if (!Number.isInteger(runs) || runs < 1 || runs > 12) throw new Error("Measurement runs must be 1–12");
   const raw = new DynamoDBClient({ region, maxAttempts: 4 });
   const client = DynamoDBDocumentClient.from(raw);
+  const queues = [read("POST_WORK_QUEUE_URL"), read("FEED_WORK_QUEUE_URL")];
+  if (queues.some(value => { const url = new URL(value); return url.protocol !== "https:" || url.hostname !== `sqs.${region}.amazonaws.com` || !url.pathname.startsWith(`/${account}/`); })) throw new Error("Unexpected work queue account/region");
+  const sqs = new SQSClient({ region, maxAttempts: 4 });
+  const drainQueues = () => drainWorkQueues(async remainingMs => {
+    const states = await Promise.all(queues.map(QueueUrl => sqs.send(new GetQueueAttributesCommand({ QueueUrl,
+      AttributeNames: ["ApproximateNumberOfMessages", "ApproximateNumberOfMessagesNotVisible", "ApproximateNumberOfMessagesDelayed"],
+    }), { abortSignal: AbortSignal.timeout(Math.ceil(remainingMs)) })));
+    return states.map(state => ({ visible: Number(state.Attributes?.ApproximateNumberOfMessages),
+      inFlight: Number(state.Attributes?.ApproximateNumberOfMessagesNotVisible), delayed: Number(state.Attributes?.ApproximateNumberOfMessagesDelayed) }));
+  });
   const capacities = [];
   for (const TableName of [feeds, stories, users]) {
     const table = (await raw.send(new DescribeTableCommand({ TableName }))).Table!;
@@ -57,7 +69,10 @@ async function main() {
   const nativeFetch = globalThis.fetch;
   globalThis.fetch = (input, init) => nativeFetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(40_000) });
   try {
+    // Match the author opening the feed before using its composer. This does not invoke/warm PostStatus.
+    await facade.loadMoreFeedItems({ authToken: Dto.token(token), userAlias: authorAlias, pageSize: 5, lastItem: null });
     for (let run = 0; run < runs; run++) {
+      const queueDrain = await drainQueues();
       const requestId = randomUUID(), text = `Sustained delivery ${identity.scope} ${requestId}\nhttps://byu.edu`;
       const startedAt = new Date().toISOString(), started = performance.now();
       // Exactly one HTTP request: a retry must never disguise acknowledgement latency.
@@ -81,18 +96,24 @@ async function main() {
         const [reader, readerToken] = await facade.login({ alias, password: state.password });
         try {
           let lastItem = null;
+          let previousId: string | undefined;
           for (let page = 0; page < 3; page++) {
             const before = performance.now();
             const [items, more] = await facade.loadMoreFeedItems({ authToken: Dto.token(readerToken), userAlias: reader.alias, pageSize: 5, lastItem });
             const elapsedMs = performance.now() - before;
             pages.push({ alias, page, elapsedMs, items: items.length });
+            if (page === 0 && items[0]?.id !== saved.id) throw new Error("Measured API feed does not expose the accepted status");
+            for (const item of items) {
+              if (!item.id || (previousId && item.id >= previousId)) throw new Error("Measured feed page IDs repeat or are unordered");
+              previousId = item.id;
+            }
             if (!more) break;
             if (!items.length) throw new Error("Empty continuing feed page");
             lastItem = Dto.status(items[items.length - 1]);
           }
         } finally { await facade.logout({ authToken: Dto.token(readerToken) }); }
       }
-      const result = { startedAt, scope: identity.scope, authorAlias, requestId, statusId: saved.id, capacities,
+      const result = { startedAt, nodeVersion: process.version, scope: identity.scope, authorAlias, requestId, statusId: saved.id, capacities, queueDrain,
         acknowledgementMs, delivery, pages, targetsMet: state.followers === 10000 && acknowledgementMs < 1000 && delivery.complete && delivery.elapsedMs <= 120_000 && pages.every(page => page.elapsedMs < 1000) };
       const path = join(output, `${startedAt.replace(/[:.]/g, "-")}-${requestId}.json`);
       await writeFile(path, JSON.stringify(result, null, 2) + "\n", { mode: 0o600 });
@@ -100,6 +121,6 @@ async function main() {
         deliveryMs: delivery.elapsedMs, maxJsonBytes: delivery.maxJsonBytes, maxPageMs: Math.max(...pages.map(page => page.elapsedMs)), targetsMet: result.targetsMet, report: path }));
       if (!delivery.complete) throw new Error("Measured delivery did not complete; inspect retained queues and workers before another run");
     }
-  } finally { globalThis.fetch = nativeFetch; await facade.logout({ authToken: Dto.token(token) }); raw.destroy(); }
+  } finally { globalThis.fetch = nativeFetch; await facade.logout({ authToken: Dto.token(token) }); raw.destroy(); sqs.destroy(); }
 }
 main().catch(error => { console.error(`Load measurement failed (${(error as { statusCode?: number }).statusCode ?? (error as Error).name}); inspect the private state and recorded observations.`); process.exitCode = 1; });

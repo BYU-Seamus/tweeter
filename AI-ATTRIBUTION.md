@@ -398,3 +398,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: An isolated real history-mode post acknowledged in 1430ms at 256 MiB, exceeding the one-second target. Allocate 1024 MiB to PostStatusFunction for cold SDK/session/acceptance CPU without changing its protocol or moving fanout into HTTP. SAM lint and scoped Guard remain unchanged. Update the rollout record/handoff with completed eighteen-function deployment, 25-author/77-membership migration, resumed writers, passing live async tests, current fixture checkpoint and required temporary-resource restoration. Record the inconclusive first forced-recovery attempt and unavailable browser honestly; tuned cold/warm performance is still pending.
 - Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/measure-load.ts, tweeter-web/scripts/load-fixture/DrainQueues.ts, tweeter-web/test/fixture/DrainQueues.test.ts, docs/ASYNC-VERIFICATION.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Require consecutive empty work-queue snapshots before each timed run, preserve deadline/invalid-observation failures and report queue waits separately. Match an author opening the feed before posting without invoking PostStatus as a warmup, record the actual Node runtime and validate that timed private-feed pages expose the accepted post with exact descending IDs. Thirty-one offline fixture tests and script types pass, including in-flight/delayed work, missing queue attributes and bounded drain failure. Measurements still use one unretried posting request and every expected feed row.
+- Review: TODO
