@@ -338,3 +338,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Implement paced sequential owned-account setup with configurable per-run limits, checkpoint resumption, bounded transient retries, strong-edge reconciliation after uncertain writes and cleanup of setup sessions. Let deployed application transactions maintain hashed accounts, stored counts, relationship versions and history; never directly seed AWS-shaped rows or overwrite collisions. Verify every expected follower through complete duplicate-free pages and exact author/member counts. Fifteen offline fixture tests include a full synthetic 10000-follower run and rerun, lost acknowledgements, interrupted checkpoints, collisions and corrupt pagination; integration types pass. No live seed or performance result.
 - Review: TODO
+
+## 2026-12-10: package.json, scripts/setup-load-fixture.cjs, tweeter-web/scripts/setup-load-fixture.ts, tweeter-web/test/fixture/FixtureCommand.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add the bundled fixture:setup command with explicit history-writer prerequisite, scoped run limits and pacing, private state outside the checkout, one-runner lock, request timeouts and credential-safe output. Smoke-test the bundled command over local HTTP through the real facade, partial completion and reruns, readiness/checkout/lock rejection and private state output. Seventeen offline fixture tests and integration types pass; command help works. No AWS resources, capacity or live fixture data changed.
+- Review: TODO

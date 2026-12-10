@@ -13,6 +13,7 @@
     "vite-plugin-dts": "^3.7.3"
   },
   "scripts": {
+    "fixture:setup": "node scripts/setup-load-fixture.cjs",
     "demo:setup": "node scripts/setup-demo.cjs",
     "migrate:audiences": "node scripts/migrate-audiences.cjs"
   }
