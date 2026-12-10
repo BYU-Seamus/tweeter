@@ -2829,83 +2829,6 @@
         }
       }
     },
-    "WorkQueueTlsPolicy": {
-      "Type": "AWS::SQS::QueuePolicy",
-      "Metadata": {
-        "com.aws.cloudformation.Context": {
-          "why": "Deny insecure requests to all work and failed-work queues.",
-          "must": [
-            "Denial only; grants remain scoped to worker roles."
-          ]
-        }
-      },
-      "Properties": {
-        "Queues": [
-          {
-            "Ref": "PostWorkQueue"
-          },
-          {
-            "Ref": "FeedWorkQueue"
-          },
-          {
-            "Ref": "PostWorkDLQ"
-          },
-          {
-            "Ref": "FeedWorkDLQ"
-          },
-          {
-            "Ref": "OutboxStreamDLQ"
-          }
-        ],
-        "PolicyDocument": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Deny",
-              "Principal": "*",
-              "Action": "sqs:*",
-              "Resource": [
-                {
-                  "Fn::GetAtt": [
-                    "PostWorkQueue",
-                    "Arn"
-                  ]
-                },
-                {
-                  "Fn::GetAtt": [
-                    "FeedWorkQueue",
-                    "Arn"
-                  ]
-                },
-                {
-                  "Fn::GetAtt": [
-                    "PostWorkDLQ",
-                    "Arn"
-                  ]
-                },
-                {
-                  "Fn::GetAtt": [
-                    "FeedWorkDLQ",
-                    "Arn"
-                  ]
-                },
-                {
-                  "Fn::GetAtt": [
-                    "OutboxStreamDLQ",
-                    "Arn"
-                  ]
-                }
-              ],
-              "Condition": {
-                "Bool": {
-                  "aws:SecureTransport": "false"
-                }
-              }
-            }
-          ]
-        }
-      }
-    },
     "PlanPostingFunctionLog": {
       "Type": "AWS::Logs::LogGroup",
       "DeletionPolicy": "Retain",
@@ -3567,6 +3490,206 @@
           "why": "Make independent publication recovery failures visible.",
           "must": [
             "Do not treat absence of Lambda exceptions as proof that queues are drained."
+          ]
+        }
+      }
+    },
+    "PostWorkQueueTlsPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "PostWorkQueue"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "PostWorkQueue",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Deny insecure access to this queue using the single-resource statements required by SQS.",
+          "must": [
+            "One queue ARN per policy statement; bind the policy to that same queue.",
+            "Denial only; grants remain scoped to worker roles."
+          ]
+        }
+      }
+    },
+    "FeedWorkQueueTlsPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "FeedWorkQueue"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "FeedWorkQueue",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Deny insecure access to this queue using the single-resource statements required by SQS.",
+          "must": [
+            "One queue ARN per policy statement; bind the policy to that same queue.",
+            "Denial only; grants remain scoped to worker roles."
+          ]
+        }
+      }
+    },
+    "PostWorkDLQTlsPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "PostWorkDLQ"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "PostWorkDLQ",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Deny insecure access to this queue using the single-resource statements required by SQS.",
+          "must": [
+            "One queue ARN per policy statement; bind the policy to that same queue.",
+            "Denial only; grants remain scoped to worker roles."
+          ]
+        }
+      }
+    },
+    "FeedWorkDLQTlsPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "FeedWorkDLQ"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "FeedWorkDLQ",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Deny insecure access to this queue using the single-resource statements required by SQS.",
+          "must": [
+            "One queue ARN per policy statement; bind the policy to that same queue.",
+            "Denial only; grants remain scoped to worker roles."
+          ]
+        }
+      }
+    },
+    "OutboxStreamDLQTlsPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "OutboxStreamDLQ"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "OutboxStreamDLQ",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Deny insecure access to this queue using the single-resource statements required by SQS.",
+          "must": [
+            "One queue ARN per policy statement; bind the policy to that same queue.",
+            "Denial only; grants remain scoped to worker roles."
           ]
         }
       }

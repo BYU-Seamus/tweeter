@@ -358,3 +358,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Add opt-in fixture concurrency from one to four member operations under the verified ten-Lambda quota, settle batches before reporting failure and persist only a contiguous successful prefix. Reconcile later completed siblings on resume and retry bounded follow version conflicts after strong-edge checks. Preserve sequential defaults and operator capacity review. Nineteen offline fixture tests and integration/script types pass, including concurrent failure/resumption and version conflicts.
 - Review: TODO
+
+## 2026-12-10: tweeter-server/template.json, tweeter-server/test/QueuePolicy.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Fix the live cutover failure where SQS rejected a shared policy statement containing five queue ARNs. Bind one TLS-only denial policy to each work/DLQ queue, preserving denial semantics and scoped grants. Add a regression for the live single-resource policy constraint. Focused Jest, SAM lint and offline transform pass; Guard remains 18 pass, 10 fail, 14 skip with no new rule categories. The first change set rolled back without replacing tables; graph writers remain paused for the corrected cutover.
+- Review: TODO
