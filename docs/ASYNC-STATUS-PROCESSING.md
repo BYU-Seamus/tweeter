@@ -1,5 +1,166 @@
 # Asynchronous status processing
 
+## Passoff-focused remaining scope — December 9 owner revision
+
+The owner directed focus on passoff requirements after reviewing the prior PR
+estimate. The revised target is three PRs after #21: (1) a working asynchronous
+runtime with minimal necessary audience/membership changes and complete queue/
+worker/recovery infrastructure; (2) the repeatable 10k fixture and required real
+presenter integration test plus adapted live regressions; (3) deployment, measured
+performance, required tuning and passoff evidence. A fourth is a contingency for
+observed failures or review size, not a planned architecture phase.
+
+This supersedes the older requirement below to build a standalone complete
+versioned-snapshot subsystem next. Fast acceptance and correct follow-time
+membership remain requirements. Choose the simplest supported audience protocol
+while building the actual runtime, reuse existing components, and defer general
+cache/rebuild frameworks and additional hardening. Full passoff targets and course
+sources remain below. PR #21 is still awaiting owner review; this update changes
+planning only and does not start the next feature PR.
+
+## Chunk planning and delivery slice — December 9, 2026
+
+PR #20 merged as `64a0dae`. This slice adds the planner and second-queue delivery
+boundaries for retained inline-audience journals. It materializes immutable saved
+chunks and publishes lightweight chunk references. Public HTTP remains synchronous;
+no production composition, SAM/IAM, Lambda entry point, queue resource or deployment
+is changed. The first queue still uses PostWorkReference. Its work handler can
+compose the planner as `{ deliver: reference => planner.plan(reference) }`.
+The second queue uses FeedChunkReference and FeedChunkWorkHandler.
+
+```mermaid
+flowchart LR
+  J[Saved journal] --> P[PostingPlannerService]
+  P --> C[Prepare immutable chunk]
+  C --> Q[Publish chunk reference]
+  Q --> K[Advance planning checkpoint]
+  Q --> W[FeedChunkDeliveryService]
+  W --> F[Deliver at most 25 feeds]
+  F --> D[Advance chunk checkpoint]
+```
+
+### Boundaries and protocol
+
+`PostingPlannerService` receives PostingPlanDAO, FeedChunkDAO and FeedChunkQueue.
+It reads the canonical saved status/audience and never consults followers,
+profiles, user sessions or credentials. It validates source identity, progress,
+recipient uniqueness/bounds and the saved status ID, then prepares chunks of up
+to 100 recipients. It handles at most 10,000 saved recipients / 100 chunks; these
+are worker protocol bounds, **not raised API acceptance limits**.
+
+A FeedChunkReference contains exactly authorAlias, requestId and chunkIndex
+(0–99). Extra status, recipients, tokens or other fields fail validation. The
+immutable chunk stores the complete saved status and its recipient slice, so a
+delivery worker reads only that bounded row rather than repeatedly loading the
+original full audience. Shared domain validation checks identity, recipient
+bounds/uniqueness, delivered offset, stable status ID and a 300,000-byte serialized
+chunk bound. The source snapshot/ordinary profiles keep actual chunks much smaller;
+this is no write-unit or item-size performance claim.
+
+Each chunk is durably prepared **before** its reference is sent. Planning advances
+only after confirmed publication. Crashes between preparation, publication and
+checkpointing leave the first-queue record retryable. A replay prepares the same
+key/content, leaves existing delivered progress intact, and may resend the same
+reference. A completed plan does not resend work. Conditional checkpoint races
+accept a newer valid prefix, never a regressed/fractional/out-of-range offset.
+The optional beforeChunk callback lets a future Lambda composition root stop
+within its remaining budget; that failure propagates and retains the queue record.
+
+FeedChunkDeliveryService uses injected chunk/feed DAOs. It writes at most 25 feed
+rows before each per-chunk checkpoint, propagates incomplete/uncertain batches,
+and accepts compatible newer progress after a race. Duplicate work and partial
+batch retries reuse the saved status/recipient keys. Different chunks can finish
+out of order without advancing each other's progress. Caller budget stops are
+checked before every batch and retain prior checkpoints.
+
+### Storage and retained-journal migration
+
+No table/index/stream/capacity setting changes. The existing retained/encrypted
+StoriesTable key schema remains ownerAlias / statusKey:
+
+| Access pattern | Key and operation |
+| --- | --- |
+| Load canonical journal/plan | Strong GetItem: author / `!post#<requestId>` |
+| Prepare immutable chunk | Conditional UpdateItem: author / `!feedchunk#<requestId>#<three-digit-index>`; set audience/progress only if missing, require identical audience on retry |
+| Publish second-stage work | SQS SendMessage with a validated chunk reference only; require message acknowledgement |
+| Advance publication prefix | Conditional UpdateItem on existing journal; change only top-level planning, one chunk at a time, bounded by source audience size |
+| Load chunk for delivery | Strong GetItem of its exact chunk key; no full-audience read |
+| Advance chunk delivery | Conditional UpdateItem on existing chunk, expected offset and batch/audience bounds; consistent reread on a conditional race |
+
+The journal's optional top-level planning map is `{version: 1, chunkSize: 100,
+nextChunk}`. Missing means zero for retained rows; unknown formats and corrupt
+progress fail observably. Fixed chunk size/order and deterministic keys are part
+of this version's protocol. A future layout change must explicitly version or
+migrate it instead of changing the constant under existing work.
+
+Legacy `posting.delivered` continues to mean the synchronous **whole-audience
+prefix**, with no schema rewrite. When preparing each chunk, the planner seeds
+its offset from that prefix, clamped to the slice. Existing completed recipients
+are skipped; a concurrently advancing synchronous retry may cause harmless
+stable-key replay. An already prepared chunk never has its progress reset by
+planning retries. The planner accepts both retained synchronous and queued
+journals without changing their deliveryMode or recreating their story/outbox.
+It does not invent a new author/status or query today's follower graph.
+
+Per-chunk delivered offsets now describe second-queue completion. This slice
+**does not** rewrite the old posting.delivered field as an aggregate, and nextChunk
+means published work, not delivered feeds. No new public completion API is exposed.
+Feed reads still query precomputed rows. New `!feedchunk#` rows remain outside the
+numeric public timeline range; all accesses use known keys, with no scans.
+
+### Reuse, failures and operational limits
+
+WorkRecords shares the identical decode/process/retain-failure loop across both
+queue protocols. PostingWorkHandler's existing interface/behavior is preserved.
+SqsWorkPublisher shares confirmed-send/SDK-error handling across the two concrete
+queue adapters. Each protocol validates its own payload first. This is focused
+reuse of actual duplicate behavior; services remain independent of AWS/events,
+clients remain injected, and no generic job framework or inheritance tree is added.
+
+Missing/corrupt journals/chunks, incompatible immutable preparation, failed queue
+sends and checkpoint conflicts remain observable failures. Processing every record
+continues on both sides of a failed record. Internal failure lists still require
+future Lambda adapters to translate them to the configured event source's batch
+failure response. First-queue acknowledgement must wait for plan completion;
+second-queue acknowledgement must wait for chunk delivery. Configure retries,
+visibility, redrive, retained DLQs and monitoring together. No such infrastructure
+or automatic recovery trigger is installed by these dormant classes.
+
+The conditional expected-offset policy follows the current
+[AWS conditional-write idempotence guidance](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html).
+Saved-audience planning preserves the course project follow-time semantics and
+applies the same DAO/dependency-inversion, decomposition and explicit-error
+principles linked in the earlier sections. Course 4B requirements were refreshed
+from upstream December 9 and remain two queues, subsecond author/feed-page latency,
+120-second 10k delivery, and at most 100 feed WCUs.
+
+### Evidence and next task
+
+December 9: the 424-test merged server baseline passed. After this slice,
+**517 server tests / 27 suites**, **84 web tests / nine suites**, all three builds,
+and integration/demo typechecking pass. Existing npm/Node and bundle-size warnings
+remain. Tests cover invalid work/storage, all-record handling, immutable retry,
+failed publication/checkpoint acknowledgement, competing progress, budget stops,
+partial delivery, completed duplicates and retained 125-of-205 delivery migration.
+A synthetic 10k saved journal traverses both real handlers/services, producing
+100 chunks and 400 feed batches, then replays without additional writes. SDK and
+DAO responses/state are mocked. This is offline correctness evidence; the fixture
+was not accepted by the current API and no deployed throughput/latency is measured.
+
+The remaining acceptance bottleneck is explicit: current journals still embed
+all recipients, and HTTP still captures the audience synchronously under its
+original 1,000-recipient/300,000-byte bounds. This slice does not remove that
+record-size/capture-cost limit. After owner review/merge, the next task is to
+replace inline acceptance audiences with references to immutable, complete,
+versioned audience snapshots. Build/seal them against the author relationship
+version/count, let acceptance conditionally select a complete matching version,
+and have planning read its bounded chunks. Cover graph interleavings, incomplete
+snapshots, lost acknowledgements and retained inline journals before wiring HTTP.
+Precomputing/reusing a sealed current-version snapshot is the intended direction
+for constant-size acceptance; delayed current-follower queries cannot substitute
+for post-time membership. Queues/workers/recovery triggers, IAM, the real 10k seed,
+presenter integration, reviewed deployment and measured performance follow.
+
 ## Durable acceptance and dispatch slice — December 8, 2026
 
 PR #19 merged as `c122cc1`. The annotated `milestone-4a` tag points to

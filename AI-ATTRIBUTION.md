@@ -293,3 +293,18 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Record verified open PR #20, its main base and implementation commit 9ae2cdd in the handoff; retain the owner-review stop, published milestone tag target and next-slice constraints. Regenerate final review source packaging and verify the pushed branch is clean.
 - Review: TODO
+
+## 2026-12-09: AI-ATTRIBUTION.md, DEVELOPMENT-HANDOFF.md, docs/ASYNC-STATUS-PROCESSING.md, tweeter-server/src/dao/FeedChunkDAO.ts (new file), tweeter-server/src/dao/PostingChunks.ts (new file), tweeter-server/src/dao/PostingPlanDAO.ts (new file), tweeter-server/src/dao/aws/DynamoFeedChunkDAO.ts (new file), tweeter-server/src/dao/aws/DynamoPostingPlanDAO.ts (new file), tweeter-server/src/handler/FeedChunkWorkHandler.ts (new file), tweeter-server/src/handler/PostingWorkHandler.ts, tweeter-server/src/handler/WorkRecords.ts (new file), tweeter-server/src/queue/FeedChunkQueue.ts (new file), tweeter-server/src/queue/FeedChunkReference.ts (new file), tweeter-server/src/queue/aws/SqsFeedChunkQueue.ts (new file), tweeter-server/src/queue/aws/SqsPostWorkQueue.ts, tweeter-server/src/queue/aws/SqsWorkPublisher.ts (new file), tweeter-server/src/service/FeedChunkDeliveryService.ts (new file), tweeter-server/src/service/PostingPlannerService.ts (new file), tweeter-server/test/ChunkedPosting.test.ts (new file), tweeter-server/test/FeedChunkWork.test.ts (new file), tweeter-server/test/dao/PostingChunks.test.ts (new file)
+- Tool: OpenAI Codex
+- Task: Resume after owner-merged PR #20 on a fresh main-based branch. Implement saved-audience planning into immutable 100-recipient chunks, validated second-queue references, confirmed-publication checkpoints and independent 25-recipient delivery progress. Preserve retained synchronous journal identity/audience and seed chunk offsets from its delivered prefix without resetting existing work. Share the actual duplicate transport record loop and SQS send policy while keeping services dependent on injected contracts. Test storage guards, unknown planning formats, races, budget stops, partial/uncertain writes, duplicate work, all-record failures and synthetic 10k coverage through both handlers. Refresh course requirements and current AWS conditional-write guidance, design/access-pattern notes and the handoff with the explicit remaining inline-acceptance bottleneck. All builds, 517 server tests in 27 suites, 84 web tests in nine suites and integration/demo typechecking pass; regenerate review source packaging. No API limit increase, production wiring, AWS resource mutation, deployment, live 10k fixture or performance claim.
+- Review: TODO
+
+## 2026-12-09: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record verified open PR #21, its main base and implementation commit d57d4f2 in the handoff. Preserve the owner-review stop and next acceptance-snapshot task; regenerate final review source packaging and verify the pushed branch is clean.
+- Review: TODO
+
+## 2026-12-09: DEVELOPMENT-HANDOFF.md, docs/ASYNC-STATUS-PROCESSING.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Recheck the current 4B specification/project behavior and open PR #21, then apply the owner-directed passoff-first scope revision. Replace the mandatory standalone snapshot roadmap and five-PR estimate with three end-to-end deliverables covering runtime, required fixture/integration test and measured live passoff verification, with a fourth only as contingency. Retain fast acceptance, follow-time correctness, existing useful recovery, explicit failures and the owner-review gate. Documentation-only change; no application code, tests, AWS state or deployment changed.
+- Review: TODO
