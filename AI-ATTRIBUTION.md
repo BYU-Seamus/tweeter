@@ -353,3 +353,128 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Record verified open PR #23 against main and the two-to-six-file commit sizes. Preserve the owner-review gate, passing validation and explicit next controlled rollout/measurement task; regenerate final source packaging. No runtime, test data or deployment changes in this documentation commit.
 - Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/load-fixture/SeedFixture.ts, tweeter-web/scripts/setup-load-fixture.ts, tweeter-web/test/fixture/SeedFixture.test.ts, docs/LOAD-FIXTURE.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add opt-in fixture concurrency from one to four member operations under the verified ten-Lambda quota, settle batches before reporting failure and persist only a contiguous successful prefix. Reconcile later completed siblings on resume and retry bounded follow version conflicts after strong-edge checks. Preserve sequential defaults and operator capacity review. Nineteen offline fixture tests and integration/script types pass, including concurrent failure/resumption and version conflicts.
+- Review: TODO
+
+## 2026-12-10: tweeter-server/template.json, tweeter-server/test/QueuePolicy.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Fix the live cutover failure where SQS rejected a shared policy statement containing five queue ARNs. Bind one TLS-only denial policy to each work/DLQ queue, preserving denial semantics and scoped grants. Add a regression for the live single-resource policy constraint. Focused Jest, SAM lint and offline transform pass; Guard remains 18 pass, 10 fail, 14 skip with no new rule categories. The first change set rolled back without replacing tables; graph writers remain paused for the corrected cutover.
+- Review: TODO
+
+## 2026-12-10: package.json, scripts/measure-load.cjs, tweeter-web/scripts/measure-load.ts, tweeter-web/scripts/load-fixture/ObserveDelivery.ts, tweeter-web/test/fixture/ObserveDelivery.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add a reproducible timed harness that sends exactly one real HTTP posting request, validates the accepted history journal, and observes every known recipient key using bounded consistent BatchGet reads. Check exact saved identity/content/profile, keep missing and unprocessed keys unconfirmed, report deadlines and conservative JSON item-size bounds, and measure real authenticated feed pages separately. Guard table account/region/provisioned capacity and full stored audience membership; keep credentials in private state only. Twenty-seven offline fixture tests and integration/script types pass, including complete synthetic 10k row coverage, partial reads, invalid rows and storage failures. Live results remain pending.
+- Review: TODO
+
+## 2026-12-10: DEVELOPMENT-HANDOFF.md, docs/ASYNC-VERIFICATION.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record verified preflight, current cutover change set, the resolved SQS policy failure and rollback, paused graph writers and prior unreserved state, bounded capacity requiring restoration, and the explicit retained-author inventory. Document the timed measurement contract and pending real evidence without claiming deployment or passoff completion. Update the handoff so interrupted work resumes from actual stack state; preserve owner reviews.
+- Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/load-fixture/SeedFixture.ts, tweeter-web/test/fixture/SeedFixture.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Use direct registration for new owned fixture members after live CloudWatch data showed roughly three seconds each for the previous login and registration calls at 256 MiB. Reconcile uncertain registration outcomes with login on retry and require credential ownership on alias conflicts; preserve foreign accounts, private state and interrupted checkpoints. Twenty-seven fixture tests and integration/script types pass. Temporary authentication memory was raised separately for live setup and must return to 256 MiB after verification.
+- Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/load-fixture/SeedFixture.ts, tweeter-web/scripts/setup-load-fixture.ts, tweeter-web/test/fixture/SeedFixture.test.ts, tweeter-web/test/fixture/FixtureCommand.test.ts, docs/LOAD-FIXTURE.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: After live setup reached only about seventy members per minute, permit opt-in concurrency up to eight under the verified account quota of ten only after operator-confirmed queue drain and with load posting stopped. Expose bounded retry delay tuning for provisioned setup capacity while preserving sequential/five-second defaults, full-batch settlement, ownership checks and contiguous checkpoints. Full synthetic 10k setup now runs at eight-way concurrency; all twenty-seven fixture tests and script types pass. The prior live runner was stopped at its private checkpoint for safe reconciliation on resume; no account or graph data was reset.
+- Review: TODO
+
+## 2026-12-10: docs/api/README.md, docs/api/tweeter-swagger.json, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Publish API Gateway documentation snapshot 2026-12-10-asynchronous-api to dev after discovering the old stage snapshot overrode already-current source descriptions. Save the actual fourteen-route Swagger export with deployed proxy integrations and update durable acceptance, versioned follow membership, independent recovery and preserved legacy semantics. Verify all fourteen described POST operations and proxy integration types; DTO shapes are unchanged. No runtime or data changes in this documentation commit.
+- Review: TODO
+
+## 2026-12-10: docs/diagrams/README.md, docs/diagrams/post-status-sequence.puml, output/pdf/post-status-sequence.pdf, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Update the editable PlantUML and matching vector PDF to show input authorization/validation, constant-size version/count/readiness acceptance, atomic story/journal/outbox commit, independent stream/sweep plus two-queue delivery, and Successfully Posted! after durable acceptance. Preserve exact retry identity and omitted legacy-path notes. Wrap labels, regenerate through the pinned compatible renderer and visually inspect the final PNG for clipping, overlap, warnings and readable zoomed labels.
+- Review: TODO
+
+## 2026-12-10: tweeter-server/template.json, docs/ASYNC-VERIFICATION.md, DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: An isolated real history-mode post acknowledged in 1430ms at 256 MiB, exceeding the one-second target. Allocate 1024 MiB to PostStatusFunction for cold SDK/session/acceptance CPU without changing its protocol or moving fanout into HTTP. SAM lint and scoped Guard remain unchanged. Update the rollout record/handoff with completed eighteen-function deployment, 25-author/77-membership migration, resumed writers, passing live async tests, current fixture checkpoint and required temporary-resource restoration. Record the inconclusive first forced-recovery attempt and unavailable browser honestly; tuned cold/warm performance is still pending.
+- Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/measure-load.ts, tweeter-web/scripts/load-fixture/DrainQueues.ts, tweeter-web/test/fixture/DrainQueues.test.ts, docs/ASYNC-VERIFICATION.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Require consecutive empty work-queue snapshots before each timed run, preserve deadline/invalid-observation failures and report queue waits separately. Match an author opening the feed before posting without invoking PostStatus as a warmup, record the actual Node runtime and validate that timed private-feed pages expose the accepted post with exact descending IDs. Thirty-one offline fixture tests and script types pass, including in-flight/delayed work, missing queue attributes and bounded drain failure. Measurements still use one unretried posting request and every expected feed row.
+- Review: TODO
+
+## 2026-12-10: docs/ASYNC-VERIFICATION.md, DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record deployed posting CPU measurements, successful controlled after-logout recovery, restored triggers and scoped IAM simulation evidence.
+- Review: TODO
+
+## 2026-12-10: docs/ASYNC-RUNTIME.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Update the runtime guide to point to the deployed December 10 rollout and distinguish historical preflight observations from current state.
+- Review: TODO
+
+## 2026-12-10: docs/ASYNC-VERIFICATION.md, docs/LOAD-FIXTURE.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record all 10000 public-API-created follower accounts, complete graph verification, history metadata and explicit temporary observation capacity.
+- Review: TODO
+
+## 2026-12-10: tweeter-server/src/dao/aws/DynamoFeedDAO.ts, tweeter-server/test/dao/Timelines.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Fix the real sustained 100-WCU failure by treating fully throttled BatchWrite errors like unprocessed keys, with capped jittered backoff and bounded exhaustion; retain permanent failure handling.
+- Review: TODO
+
+## 2026-12-10: docs/ASYNC-VERIFICATION.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Document the failed fifth 10k run, six partial SQS retries, later exact recovery and the tested correction without treating eventual delivery as a latency pass.
+- Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/measure-load.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Preserve each accepted request identity and unretried acknowledgement timing before observation, so an instrument failure cannot erase the accepted-post evidence or imply a delivery pass.
+- Review: TODO
+
+## 2026-12-10: tweeter-server/src/dao/PacedFeedDAO.ts, tweeter-server/src/handler/Workers.ts, tweeter-server/test/PacedFeedDAO.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Add an injected feed adapter that paces conservative per-item UTF-8 write-unit costs at 50 WCUs per worker, matching two consumers to the course 100-WCU ceiling, subtracts write time and preserves retries and feed reads.
+- Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/load-fixture/ObserveDelivery.ts, tweeter-web/test/fixture/ObserveDelivery.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Settle bounded observation reads and retain confirmed rows when a sibling read reaches the overall timeout, while still surfacing earlier aborts and permanent storage failures.
+- Review: TODO
+
+## 2026-12-10: tweeter-server/template.json, tweeter-server/test/PacedFeedDAO.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Use ten sequential chunk references per SQS invocation to remove measured inter-invocation polling overhead while retaining two consumers, 50-WCU per-consumer pacing, partial failures and a verified invocation-time reserve.
+- Review: TODO
+
+## 2026-12-10: tweeter-server/src/handler/Workers.ts, tweeter-server/template.json, tweeter-server/test/PacedFeedDAO.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Use five consumers paced at 20 WCUs/s each, five sequential references per invocation, and a 45-second timeout with sixfold queue visibility, keeping aggregate demand at 100 while reducing measured polling gaps and balancing work within the account concurrency quota of 10.
+- Review: TODO
+
+## 2026-12-10: tweeter-server/template.json, docs/ASYNC-RUNTIME.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Align runtime and CloudFormation context with five paced feed consumers, five-reference batches, the 45-second invocation budget and sixfold visibility; retain the small account concurrency constraint.
+- Review: TODO
+
+## 2026-12-10: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Replace the stale pre-rollout task with the passoff entry point, local startup and deliverable locations.
+- Review: TODO
+
+## 2026-12-10: tweeter-server/src/service/HistoryPostingPlannerService.ts, tweeter-server/src/queue/FeedChunkQueue.ts, tweeter-server/src/queue/aws/SqsFeedChunkQueue.ts, tweeter-server/src/queue/aws/SqsWorkPublisher.ts, tweeter-server/test/AsyncRuntime.test.ts, tweeter-server/test/AsyncRecovery.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Spread the 10000-recipient audience over 100 seconds using standard SQS message delays, with stable timing across retries.
+- Review: TODO
+
+## 2026-12-10: tweeter-server/src/handler/Workers.ts, tweeter-server/test/PacedFeedDAO.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Process ready chunks when peers are idle, preserving per-item pacing and bounded retries.
+- Review: TODO
+
+## 2026-12-10: Makefile, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Provide make m4b-tests for the real login, presenter post, notification and persisted story checks.
+- Review: TODO

@@ -6,6 +6,7 @@ import { SqsFeedChunkQueue } from "../queue/aws/SqsFeedChunkQueue";
 import { PostingPlannerService } from "../service/PostingPlannerService";
 import { HistoryPostingPlannerService } from "../service/HistoryPostingPlannerService";
 import { PostingDispatchService } from "../service/PostingDispatchService";
+import { PacedFeedDAO } from "../dao/PacedFeedDAO";
 import { FeedChunkDeliveryService } from "../service/FeedChunkDeliveryService";
 
 let workers: ReturnType<typeof createWorkers> | undefined;
@@ -16,6 +17,7 @@ function createWorkers() {
   return { dispatch: new PostingDispatchService(factory.outbox(), postQueue),
     planner: new HistoryPostingPlannerService(factory.asyncPosts(), factory.audienceHistory(), factory.chunks(), feedQueue,
       new PostingPlannerService(factory.plans(), factory.chunks(), feedQueue)),
-    feed: new FeedChunkDeliveryService(factory.chunks(), factory.feeds()) };
+    // Publication sets the aggregate schedule. A worker can use available capacity when peers are idle.
+    feed: new FeedChunkDeliveryService(factory.chunks(), new PacedFeedDAO(factory.feeds(), 100)) };
 }
 export function getWorkers() { return workers ??= createWorkers(); }

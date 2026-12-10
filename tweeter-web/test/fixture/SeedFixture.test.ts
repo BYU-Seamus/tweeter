@@ -13,8 +13,10 @@ class RetainedApi implements FixtureApi {
   lostRegistration = false;
   lostFollow = false;
   duplicatePage = false;
+  unknownLogins = 0;
   async login(request: LoginRequest): Promise<[User, AuthToken]> {
     const value = this.users.get(request.alias);
+    if (!value) this.unknownLogins++;
     if (!value || value.password !== request.password) throw { statusCode: 401 };
     const token = new AuthToken(`session-${this.tokens.size}-${request.alias}`, 0);
     this.tokens.set(token.token, request.alias);
@@ -60,13 +62,14 @@ const options = { pauseMs: 0, retryDelayMs: 1, retryTimeoutMs: 100, verifyTimeou
 it("seeds and verifies all 10000 followers, then reruns without changing accounts, edges or counts", async () => {
   const api = new RetainedApi();
   const save = jest.fn(async (_state: FixtureState) => {});
-  const first = await seedFixture(api, initial(10_000), save, options);
+  const first = await seedFixture(api, initial(10_000), save, { ...options, concurrency: 8 });
   expect(first.complete).toBe(true);
   expect(first.state.nextMember).toBe(10_000);
   expect(first.state.verifiedAt).toBeTruthy();
   expect(api.users.size).toBe(10_001);
   expect(api.followers.size).toBe(10_000);
   expect(api.tokens.size).toBe(0);
+  expect(api.unknownLogins).toBe(1); // Only the initial author lookup; new members register directly.
   const again = await seedFixture(api, first.state, save, options);
   expect(again.complete).toBe(true);
   expect(api.registerWrites).toBe(10_001);
@@ -109,6 +112,35 @@ it("preserves an unrelated account that collides with the requested alias", asyn
   await expect(seedFixture(api, state, async () => {}, options)).rejects.toMatchObject({ statusCode: 409 });
   expect(api.users.get(alias)).toBe(owner);
   expect(api.followWrites).toBe(0);
+});
+
+it("settles concurrent failures and only checkpoints the contiguous successful prefix", async () => {
+  const api = new RetainedApi(), state = initial(8);
+  const blocked = fixtureAlias(state, 1);
+  api.users.set(blocked, { user: new User("Other", "Owner", blocked, "original"), password: "different" });
+  const checkpoints: FixtureState[] = [];
+  await expect(seedFixture(api, state, async next => { checkpoints.push(next); }, { ...options, concurrency: 4 }))
+    .rejects.toMatchObject({ statusCode: 409 });
+  expect(checkpoints.map(next => next.nextMember)).toEqual([1]);
+  expect(api.followers.has(fixtureAlias(state, 2))).toBe(true);
+  expect(api.followers.has(fixtureAlias(state, 3))).toBe(true);
+  expect(api.tokens.size).toBe(0);
+  // After operator resolution of the collision, resume from the safe prefix.
+  api.users.delete(blocked);
+  const done = await seedFixture(api, checkpoints[0], async () => {}, { ...options, concurrency: 4 });
+  expect(done.complete).toBe(true);
+  expect(api.followWrites).toBe(8);
+  expect(api.tokens.size).toBe(0);
+});
+
+it("retries bounded follow version conflicts after checking the strong edge", async () => {
+  const api = new RetainedApi();
+  const follow = api.follow.bind(api);
+  let calls = 0;
+  api.follow = async request => { if (calls++ === 0) throw { statusCode: 409 }; return follow(request); };
+  const done = await seedFixture(api, initial(), async () => {}, { ...options, concurrency: 4 });
+  expect(done.complete).toBe(true);
+  expect(api.followWrites).toBe(3);
 });
 
 it("rejects missing recipients, inconsistent counts and duplicate pages instead of claiming success", async () => {

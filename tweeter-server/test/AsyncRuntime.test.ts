@@ -139,7 +139,10 @@ describe("enabled asynchronous runtime", () => {
     when(chunks.advance(anything(), anything(), anything())).thenCall(async (ref, _e, next) => { stored.get(ref.chunkIndex)!.delivered = next; return next; });
     when(feeds.deliver(anything(), anything())).thenCall(async (aliases, status) => { for (const alias of aliases) rows.set(`${alias}:${status.id}`, status); });
     when(firstQueue.send(anything())).thenCall(async ref => { first.push(JSON.stringify(ref)); });
-    when(secondQueue.send(anything())).thenCall(async ref => { second.push(JSON.stringify(ref)); });
+    when(secondQueue.send(anything(), anything())).thenCall(async (ref, eligibleAt) => {
+      expect(eligibleAt).toBe(record!.status.timestamp + second.length * 1000);
+      second.push(JSON.stringify(ref));
+    });
     when(outbox.remove(anything())).thenCall(async () => { pending = false; });
     const dispatch = new PostingDispatchService(instance(outbox), instance(firstQueue));
     const planner = new HistoryPostingPlannerService(instance(posts), instance(history), instance(chunks), instance(secondQueue), instance(legacyPlanner));

@@ -1,9 +1,12 @@
 # Asynchronous runtime and rollout
 
-Source implemented December 9, 2026, after PR #21 merged as `a559951`.
-This is the first remaining passoff-focused PR: a complete runtime path and its
-infrastructure. It has **not been deployed**. The template defaults
-`AsyncPostingEnabled=false` for the controlled history cutover below.
+Source implemented December 9, 2026, after PR #21 merged as `a559951`; deployed
+and enabled December 10 after PR #23 merged. The existing development stack now
+runs all eighteen functions and both queues. All 25 retained populated authors /
+77 memberships were migrated before enablement. See
+[ASYNC-VERIFICATION.md](ASYNC-VERIFICATION.md) for actual rollout, recovery and
+measurement evidence and remaining checks. The template still defaults
+`AsyncPostingEnabled=false` for a new controlled history cutover below.
 
 ## Acceptance and follow-time membership
 
@@ -81,9 +84,12 @@ responses. Payloads contain identity only. Application logs record failure count
 not credentials, event bodies or private SDK messages. All work/DLQ queues use
 SSE-SQS and a TLS-only denial policy. Work queues/DLQs retain messages for 14 days;
 queues also have CloudFormation Retain policies. Source queues use maxReceiveCount
-10, visibility 360 seconds for the 60-second planner and 180 seconds for the
-30-second feed worker. Each SQS mapping caps concurrency at two and uses batch size
-one. Stream parallelization is one per shard; the sweep is scheduled once a minute.
+10, visibility 360 seconds for the 60-second planner and 270 seconds for the
+45-second feed worker. Planning uses two consumers and batch size one; feed
+delivery uses five consumers and five references sequentially per invocation, with
+partial failures and a remaining-time reserve. Each feed consumer paces at 20 WCUs/s
+using conservative per-item byte sizes, bounding demand at the 100-WCU course
+ceiling. Lower provisioned capacity still relies on DynamoDB retries. Stream parallelization is one per shard; the sweep is scheduled once a minute.
 
 The verified account Lambda concurrency quota is only **10**. No reserved worker
 allocations are made under this small account quota. SQS caps,
@@ -195,14 +201,14 @@ rather than customer-managed KMS, visible alarms without notification actions,
 and the necessary region-restricted ListStreams wildcard resource. No template
 suppression hides these findings.
 
-Read-only official AWS MCP checks verified account 697589240884/us-east-1,
+Historical pre-rollout, read-only official AWS MCP checks verified account 697589240884/us-east-1,
 UPDATE_COMPLETE stack with 52 resources, fourteen deployed functions and account
 concurrency 10. The posting function was last modified December 2, code SHA-256
-`i/aqCI1Ag8l45DBgjbJ01qq8dvfK5uTlzf1ksswRzLU=`. No resources, code, capacity,
-policies, data, migrations, change sets or quotas were changed on AWS. Service
-pre-deployment validation and live IAM/runtime behavior remain deployment work.
+`i/aqCI1Ag8l45DBgjbJ01qq8dvfK5uTlzf1ksswRzLU=`. At that pre-rollout checkpoint no resources, code, capacity,
+policies, data, migrations, change sets or quotas had changed. The December 10
+rollout and scoped live verification are recorded separately in ASYNC-VERIFICATION.md.
 
-After review/merge, the remaining planned PRs are (1) the repeatable real 10k
-fixture and required presenter integration test, with async deployed-suite
-adaptation, then (2) reviewed deployment, measurements/tuning and passoff evidence.
-No additional architecture phase is a prerequisite.
+The repeatable fixture and required presenter integration suite merged in PR #23.
+The active rollout PR completes live measurements and reviewable evidence; owner
+interactive browser checks and final passoff review remain separate. No additional
+architecture phase is a prerequisite.

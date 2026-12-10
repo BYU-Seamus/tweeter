@@ -55,7 +55,18 @@ One runner holds `<state>.lock` with its PID. Normal exit removes it. After an
 unclean termination, check that PID is no longer running before removing the stale
 lock. Never run two seeders against the same scope or share a state file.
 
-Requests are sequential and default to a 1000ms pause. Individual requests time
+Requests default to sequential setup and a 1000ms pause. After reviewing temporary
+capacity and the account Lambda quota, `TWEETER_LOAD_CONCURRENCY=4` enables at most
+four member operations at once. Up to eight is available only with
+`TWEETER_LOAD_QUEUES_DRAINED=true` after verifying both work queues/DLQs are empty;
+do not post load statuses concurrently with that setup under the quota of ten.
+`TWEETER_LOAD_RETRY_DELAY_MS` defaults to 5000; shorter delays (at least 100ms)
+are for reviewed higher-capacity setup, with the same 90-second retry budget.
+Batches settle before the
+command reports failure, and only the contiguous successful prefix is checkpointed;
+later completed siblings reconcile on resumption. Follow version conflicts are
+retried after checking the strong edge, within the same bounded retry budget.
+Individual requests time
 out after 40 seconds. Transient HTTP 429/500/503, network and timeout failures retry
 within a 90-second operation budget; terminal authorization/validation/conflict
 errors fail. A single in-flight request may finish after that retry budget.
@@ -99,3 +110,12 @@ complete deterministic recipient set from this scope; a global table-count delta
 or one sampled feed cannot establish all-recipient delivery. Warm/drain/repeat
 with bounded provisioned capacity per the [performance guidance](https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/milestone-4b/performance-test.md).
 No live 10k fixture, deployment or performance result is claimed by this source PR.
+
+## Development fixture verified December 10
+
+Scope `async-20261210` completed at 22:31:29.982 UTC: 10,000 real follower
+accounts plus the author, every follower page equal to the expected ordered set,
+author counts 10,000 followers / zero followees, relationship version 10,000 and
+history readiness true. See [ASYNC-VERIFICATION.md](ASYNC-VERIFICATION.md) for
+measurement conditions and results. The resumable credentials remain private in
+`/tmp/tweeter-load-async-20261210.json`; preserve this state to reuse the fixture.

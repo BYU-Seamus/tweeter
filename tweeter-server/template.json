@@ -2307,7 +2307,7 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "When enabled, acknowledge a durable story, version-selected membership and outbox; retained inline journals use their existing retry path.",
+          "why": "When enabled, acknowledge a durable story, version-selected membership and outbox; retained inline journals use their existing retry path. Allocate CPU for cold SDK/session setup within the author acknowledgement budget; fanout remains outside HTTP acceptance.",
           "must": [
             "Authorize once and derive actor/profile/time on the server.",
             "No follower enumeration in the history acceptance path.",
@@ -2441,7 +2441,8 @@
             ]
           }
         ],
-        "Timeout": 30
+        "Timeout": 30,
+        "MemorySize": 1024
       }
     },
     "UsersTable": {
@@ -2817,7 +2818,7 @@
         "SqsManagedSseEnabled": true,
         "MessageRetentionPeriod": 1209600,
         "ReceiveMessageWaitTimeSeconds": 20,
-        "VisibilityTimeout": 180,
+        "VisibilityTimeout": 270,
         "RedrivePolicy": {
           "deadLetterTargetArn": {
             "Fn::GetAtt": [
@@ -2826,83 +2827,6 @@
             ]
           },
           "maxReceiveCount": 10
-        }
-      }
-    },
-    "WorkQueueTlsPolicy": {
-      "Type": "AWS::SQS::QueuePolicy",
-      "Metadata": {
-        "com.aws.cloudformation.Context": {
-          "why": "Deny insecure requests to all work and failed-work queues.",
-          "must": [
-            "Denial only; grants remain scoped to worker roles."
-          ]
-        }
-      },
-      "Properties": {
-        "Queues": [
-          {
-            "Ref": "PostWorkQueue"
-          },
-          {
-            "Ref": "FeedWorkQueue"
-          },
-          {
-            "Ref": "PostWorkDLQ"
-          },
-          {
-            "Ref": "FeedWorkDLQ"
-          },
-          {
-            "Ref": "OutboxStreamDLQ"
-          }
-        ],
-        "PolicyDocument": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Deny",
-              "Principal": "*",
-              "Action": "sqs:*",
-              "Resource": [
-                {
-                  "Fn::GetAtt": [
-                    "PostWorkQueue",
-                    "Arn"
-                  ]
-                },
-                {
-                  "Fn::GetAtt": [
-                    "FeedWorkQueue",
-                    "Arn"
-                  ]
-                },
-                {
-                  "Fn::GetAtt": [
-                    "PostWorkDLQ",
-                    "Arn"
-                  ]
-                },
-                {
-                  "Fn::GetAtt": [
-                    "FeedWorkDLQ",
-                    "Arn"
-                  ]
-                },
-                {
-                  "Fn::GetAtt": [
-                    "OutboxStreamDLQ",
-                    "Arn"
-                  ]
-                }
-              ],
-              "Condition": {
-                "Bool": {
-                  "aws:SecureTransport": "false"
-                }
-              }
-            }
-          ]
         }
       }
     },
@@ -2930,7 +2854,7 @@
           "must": [
             "Use injected warm clients and reference-only messages.",
             "Leave failed work retryable/observable.",
-            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS mappings cap consumers at two each."
+            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS caps planner consumers at two and paced feed consumers at five."
           ]
         }
       },
@@ -3066,13 +2990,13 @@
           "must": [
             "Use injected warm clients and reference-only messages.",
             "Leave failed work retryable/observable.",
-            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS mappings cap consumers at two each."
+            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS caps planner consumers at two and paced feed consumers at five."
           ]
         }
       },
       "Properties": {
         "Handler": "DeliverFeedChunkLambda.handler",
-        "Timeout": 30,
+        "Timeout": 45,
         "MemorySize": 256,
         "LoggingConfig": {
           "LogGroup": {
@@ -3100,12 +3024,12 @@
                   "Arn"
                 ]
               },
-              "BatchSize": 1,
+              "BatchSize": 5,
               "FunctionResponseTypes": [
                 "ReportBatchItemFailures"
               ],
               "ScalingConfig": {
-                "MaximumConcurrency": 2
+                "MaximumConcurrency": 5
               }
             }
           }
@@ -3189,7 +3113,7 @@
             "Use injected warm clients and reference-only messages.",
             "Leave failed work retryable/observable.",
             "ListStreams has no resource-level ARN support; its read-only Resource * allow is restricted to this region. Stream data reads use the exact stream ARN.",
-            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS mappings cap consumers at two each."
+            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS caps planner consumers at two and paced feed consumers at five."
           ]
         }
       },
@@ -3358,7 +3282,7 @@
           "must": [
             "Use injected warm clients and reference-only messages.",
             "Leave failed work retryable/observable.",
-            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS mappings cap consumers at two each."
+            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS caps planner consumers at two and paced feed consumers at five."
           ]
         }
       },
@@ -3567,6 +3491,206 @@
           "why": "Make independent publication recovery failures visible.",
           "must": [
             "Do not treat absence of Lambda exceptions as proof that queues are drained."
+          ]
+        }
+      }
+    },
+    "PostWorkQueueTlsPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "PostWorkQueue"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "PostWorkQueue",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Deny insecure access to this queue using the single-resource statements required by SQS.",
+          "must": [
+            "One queue ARN per policy statement; bind the policy to that same queue.",
+            "Denial only; grants remain scoped to worker roles."
+          ]
+        }
+      }
+    },
+    "FeedWorkQueueTlsPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "FeedWorkQueue"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "FeedWorkQueue",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Deny insecure access to this queue using the single-resource statements required by SQS.",
+          "must": [
+            "One queue ARN per policy statement; bind the policy to that same queue.",
+            "Denial only; grants remain scoped to worker roles."
+          ]
+        }
+      }
+    },
+    "PostWorkDLQTlsPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "PostWorkDLQ"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "PostWorkDLQ",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Deny insecure access to this queue using the single-resource statements required by SQS.",
+          "must": [
+            "One queue ARN per policy statement; bind the policy to that same queue.",
+            "Denial only; grants remain scoped to worker roles."
+          ]
+        }
+      }
+    },
+    "FeedWorkDLQTlsPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "FeedWorkDLQ"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "FeedWorkDLQ",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Deny insecure access to this queue using the single-resource statements required by SQS.",
+          "must": [
+            "One queue ARN per policy statement; bind the policy to that same queue.",
+            "Denial only; grants remain scoped to worker roles."
+          ]
+        }
+      }
+    },
+    "OutboxStreamDLQTlsPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "OutboxStreamDLQ"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "OutboxStreamDLQ",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Deny insecure access to this queue using the single-resource statements required by SQS.",
+          "must": [
+            "One queue ARN per policy statement; bind the policy to that same queue.",
+            "Denial only; grants remain scoped to worker roles."
           ]
         }
       }

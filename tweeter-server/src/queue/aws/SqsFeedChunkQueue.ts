@@ -7,7 +7,8 @@ import { SqsWorkPublisher } from "./SqsWorkPublisher";
 export class SqsFeedChunkQueue implements FeedChunkQueue {
   private readonly publisher: SqsWorkPublisher;
   constructor(client: SQSClient, queueUrl: string) { this.publisher = new SqsWorkPublisher(client, queueUrl); }
-  async send(reference: FeedChunkReference): Promise<void> {
-    return this.publisher.send(JSON.stringify(FeedChunkReference.from(reference)));
+  async send(reference: FeedChunkReference, eligibleAt = Date.now()): Promise<void> {
+    const delaySeconds = Math.min(900, Math.max(0, Math.ceil((eligibleAt - Date.now()) / 1000)));
+    return this.publisher.send(JSON.stringify(FeedChunkReference.from(reference)), delaySeconds);
   }
 }
