@@ -1,6 +1,11 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
+import { DynamoAsyncPostingDAO } from "./DynamoAsyncPostingDAO";
+import { DynamoAudienceHistoryDAO } from "./DynamoAudienceHistoryDAO";
+import { DynamoFeedChunkDAO } from "./DynamoFeedChunkDAO";
+import { DynamoPostingPlanDAO } from "./DynamoPostingPlanDAO";
+import { DynamoPostingOutboxDAO } from "./DynamoPostingOutboxDAO";
 import { S3Client } from "@aws-sdk/client-s3";
 import { DAOFactory } from "../DAOFactory";
 import { DynamoUserDAO } from "./DynamoUserDAO";
@@ -51,14 +56,29 @@ export class AwsDAOFactory implements DAOFactory {
   private readonly storyDAO: DynamoStoryDAO;
   private readonly feedDAO: DynamoFeedDAO;
   private readonly imageDAO: S3ProfileImageDAO;
+  private readonly asyncDAO: DynamoAsyncPostingDAO;
+  private readonly historyDAO: DynamoAudienceHistoryDAO;
+  private readonly chunkDAO: DynamoFeedChunkDAO;
+  private readonly planDAO: DynamoPostingPlanDAO;
+  private readonly outboxDAO: DynamoPostingOutboxDAO;
   constructor(config: AwsStorageConfig, clients: AwsStorageClients = sharedClients(config.region)) {
+    this.asyncDAO = new DynamoAsyncPostingDAO(clients.document, config.storiesTable, config.usersTable);
+    this.historyDAO = new DynamoAudienceHistoryDAO(clients.document, config.storiesTable);
+    this.chunkDAO = new DynamoFeedChunkDAO(clients.document, config.storiesTable);
+    this.planDAO = new DynamoPostingPlanDAO(clients.document, config.storiesTable);
+    this.outboxDAO = new DynamoPostingOutboxDAO(clients.document, config.storiesTable);
     this.userDAO = new DynamoUserDAO(clients.document, config.usersTable);
     this.sessionDAO = new DynamoSessionDAO(clients.document, config.sessionsTable);
-    this.followDAO = new DynamoFollowDAO(clients.document, config.followsTable, config.usersTable, config.followerIndex);
+    this.followDAO = new DynamoFollowDAO(clients.document, config.followsTable, config.usersTable, config.followerIndex, config.storiesTable);
     this.storyDAO = new DynamoStoryDAO(clients.document, config.storiesTable, config.usersTable);
     this.feedDAO = new DynamoFeedDAO(clients.document, config.feedsTable);
     this.imageDAO = new S3ProfileImageDAO(clients.s3, config.profileBucket, config.region);
   }
+  asyncPosts() { return this.asyncDAO; }
+  audienceHistory() { return this.historyDAO; }
+  chunks() { return this.chunkDAO; }
+  plans() { return this.planDAO; }
+  outbox() { return this.outboxDAO; }
   users() { return this.userDAO; }
   sessions() { return this.sessionDAO; }
   follows() { return this.followDAO; }

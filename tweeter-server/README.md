@@ -1,5 +1,12 @@
 # Tweeter API
 
+The current source adds the complete gated asynchronous runtime: fourteen API
+functions plus four queue/dispatch/recovery workers. **It is not deployed yet.**
+Read [the async rollout runbook](../docs/ASYNC-RUNTIME.md) before deploying: the
+initial history-writer cutover and retained-audience backfill precede enabling
+AsyncPostingEnabled. Use reviewed S3-packaged change sets for this large template.
+The deterministic packager now discovers all eighteen declared handlers.
+
 The [account/session implementation](../docs/ACCOUNTS-AND-SESSIONS.md) wires real
 accounts, password hashing, profile photos, session expiry, and authorization to
 the [storage foundation](../docs/PERSISTENCE-STORAGE.md).

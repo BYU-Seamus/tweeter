@@ -7,6 +7,7 @@ export interface UserRecord {
   passwordHash: string;
   followerCount: number;
   followeeCount: number;
+  audienceHistoryReady?: boolean;
   relationshipVersion?: number; // incremented with every inbound relationship change
 }
 export interface SessionRecord {
@@ -15,7 +16,7 @@ export interface SessionRecord {
   lastActivity: number; // epoch milliseconds
   expiresAt: number; // epoch milliseconds; adapters translate TTL to seconds
 }
-export interface FollowRecord { followerAlias: string; followeeAlias: string; createdAt: number; }
+export interface FollowRecord { followerAlias: string; followeeAlias: string; createdAt: number; historyStartVersion?: number; }
 export interface StoredStatus { id: string; author: UserDto; post: string; timestamp: number; }
 export interface Page<T> { items: T[]; cursor: string | null; }
 export interface PageRequest { limit: number; cursor?: string | null; }

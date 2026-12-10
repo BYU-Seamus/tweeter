@@ -13,9 +13,12 @@ parser.add_argument('--prefix', default='tweeter-users-dev/persistence')
 parser.add_argument('--output-dir', type=Path, required=True)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
+template = json.loads((root / 'tweeter-server/template.json').read_text())
 files = sorted((root / 'tweeter-server/bundle').glob('*.js'))
-if len(files) != 14:
-    raise SystemExit('Build all fourteen server Lambda bundles before packaging')
+expected = {resource['Properties']['Handler'].split('.')[0] for resource in template['Resources'].values()
+            if resource['Type'] == 'AWS::Serverless::Function'}
+if {path.stem for path in files} != expected:
+    raise SystemExit('Build all template-declared Lambda bundles before packaging')
 args.output_dir.mkdir(parents=True, exist_ok=True)
 archive = args.output_dir / 'lambda.zip'
 with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as target:
@@ -29,7 +32,6 @@ with zipfile.ZipFile(archive) as target:
         raise SystemExit('Lambda ZIP failed integrity validation')
 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 zip_key = f'{args.prefix}/{digest}.zip'
-template = json.loads((root / 'tweeter-server/template.json').read_text())
 template['Globals']['Function']['CodeUri'] = {'Bucket': args.bucket, 'Key': zip_key}
 packaged = args.output_dir / 'packaged.json'
 packaged.write_text(json.dumps(template, indent=2) + '\n')

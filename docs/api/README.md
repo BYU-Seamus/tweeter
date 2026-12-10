@@ -1,5 +1,12 @@
 # Deployed persistent API
 
+Source now supports gated asynchronous acceptance without changing request or
+response DTOs. With AsyncPostingEnabled=true, posting success means the story and
+versioned audience/outbox are durable; feed delivery follows. See the
+[rollout runbook](../ASYNC-RUNTIME.md). This feature has **not** been deployed;
+the export and synchronous descriptions below remain the prior live contract
+until the final deployment/verification PR refreshes them.
+
 Base URL: `https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev`
 
 API Gateway documentation version **2026-11-30-persistent-api** is published to
