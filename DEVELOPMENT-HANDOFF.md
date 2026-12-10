@@ -44,18 +44,40 @@ and no extra writes on duplicate work. Storage/SQS are mocked, so this proves
 orchestration behavior only. Existing npm/Node and bundle warnings remain.
 Attribution and source packaging are updated for review.
 
-**Next exact task, only after owner-directed review/merge:** start a fresh topic
-branch from updated agreed main. Replace inline acceptance audiences with
-references to immutable, complete, versioned audience snapshots. Build/seal them
-against relationship version/count; acceptance must conditionally select a
-matching complete snapshot, and planning must load bounded saved chunks. Test
-follow/unfollow interleavings, incomplete builds, lost acknowledgements and
-retained inline-journal recovery. Precomputing/reusing a sealed current-version
-snapshot is the intended path to constant-size acceptance; reading current
-followers after accepting a delayed job does not preserve past membership.
-Keep current HTTP completion and limits until that protocol and both queues,
-workers, dispatch/recovery triggers and observability are implemented/reviewed.
-Then complete fixture, presenter integration, reviewed deployment and measurements.
+## Owner-directed scope revision — passoff first
+
+On December 9 the owner explicitly requested focus on passoff requirements and
+re-evaluation of the remaining work. This revision supersedes the earlier
+mandatory standalone audience-snapshot PR and the five-PR estimate. Target
+**three more PRs after #21**, allowing a fourth if measured failures or review
+size require it. Do not create extra abstraction/reliability projects merely to
+complete the earlier roadmap.
+
+1. **Working asynchronous runtime.** After owner-directed merge of #21, branch
+   from updated main and connect acceptance, both queues, planner/feed workers,
+   retry/failure reporting, existing outbox recovery, narrow IAM and deployment
+   packaging. Resolve the minimum audience storage/membership protocol needed to
+   keep acceptance fast and preserve the project's follow-time behavior as part
+   of this working path. Do not build a general snapshot cache/rebuild framework
+   as a prerequisite. Reuse reviewed components and keep migration limited to
+   actual retained data. Do not query 10k followers in the HTTP request or merely
+   raise synchronous limits. Prepare a runnable, tested end-to-end change.
+2. **Required fixture and integration verification.** Add the repeatable scoped
+   10k user/follower seed, required real PostStatusPresenter login/post/toast/story
+   test, and adapt existing deployed checks to bounded asynchronous completion.
+   Intentionally reconcile the required success message. Keep useful regressions.
+3. **Live passoff verification.** Review/deploy the development change, run real
+   functional checks, measure acknowledgement and feed-page latency under one
+   second and all 10k recipients within 120 seconds at <=100 provisioned feed
+   WCUs. Tune actual bottlenecks, repeat to rule out burst-credit artifacts,
+   restore temporary capacity and finish attribution/evidence/source packaging.
+
+Preserve authentication, privacy, stable request/status IDs, follow-time behavior,
+explicit failed work and the owner-review/no-self-merge workflow. Keep the existing
+recovery components that help deliver the pipeline; defer additional hardening,
+general cleanup and architecture work unless a requirement or observed failure
+makes it necessary. No additional feature implementation is authorized by this
+planning update before the current PR's owner-review gate is satisfied.
 
 The annotated `milestone-4a` tag remains published at `77945e5`, PR #19 merge's
 first parent (main immediately before that PR). The Vite fix `4aafa09` and all

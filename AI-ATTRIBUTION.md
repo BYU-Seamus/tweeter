@@ -303,3 +303,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Record verified open PR #21, its main base and implementation commit d57d4f2 in the handoff. Preserve the owner-review stop and next acceptance-snapshot task; regenerate final review source packaging and verify the pushed branch is clean.
 - Review: TODO
+
+## 2026-12-09: DEVELOPMENT-HANDOFF.md, docs/ASYNC-STATUS-PROCESSING.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Recheck the current 4B specification/project behavior and open PR #21, then apply the owner-directed passoff-first scope revision. Replace the mandatory standalone snapshot roadmap and five-PR estimate with three end-to-end deliverables covering runtime, required fixture/integration test and measured live passoff verification, with a fourth only as contingency. Retain fast acceptance, follow-time correctness, existing useful recovery, explicit failures and the owner-review gate. Documentation-only change; no application code, tests, AWS state or deployment changed.
+- Review: TODO

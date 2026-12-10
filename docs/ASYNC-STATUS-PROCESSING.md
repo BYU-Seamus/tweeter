@@ -1,5 +1,23 @@
 # Asynchronous status processing
 
+## Passoff-focused remaining scope — December 9 owner revision
+
+The owner directed focus on passoff requirements after reviewing the prior PR
+estimate. The revised target is three PRs after #21: (1) a working asynchronous
+runtime with minimal necessary audience/membership changes and complete queue/
+worker/recovery infrastructure; (2) the repeatable 10k fixture and required real
+presenter integration test plus adapted live regressions; (3) deployment, measured
+performance, required tuning and passoff evidence. A fourth is a contingency for
+observed failures or review size, not a planned architecture phase.
+
+This supersedes the older requirement below to build a standalone complete
+versioned-snapshot subsystem next. Fast acceptance and correct follow-time
+membership remain requirements. Choose the simplest supported audience protocol
+while building the actual runtime, reuse existing components, and defer general
+cache/rebuild frameworks and additional hardening. Full passoff targets and course
+sources remain below. PR #21 is still awaiting owner review; this update changes
+planning only and does not start the next feature PR.
+
 ## Chunk planning and delivery slice — December 9, 2026
 
 PR #20 merged as `64a0dae`. This slice adds the planner and second-queue delivery
