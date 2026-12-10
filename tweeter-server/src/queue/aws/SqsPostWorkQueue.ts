@@ -1,19 +1,17 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { SendMessageCommand, SQSClient } from "@aws-sdk/client-sqs";
-import { PostWorkQueue, QueuePublicationError } from "../PostWorkQueue";
+import { SQSClient } from "@aws-sdk/client-sqs";
+import { PostWorkQueue } from "../PostWorkQueue";
 import { PostWorkReference } from "../PostWorkReference";
+import { SqsWorkPublisher } from "./SqsWorkPublisher";
 
 /** The composition root supplies a reused client and configured Standard queue URL. */
 export class SqsPostWorkQueue implements PostWorkQueue {
-  constructor(private readonly client: SQSClient, private readonly queueUrl: string) {
-    if (!queueUrl.trim()) throw new Error("Posting queue URL is required");
+  private readonly publisher: SqsWorkPublisher;
+  constructor(client: SQSClient, queueUrl: string) {
+    this.publisher = new SqsWorkPublisher(client, queueUrl);
   }
 
   async send(reference: PostWorkReference): Promise<void> {
-    const body = JSON.stringify(PostWorkReference.from(reference));
-    try {
-      const result = await this.client.send(new SendMessageCommand({ QueueUrl: this.queueUrl, MessageBody: body }));
-      if (!result.MessageId) throw new Error("Missing publication acknowledgement");
-    } catch { throw new QueuePublicationError("Posting work publication failed or is uncertain"); }
+    return this.publisher.send(JSON.stringify(PostWorkReference.from(reference)));
   }
 }
