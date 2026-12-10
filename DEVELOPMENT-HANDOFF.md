@@ -10,10 +10,11 @@ source contents were preserved. Inspect current history rather than relying on
 old pre-rewrite commit IDs in historical notes.
 
 The fixture/testing slice is on `feature/async-fixture-testing`, based on that
-main. Its review PR targets `main`; inspect `gh pr view` for current state/reviews.
+main. [PR #23](https://github.com/BYU-Seamus/tweeter/pull/23) is open against
+`main` for owner review; inspect `gh pr view` for current state/reviews.
 It adds the private resumable 10k fixture command, required real presenter
 integration test and bounded async completion assertions. Commits are focused
-changes of three to six files including attribution; continue using small commits.
+changes of two to six files including attribution; continue using small commits.
 **Stop for owner review after opening this PR; do not self-merge or automatically
 start another PR.** The owner handles submission/passoff.
 

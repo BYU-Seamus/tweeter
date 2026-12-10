@@ -348,3 +348,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Document guarded 10k setup, private state and stale-lock recovery, request pacing, exact graph verification and source-versus-live limits. Update the handoff and course design rationale for the fixture/testing slice after owner-merged PR #22 and the preserved-date history rewrite. Record passing shared/server/web builds, integration/script types, 553 server tests, 94 web tests, 17 offline fixture tests and all 30 real deployed tests including the presenter. AWS MCP read-only checks confirm the old fourteen-function December 2 deployment; public tests created only scoped test data. No async deployment, migration, capacity change, live 10k fixture or latency claim. Preserve owner attribution reviews and leave final rollout/measurement as the next owner-directed PR.
 - Review: TODO
+
+## 2026-12-10: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record verified open PR #23 against main and the two-to-six-file commit sizes. Preserve the owner-review gate, passing validation and explicit next controlled rollout/measurement task; regenerate final source packaging. No runtime, test data or deployment changes in this documentation commit.
+- Review: TODO
