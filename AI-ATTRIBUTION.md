@@ -428,3 +428,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Document the failed fifth 10k run, six partial SQS retries, later exact recovery and the tested correction without treating eventual delivery as a latency pass.
 - Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/measure-load.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Preserve each accepted request identity and unretried acknowledgement timing before observation, so an instrument failure cannot erase the accepted-post evidence or imply a delivery pass.
+- Review: TODO

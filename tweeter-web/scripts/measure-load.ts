@@ -84,6 +84,12 @@ async function main() {
       const expected: ExpectedStatus = { id: saved.id, post: saved.post, timestamp: saved.timestamp, author: Dto.user(saved.user) };
       const journal = (await client.send(new GetCommand({ TableName: stories, Key: { ownerAlias: authorAlias, statusKey: `!post#${requestId}` }, ConsistentRead: true }))).Item;
       if (journal?.posting?.deliveryMode !== "history" || journal.posting.recipientCount !== state.followers || journal.posting.audienceVersion !== metadata.relationshipVersion) throw new Error("Measured post did not accept the verified history audience");
+      const path = join(output, `${startedAt.replace(/[:.]/g, "-")}-${requestId}.json`);
+      const accepted = { startedAt, nodeVersion: process.version, scope: identity.scope, authorAlias, requestId,
+        statusId: saved.id, capacities, queueDrain, acknowledgementMs };
+      // Preserve accepted-post identity/timing even if observation later fails. Only a
+      // completed report below can establish delivery or pass a latency target.
+      await writeFile(path, JSON.stringify({ phase: "accepted", ...accepted }, null, 2) + "\n", { mode: 0o600 });
       const delivery = await observeDelivery(aliases, expected, async (batch, remainingMs) => {
         const result = await client.send(new BatchGetCommand({ RequestItems: { [feeds]: {
           Keys: batch.map(ownerAlias => ({ ownerAlias, statusKey: expected.id })), ConsistentRead: true,
@@ -113,9 +119,7 @@ async function main() {
           }
         } finally { await facade.logout({ authToken: Dto.token(readerToken) }); }
       }
-      const result = { startedAt, nodeVersion: process.version, scope: identity.scope, authorAlias, requestId, statusId: saved.id, capacities, queueDrain,
-        acknowledgementMs, delivery, pages, targetsMet: state.followers === 10000 && acknowledgementMs < 1000 && delivery.complete && delivery.elapsedMs <= 120_000 && pages.every(page => page.elapsedMs < 1000) };
-      const path = join(output, `${startedAt.replace(/[:.]/g, "-")}-${requestId}.json`);
+      const result = { phase: "complete", ...accepted, delivery, pages, targetsMet: state.followers === 10000 && acknowledgementMs < 1000 && delivery.complete && delivery.elapsedMs <= 120_000 && pages.every(page => page.elapsedMs < 1000) };
       await writeFile(path, JSON.stringify(result, null, 2) + "\n", { mode: 0o600 });
       console.log(JSON.stringify({ run: run + 1, requestId, acknowledgementMs, observed: delivery.observed, complete: delivery.complete,
         deliveryMs: delivery.elapsedMs, maxJsonBytes: delivery.maxJsonBytes, maxPageMs: Math.max(...pages.map(page => page.elapsedMs)), targetsMet: result.targetsMet, report: path }));
