@@ -343,3 +343,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Add the bundled fixture:setup command with explicit history-writer prerequisite, scoped run limits and pacing, private state outside the checkout, one-runner lock, request timeouts and credential-safe output. Smoke-test the bundled command over local HTTP through the real facade, partial completion and reruns, readiness/checkout/lock rejection and private state output. Seventeen offline fixture tests and integration types pass; command help works. No AWS resources, capacity or live fixture data changed.
 - Review: TODO
+
+## 2026-12-10: DEVELOPMENT-HANDOFF.md, README.md, docs/ASYNC-STATUS-PROCESSING.md, docs/LOAD-FIXTURE.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Document guarded 10k setup, private state and stale-lock recovery, request pacing, exact graph verification and source-versus-live limits. Update the handoff and course design rationale for the fixture/testing slice after owner-merged PR #22 and the preserved-date history rewrite. Record passing shared/server/web builds, integration/script types, 553 server tests, 94 web tests, 17 offline fixture tests and all 30 real deployed tests including the presenter. AWS MCP read-only checks confirm the old fourteen-function December 2 deployment; public tests created only scoped test data. No async deployment, migration, capacity change, live 10k fixture or latency claim. Preserve owner attribution reviews and leave final rollout/measurement as the next owner-directed PR.
+- Review: TODO

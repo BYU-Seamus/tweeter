@@ -1,14 +1,19 @@
 # Tweeter development handoff — milestone 4B
 
-Updated December 9, 2026 (America/Denver).
+Updated December 10, 2026 (America/Denver).
 
 ## Start here: current review gate
 
-PR #21 merged as `a559951`. The complete passoff-focused runtime source is on
-`feature/async-runtime`, based on that main.
-[PR #22](https://github.com/BYU-Seamus/tweeter/pull/22) is open against `main`,
-awaiting owner review. Implementation commit: `b83c5cb`. Inspect `gh pr view` for
-current status/reviews.
+PR #22 is merged. The owner pushed the requested history rewrite; current main
+is `8ced3f4`. The `milestone-4a` boundary, original author/committer dates and final
+source contents were preserved. Inspect current history rather than relying on
+old pre-rewrite commit IDs in historical notes.
+
+The fixture/testing slice is on `feature/async-fixture-testing`, based on that
+main. Its review PR targets `main`; inspect `gh pr view` for current state/reviews.
+It adds the private resumable 10k fixture command, required real presenter
+integration test and bounded async completion assertions. Commits are focused
+changes of three to six files including attribution; continue using small commits.
 **Stop for owner review after opening this PR; do not self-merge or automatically
 start another PR.** The owner handles submission/passoff.
 
@@ -37,9 +42,14 @@ accept incomplete audiences. The wrapper checks expected STS account, selected
 stack table IDs and table account/region before any writes. No table reset/scan or
 credential copying is part of the tool.
 
-December 9 validation: merged baseline 517 server tests; current **553 server
-tests / 31 suites**, **84 web tests / nine suites**, all shared/server/web builds
-and integration/demo typechecking pass. SAM lint and eighteen-function build pass;
+December 10 validation: **553 server tests / 31 suites**, **94 web tests / ten
+suites**, **17 offline fixture tests / three suites**, **30 real deployed tests /
+three suites** pass, including login -> actual PostStatusPresenter -> success
+notification -> exact story details. All shared/server/web builds and integration/
+script typechecking pass. Existing npm/Node compatibility and web chunk warnings
+remain. The live suite ran against the **old synchronous deployment**, not the new
+async workers. No live 10k fixture or latency result is claimed. December 9 SAM
+lint and eighteen-function build passed;
 the packager now checks the template's actual handler set instead of fourteen.
 Real HTTP/stream/queue handlers and services cover enabled acceptance and 10k
 fanout through mocked durable-state/queue boundaries. There is no real 10k fixture,
@@ -54,27 +64,33 @@ exceptions. IAM Policy Autopilot 0.4.0 analyzed the runtime SDK call sites; broa
 unused KMS/replication/retention suggestions were not applied. Tools/results under
 /tmp are disposable, not project dependencies. Source packaging is regenerated.
 
-Read-only AWS MCP checks verified account 697589240884, us-east-1, the
-UPDATE_COMPLETE existing stack with 52 resources, and fourteen deployed functions.
-Posting code was last modified December 2. The account's total Lambda concurrency
+December 10 read-only AWS MCP checks verified account 697589240884, us-east-1, the
+UPDATE_COMPLETE existing stack with 52 resources, fourteen deployed functions and
+the expected API URL. Functions still have December 2 code hash
+`i/aqCI1Ag8l45DBgjbJ01qq8dvfK5uTlzf1ksswRzLU=` and no async flag. Scoped live test
+accounts/posts/relationships were created through the public API; no deployment,
+migration, policy, capacity or quota change occurred. The account's December 9 total Lambda concurrency
 is **10**, so source makes no reserved allocations; SQS mappings cap workers at
 two each and stream parallelization is one. Recheck throttling and capacity during
-live tests. No AWS mutation, policy upload, change set, migration or quota request
-was performed. Default table capacity remains one; feed test capacity must stay
+live tests. Default table capacity remains one; feed test capacity must stay
 provisioned and <=100 WCUs.
 
 ## Next exact task after owner-directed review/merge
 
-Start a fresh branch from agreed updated main and finish the **fixture/testing
-PR**: repeatable scoped 10k accounts/followers with coherent membership history,
-stored counts and resumable private seed state; the real PostStatusPresenter
-login/post/success-toast/story integration test; and existing deployed suites
-adapted to bounded asynchronous completion. Reconcile Successfully Posted!
-intentionally. Preserve exact IDs, DTO privacy, all-recipient coverage, duplicate-
-free paging and useful regressions. Do not start a new architecture phase.
+After this fixture/testing PR is owner-reviewed and merged, start a fresh branch
+from updated main for the **reviewed development rollout and measured verification
+PR**. Follow docs/ASYNC-RUNTIME.md: inspect the packaged change set, quiesce old
+graph writers, deploy with async disabled, drain old invocations, backfill retained
+populated audiences, verify history and enable async acceptance in that order.
+Then run `npm run fixture:setup` with the verified history-writer prerequisite per
+[docs/LOAD-FIXTURE.md](docs/LOAD-FIXTURE.md). The fixture creates accounts/edges
+through public transactions, preserving counts/version/history; its readiness
+environment variable records operator verification and cannot prove deployment.
+Keep private state to resume, use bounded run limits/pacing, and verify actual
+history/readiness/counts on AWS. Do not run the 10k seed against the old writers.
 
-The following final PR is reviewed development rollout, actual functional/browser
-checks, warm/drained sustained measurements/tuning and final passoff evidence.
+Complete functional/browser checks, warm/drained sustained measurements/tuning
+and final passoff evidence.
 Measure <1-second author acknowledgement/feed pages and complete 10k delivery in
 120 seconds at <=100 feed WCUs; inspect item sizes, quota/throttling and worker/
 queue evidence, then restore bounded temporary capacity. Refresh deployed Swagger,
@@ -86,14 +102,15 @@ owner commits and attribution reviews verbatim.
 
 ## Establish the current working state; preserve existing work
 
-- Repository: https://github.com/BYU-Seamus/tweeter. PRs #16–#21 are merged.
+- Repository: https://github.com/BYU-Seamus/tweeter. PRs #16–#22 are merged.
   Before creating another PR, fetch origin, inspect actual branch/review state,
   and address reviews on the current branch's PR. Default PR base is `main`.
 - Run `git status --short --branch` and inspect applicable AGENTS.md. Preserve
   owner work, attribution reviews and this handoff. Never reset/clean the checkout,
   force-push, rewrite pushed history, push directly to main or self-merge.
 - The six original empty scaffolds are implemented since PR #19. Do not recreate
-  or overwrite them. The current slice adds saved-audience chunk planning/delivery; inspect actual tests before changing behavior.
+  or overwrite them. The runtime source and fixture/testing slice are implemented;
+  inspect actual tests before changing behavior.
 - No subagents unless explicitly requested. Temporary `/tmp` reading/test aids
   and generated archives are disposable, not portable project dependencies.
 
@@ -222,21 +239,28 @@ unfinished slice below instead of recreating it.
 
 ## Remaining passoff slices and constraints
 
-Runtime source is complete in this review PR; do not recreate the acceptance,
+Runtime source merged in PR #22; do not recreate the acceptance,
 queues/workers or an additional snapshot platform. Current details and rollout
-requirements are in docs/ASYNC-RUNTIME.md. After owner-directed merge, only the
-fixture/testing PR and final live verification/tuning PR remain planned.
+requirements are in docs/ASYNC-RUNTIME.md. This review slice implements the
+fixture/testing source; only the final rollout/measurement PR remains planned
+after owner-directed merge. The following bullets retain the completion criteria;
+do not reimplement completed source or confuse it with live evidence.
 
 - Seed about 10,000 uniquely scoped users and one author with 10,000 followers,
   coherent membership history/counts/version/readiness and resumable private state.
   Keep account credentials outside Git/frontend/queue payloads. Preserve unrelated
   data and reconcile reruns instead of overwriting shared profiles or resetting
   tables. New test accounts after history-writer cutover need no legacy backfill.
+  Source is in tweeter-web/scripts/load-fixture and setup-load-fixture.ts, invoked
+  by `npm run fixture:setup`. Private state, exact full-page graph verification,
+  interrupted writes/checkpoints and full synthetic 10k reruns have offline tests.
 - The required Jest/ts-mockito test must log in, call the actual deployed API through
   PostStatusPresenter, observe Successfully Posted!, fetch the story and verify all
   stored details. Update the existing Status posted! message intentionally. Keep
   exact IDs, privacy and all-recipient coverage while adapting live tests from
-  synchronous delivery to bounded async completion.
+  synchronous delivery to bounded async completion. The integration test now
+  exists at tweeter-web/integration/PostStatusPresenter.test.ts; only its view is
+  mocked, and all 30 deployed tests passed December 10 against the old runtime.
 - The final deployment must verify identity/resources/capacity/quota, inspect the
   packaged change set, quiesce old relationship writers, migrate retained audiences
   and enable async acceptance in that order. Record actual IAM/worker/recovery,
@@ -269,6 +293,8 @@ fixture/testing PR and final live verification/tuning PR remain planned.
 | Shared DTO contracts | `tweeter-shared/src/model/net/StatusApi.ts`, `tweeter-shared/src/model/net/Dtos.ts` |
 | Regression examples | `tweeter-server/test/TimelineLifecycle.test.ts`, `tweeter-server/test/dao/PostingJournal.test.ts`, `tweeter-web/test/presenter/PostStatusPresenter.test.ts` |
 | Live suites/demo | `tweeter-web/integration/DeployedApi.test.ts`, `tweeter-web/integration/HttpContract.test.ts`, `tweeter-web/integration/LiveFixture.ts`, `tweeter-web/scripts/setup-demo.ts` |
+| Presenter live test / async assertions | `tweeter-web/integration/PostStatusPresenter.test.ts`, `tweeter-web/integration/AsyncState.ts` |
+| Resumable 10k fixture | `scripts/setup-load-fixture.cjs`, `tweeter-web/scripts/setup-load-fixture.ts`, `tweeter-web/scripts/load-fixture/FixtureState.ts`, `tweeter-web/scripts/load-fixture/SeedFixture.ts`, `docs/LOAD-FIXTURE.md` |
 
 Source has fourteen public API Lambdas and four worker/recovery Lambdas with two SQS work queues. Synchronous
 posting is capped at 1,000 recipients, 2,000 candidates, forty capture pages,
@@ -331,6 +357,7 @@ npm run build --workspace tweeter-server
 npm test --workspace tweeter-server
 npm run build --workspace tweeter-web
 npm test --workspace tweeter-web -- --runInBand
+npm run test:fixtures --workspace tweeter-web
 npx tsc --project tweeter-web/tsconfig.integration.json --noEmit
 ```
 
