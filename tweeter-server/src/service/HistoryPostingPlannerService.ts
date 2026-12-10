@@ -30,7 +30,9 @@ export class HistoryPostingPlannerService {
       if (page.items.length) {
         const chunk = FeedChunkReference.from({ ...reference, chunkIndex: progress.nextChunk });
         await this.chunks.prepare(chunk, { status: posting.status, recipients: page.items, delivered: 0 });
-        await this.queue.send(chunk);
+        // Spread one post's eligible writes across the measured 100-WCU feed budget.
+        const eligibleAt = posting.status.timestamp + progress.plannedRecipients * 10;
+        await this.queue.send(chunk, eligibleAt);
       }
       const complete = page.cursor === null || count === posting.recipientCount;
       const next = { ...progress, cursor: complete ? null : page.cursor, nextChunk: progress.nextChunk + (page.items.length ? 1 : 0),

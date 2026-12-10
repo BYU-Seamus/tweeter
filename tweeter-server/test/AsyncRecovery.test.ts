@@ -29,11 +29,11 @@ describe("history planning retry boundaries", () => {
       expect(version).toBe(2); return cursor === null ? { items: Array.from({ length: 100 }, (_, i) => `@r${i}`), cursor: "100" }
         : { items: Array.from({ length: 5 }, (_, i) => `@r${100 + i}`), cursor: null };
     });
-    when(queue.send(anything())).thenCall(async ref => { planned.push(ref.chunkIndex); });
+    when(queue.send(anything(), anything())).thenCall(async ref => { planned.push(ref.chunkIndex); });
   });
   it("replays uncertain publication with the same chunk before advancing", async () => {
     let first = true;
-    when(queue.send(anything())).thenCall(async ref => { planned.push(ref.chunkIndex); if (first) { first = false; throw new Error("lost send acknowledgement"); } });
+    when(queue.send(anything(), anything())).thenCall(async ref => { planned.push(ref.chunkIndex); if (first) { first = false; throw new Error("lost send acknowledgement"); } });
     await expect(planner().plan(reference)).rejects.toThrow("lost send");
     expect(progress.nextChunk).toBe(0);
     await planner().plan(reference);

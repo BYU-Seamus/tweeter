@@ -463,3 +463,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Replace the stale pre-rollout task with the passoff entry point, local startup and deliverable locations.
 - Review: TODO
+
+## 2026-12-10: tweeter-server/src/service/HistoryPostingPlannerService.ts, tweeter-server/src/queue/FeedChunkQueue.ts, tweeter-server/src/queue/aws/SqsFeedChunkQueue.ts, tweeter-server/src/queue/aws/SqsWorkPublisher.ts, tweeter-server/test/AsyncRuntime.test.ts, tweeter-server/test/AsyncRecovery.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Spread the 10000-recipient audience over 100 seconds using standard SQS message delays, with stable timing across retries.
+- Review: TODO
