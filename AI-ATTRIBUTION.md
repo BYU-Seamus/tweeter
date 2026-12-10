@@ -323,3 +323,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Add an injectable real status service for the presenter integration boundary, intentionally align the success toast with Successfully Posted!, and verify login, observer cleanup, exact stored identity/profile/content/time and repeat story reads through the real facade. Preserve failure regressions. Four focused presenter unit tests and integration TypeScript compilation pass; the live test has not run yet.
 - Review: TODO
+
+## 2026-12-10: tweeter-web/integration/AsyncState.ts, tweeter-web/integration/LiveFixture.ts, tweeter-web/integration/DeployedApi.test.ts, tweeter-web/jest.integration.config.cjs, tweeter-web/test/network/AsyncState.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Adapt deployed timeline regressions to bounded asynchronous convergence for every scoped follower, verify full DTO equality and exact descending IDs across all pages, and wait for a remaining follower before checking unfollow exclusion. Add bounded polling including stalled reads and immediate unexpected-error propagation. Ten focused offline tests and integration TypeScript compilation pass; no live or latency claim.
+- Review: TODO
