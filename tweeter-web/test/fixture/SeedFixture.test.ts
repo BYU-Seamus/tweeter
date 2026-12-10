@@ -111,6 +111,35 @@ it("preserves an unrelated account that collides with the requested alias", asyn
   expect(api.followWrites).toBe(0);
 });
 
+it("settles concurrent failures and only checkpoints the contiguous successful prefix", async () => {
+  const api = new RetainedApi(), state = initial(8);
+  const blocked = fixtureAlias(state, 1);
+  api.users.set(blocked, { user: new User("Other", "Owner", blocked, "original"), password: "different" });
+  const checkpoints: FixtureState[] = [];
+  await expect(seedFixture(api, state, async next => { checkpoints.push(next); }, { ...options, concurrency: 4 }))
+    .rejects.toMatchObject({ statusCode: 409 });
+  expect(checkpoints.map(next => next.nextMember)).toEqual([1]);
+  expect(api.followers.has(fixtureAlias(state, 2))).toBe(true);
+  expect(api.followers.has(fixtureAlias(state, 3))).toBe(true);
+  expect(api.tokens.size).toBe(0);
+  // After operator resolution of the collision, resume from the safe prefix.
+  api.users.delete(blocked);
+  const done = await seedFixture(api, checkpoints[0], async () => {}, { ...options, concurrency: 4 });
+  expect(done.complete).toBe(true);
+  expect(api.followWrites).toBe(8);
+  expect(api.tokens.size).toBe(0);
+});
+
+it("retries bounded follow version conflicts after checking the strong edge", async () => {
+  const api = new RetainedApi();
+  const follow = api.follow.bind(api);
+  let calls = 0;
+  api.follow = async request => { if (calls++ === 0) throw { statusCode: 409 }; return follow(request); };
+  const done = await seedFixture(api, initial(), async () => {}, { ...options, concurrency: 4 });
+  expect(done.complete).toBe(true);
+  expect(api.followWrites).toBe(3);
+});
+
 it("rejects missing recipients, inconsistent counts and duplicate pages instead of claiming success", async () => {
   const api = new RetainedApi();
   const complete = await seedFixture(api, initial(), async () => {}, options);

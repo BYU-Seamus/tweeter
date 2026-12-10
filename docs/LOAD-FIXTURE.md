@@ -55,7 +55,13 @@ One runner holds `<state>.lock` with its PID. Normal exit removes it. After an
 unclean termination, check that PID is no longer running before removing the stale
 lock. Never run two seeders against the same scope or share a state file.
 
-Requests are sequential and default to a 1000ms pause. Individual requests time
+Requests default to sequential setup and a 1000ms pause. After reviewing temporary
+capacity and the account Lambda quota, `TWEETER_LOAD_CONCURRENCY=4` enables at most
+four member operations at once (accepted range 1–4). Batches settle before the
+command reports failure, and only the contiguous successful prefix is checkpointed;
+later completed siblings reconcile on resumption. Follow version conflicts are
+retried after checking the strong edge, within the same bounded retry budget.
+Individual requests time
 out after 40 seconds. Transient HTTP 429/500/503, network and timeout failures retry
 within a 90-second operation budget; terminal authorization/validation/conflict
 errors fail. A single in-flight request may finish after that retry budget.
