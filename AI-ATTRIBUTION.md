@@ -458,3 +458,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Align runtime and CloudFormation context with five paced feed consumers, five-reference batches, the 45-second invocation budget and sixfold visibility; retain the small account concurrency constraint.
 - Review: TODO
+
+## 2026-12-10: DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Replace the stale pre-rollout task with the passoff entry point, local startup and deliverable locations.
+- Review: TODO

@@ -2,111 +2,11 @@
 
 Updated December 10, 2026 (America/Denver).
 
-## Start here: active rollout PR
+## December 10 passoff
 
-PR #23 is merged as `24b7ad5`. Current work is on
-`feature/async-rollout-verification`, based on that main; no review PR is open yet.
-The owner requested completing this next rollout/measurement PR. Keep commits
-small and stop for owner review after opening it; never self-merge or submit.
+[PR #24](https://github.com/BYU-Seamus/tweeter/pull/24) contains the deployed async runtime verification. Start with [the measured results](docs/ASYNC-VERIFICATION.md). The verified author is `@load-async-20261210-author` with 10,000 followers. The private local fixture file `/tmp/tweeter-load-async-20261210.json` holds the passoff login. Keep that file private.
 
-Read [docs/ASYNC-VERIFICATION.md](docs/ASYNC-VERIFICATION.md) first for fresh rollout
-state and evidence. The corrected cutover and async enablement are complete, all
-25 retained populated authors / 77 memberships were migrated with unchanged counts/
-versions, and graph writers resumed their prior unreserved state at 21:06:16 UTC.
-All thirty deployed tests pass against the enabled async runtime. The real 10k
-fixture is partially seeded under scope `async-20261210`; private state is in
-`/tmp/tweeter-load-async-20261210.json`. Continue bounded batches without resetting
-accounts. Temporary table/index capacity is 100 RCU/100 WCU and login/register
-memory is 2048 MiB; restore original capacity one and authentication memory 256
-after testing/drain. Cold acknowledgement at 256 MiB took 1430ms; source tuning
-to PostStatusFunction 1024 MiB is deployed: cold loaded-feed acknowledgement 937ms,
-warm 260ms; new-connection cold samples still exceeded one second. Controlled
-after-logout sweep recovery passed and both triggers are restored. Check actual
-stack/configuration before resuming. Browser surfaces are unavailable. Historical
-paragraphs below retain pre-rollout evidence and will be reconciled at completion.
-
-Read [docs/ASYNC-RUNTIME.md](docs/ASYNC-RUNTIME.md) for the authoritative current
-protocol, guarded migration, rollout sequence and verification findings. It
-supersedes the earlier mandatory snapshot-cache/rebuild proposal. The current
-source has fourteen API Lambdas plus four stream/queue/recovery Lambdas, two work
-queues, retained DLQs, failure alarms and complete composition/packaging.
-
-With AsyncPostingEnabled=true, acceptance authorizes once and atomically saves
-story, constant-size history-version/count journal and outbox. It does not query
-followers. Follow mutations atomically update edge/counters/version plus retained
-half-open membership intervals. Planning reads the accepted version in bounded,
-deterministic pages; independent chunks are persisted before publication and feed
-workers checkpoint stable-key batches. Stream dispatch and a scheduled sweep
-recover outbox publication without a browser retry or live user session. Existing
-inline journals preserve their original recovery semantics.
-
-**No runtime deployment or data migration has happened.** The template defaults
-AsyncPostingEnabled=false for initial cutover. Before enabling it, pause graph/
-registration writes during the first writer update, drain old invocations and
-backfill every retained populated author with the explicit-author migration tool.
-This prevents old edge-deleting writers from leaving incomplete history. New
-accounts after cutover are immediately ready. Do not bypass readiness or silently
-accept incomplete audiences. The wrapper checks expected STS account, selected
-stack table IDs and table account/region before any writes. No table reset/scan or
-credential copying is part of the tool.
-
-December 10 validation: **553 server tests / 31 suites**, **94 web tests / ten
-suites**, **17 offline fixture tests / three suites**, **30 real deployed tests /
-three suites** pass, including login -> actual PostStatusPresenter -> success
-notification -> exact story details. All shared/server/web builds and integration/
-script typechecking pass. Existing npm/Node compatibility and web chunk warnings
-remain. The live suite ran against the **old synchronous deployment**, not the new
-async workers. No live 10k fixture or latency result is claimed. December 9 SAM
-lint and eighteen-function build passed;
-the packager now checks the template's actual handler set instead of fourteen.
-Real HTTP/stream/queue handlers and services cover enabled acceptance and 10k
-fanout through mocked durable-state/queue boundaries. There is no real 10k fixture,
-live latency result, deployment validation or compliance-pass claim yet.
-
-Approved temporary Guard check: guardpycfn 0.1.0, official registry revision
-7f7340c26ae5d5e8874651dbffeb12e0e9f505b6, 42 scoped managed rule files on fresh
-baseline/current offline transforms. Baseline 14 pass / 6 fail / 22 skip; current
-18 pass / 10 fail / 14 skip. The runbook explains existing failures and new
-SSE-SQS/default-log-encryption, no-notification-action and required ListStreams
-exceptions. IAM Policy Autopilot 0.4.0 analyzed the runtime SDK call sites; broad
-unused KMS/replication/retention suggestions were not applied. Tools/results under
-/tmp are disposable, not project dependencies. Source packaging is regenerated.
-
-December 10 read-only AWS MCP checks verified account 697589240884, us-east-1, the
-UPDATE_COMPLETE existing stack with 52 resources, fourteen deployed functions and
-the expected API URL. Functions still have December 2 code hash
-`i/aqCI1Ag8l45DBgjbJ01qq8dvfK5uTlzf1ksswRzLU=` and no async flag. Scoped live test
-accounts/posts/relationships were created through the public API; no deployment,
-migration, policy, capacity or quota change occurred. The account's December 9 total Lambda concurrency
-is **10**, so source makes no reserved allocations; SQS mappings cap workers at
-two each and stream parallelization is one. Recheck throttling and capacity during
-live tests. Default table capacity remains one; feed test capacity must stay
-provisioned and <=100 WCUs.
-
-## Next exact task after owner-directed review/merge
-
-After this fixture/testing PR is owner-reviewed and merged, start a fresh branch
-from updated main for the **reviewed development rollout and measured verification
-PR**. Follow docs/ASYNC-RUNTIME.md: inspect the packaged change set, quiesce old
-graph writers, deploy with async disabled, drain old invocations, backfill retained
-populated audiences, verify history and enable async acceptance in that order.
-Then run `npm run fixture:setup` with the verified history-writer prerequisite per
-[docs/LOAD-FIXTURE.md](docs/LOAD-FIXTURE.md). The fixture creates accounts/edges
-through public transactions, preserving counts/version/history; its readiness
-environment variable records operator verification and cannot prove deployment.
-Keep private state to resume, use bounded run limits/pacing, and verify actual
-history/readiness/counts on AWS. Do not run the 10k seed against the old writers.
-
-Complete functional/browser checks, warm/drained sustained measurements/tuning
-and final passoff evidence.
-Measure <1-second author acknowledgement/feed pages and complete 10k delivery in
-120 seconds at <=100 feed WCUs; inspect item sizes, quota/throttling and worker/
-queue evidence, then restore bounded temporary capacity. Refresh deployed Swagger,
-sequence PDF and source packaging with actual evidence there. No self-merge or
-submission. A fourth PR remains a contingency for observed failures/review size.
-
-The `milestone-4a` tag remains at `77945e5`, main before PR #19. Preserve all
-owner commits and attribution reviews verbatim.
+Run `npm run start --workspace tweeter-web` with `VITE_API_URL=https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev` for the browser walkthrough. The source archive is `output/submission/tweeter-source.zip`, the sequence diagram is `output/pdf/post-status-sequence.pdf`, and the exported API is `docs/api/tweeter-swagger.json`. The owner handles the interactive browser walkthrough and submission.
 
 ## Establish the current working state; preserve existing work
 
