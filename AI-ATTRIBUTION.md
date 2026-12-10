@@ -418,3 +418,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Record all 10000 public-API-created follower accounts, complete graph verification, history metadata and explicit temporary observation capacity.
 - Review: TODO
+
+## 2026-12-10: tweeter-server/src/dao/aws/DynamoFeedDAO.ts, tweeter-server/test/dao/Timelines.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Fix the real sustained 100-WCU failure by treating fully throttled BatchWrite errors like unprocessed keys, with capped jittered backoff and bounded exhaustion; retain permanent failure handling.
+- Review: TODO

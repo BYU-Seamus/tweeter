@@ -69,15 +69,33 @@ describe("stored timelines", () => {
     expect(writes.map(batch => batch.length)).toEqual([25, 1, 1]);
     expect(writes[1]).toEqual([unprocessed]);
     expect(writes[2][0].PutRequest?.Item?.ownerAlias).toBe("@25");
-    expect(pause).toHaveBeenCalledWith(25);
+    expect(pause).toHaveBeenCalledWith(50);
+  });
+
+  it.each(["ProvisionedThroughputExceededException", "ThrottlingException", "RequestLimitExceeded"])
+  ("retries a fully throttled batch without waiting for SQS redelivery (%s)", async name => {
+    when(client.send(anything())).thenReject(Object.assign(new Error("throttled"), { name }))
+      .thenResolve({ $metadata: {} });
+    await feeds.deliver(["@b"], status);
+    const first = (capture(client.send).first()[0] as BatchWriteCommand).input;
+    const second = (capture(client.send).last()[0] as BatchWriteCommand).input;
+    expect(second).toEqual(first);
+    expect(pause).toHaveBeenCalledWith(50);
+  });
+
+  it("surfaces permanent storage failures without treating them as throttling", async () => {
+    when(client.send(anything())).thenReject(Object.assign(new Error("denied"), { name: "AccessDeniedException" }));
+    await expect(feeds.deliver(["@b"], status)).rejects.toThrow("Storage operation failed");
+    verify(client.send(anything())).once();
+    expect(pause).not.toHaveBeenCalled();
   });
 
   it("reports bounded retry exhaustion rather than acknowledging partial delivery", async () => {
     const pending = { PutRequest: { Item: { ownerAlias: "@b", statusKey: status.id, status } } };
     when(client.send(anything())).thenResolve({ $metadata: {}, UnprocessedItems: { feeds: [pending] } });
     await expect(feeds.deliver(["@b"], status)).rejects.toThrow("retries exhausted");
-    verify(client.send(anything())).times(6);
-    expect(pause).toHaveBeenCalledTimes(5);
+    verify(client.send(anything())).times(10);
+    expect(pause).toHaveBeenCalledTimes(9);
   });
 
   it("reuses the same delivery keys on retry without sending empty batches", async () => {
