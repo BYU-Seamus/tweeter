@@ -2,21 +2,21 @@
 
 Updated December 10, 2026 (America/Denver).
 
-## Start here: current review gate
+## Start here: active rollout PR
 
-PR #22 is merged. The owner pushed the requested history rewrite; current main
-is `8ced3f4`. The `milestone-4a` boundary, original author/committer dates and final
-source contents were preserved. Inspect current history rather than relying on
-old pre-rewrite commit IDs in historical notes.
+PR #23 is merged as `24b7ad5`. Current work is on
+`feature/async-rollout-verification`, based on that main; no review PR is open yet.
+The owner requested completing this next rollout/measurement PR. Keep commits
+small and stop for owner review after opening it; never self-merge or submit.
 
-The fixture/testing slice is on `feature/async-fixture-testing`, based on that
-main. [PR #23](https://github.com/BYU-Seamus/tweeter/pull/23) is open against
-`main` for owner review; inspect `gh pr view` for current state/reviews.
-It adds the private resumable 10k fixture command, required real presenter
-integration test and bounded async completion assertions. Commits are focused
-changes of two to six files including attribution; continue using small commits.
-**Stop for owner review after opening this PR; do not self-merge or automatically
-start another PR.** The owner handles submission/passoff.
+Read [docs/ASYNC-VERIFICATION.md](docs/ASYNC-VERIFICATION.md) first for fresh rollout
+state and evidence. The second cutover change set is executing with async disabled.
+Registration/follow/unfollow were temporarily paused at 20:50:27 UTC and must be
+restored to their prior unreserved state after safe writer cutover/migration.
+The first attempt rolled back on the shared SQS policy; the second uses one policy
+per queue. Do not assume deployment/migration/measurements completed: inspect the
+stack and that record before resuming. The historical paragraphs below retain
+pre-rollout evidence and should be reconciled when this work completes.
 
 Read [docs/ASYNC-RUNTIME.md](docs/ASYNC-RUNTIME.md) for the authoritative current
 protocol, guarded migration, rollout sequence and verification findings. It

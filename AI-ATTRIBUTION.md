@@ -368,3 +368,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Add a reproducible timed harness that sends exactly one real HTTP posting request, validates the accepted history journal, and observes every known recipient key using bounded consistent BatchGet reads. Check exact saved identity/content/profile, keep missing and unprocessed keys unconfirmed, report deadlines and conservative JSON item-size bounds, and measure real authenticated feed pages separately. Guard table account/region/provisioned capacity and full stored audience membership; keep credentials in private state only. Twenty-seven offline fixture tests and integration/script types pass, including complete synthetic 10k row coverage, partial reads, invalid rows and storage failures. Live results remain pending.
 - Review: TODO
+
+## 2026-12-10: DEVELOPMENT-HANDOFF.md, docs/ASYNC-VERIFICATION.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record verified preflight, current cutover change set, the resolved SQS policy failure and rollback, paused graph writers and prior unreserved state, bounded capacity requiring restoration, and the explicit retained-author inventory. Document the timed measurement contract and pending real evidence without claiming deployment or passoff completion. Update the handoff so interrupted work resumes from actual stack state; preserve owner reviews.
+- Review: TODO
