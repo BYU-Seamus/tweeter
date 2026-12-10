@@ -1,82 +1,75 @@
 # Tweeter development handoff — milestone 4B
 
-Updated December 7, 2026 (America/Denver).
+Updated December 8, 2026 (America/Denver).
 
 ## Start here: current review gate
 
-The first delivery/service boundary slice is implemented on
-`feature/async-status-processing` as of December 7, 2026. It is submitted as
-[PR #19](https://github.com/BYU-Seamus/tweeter/pull/19) against `main` (open,
-awaiting owner review). Implementation commit: `150cff7`. Inspect `gh pr view`
-for current status/reviews before doing further implementation. **Stop for owner review; do not
-self-merge or start the next slice automatically.** The owner handles submission.
+PR #19 merged December 8 (America/Denver) as `c122cc1`. The next slice is on
+`feature/durable-post-dispatch`, based on that merged main.
+[PR #20](https://github.com/BYU-Seamus/tweeter/pull/20) is open against `main`,
+awaiting owner review. Implementation commit: `9ae2cdd`. Inspect `gh pr view` for
+current status/reviews.
+**Stop for owner review after opening this PR. Do not self-merge or start another
+slice automatically.** The owner handles submission/passoff.
 
-Read [docs/ASYNC-STATUS-PROCESSING.md](docs/ASYNC-STATUS-PROCESSING.md) for the
-implemented boundaries, course references, failure decisions and remaining work.
-Public posting remains synchronous. All six original empty scaffolds are now
-populated; do not recreate them. `PostingDeliveryService` reloads the durable
-journal through injected StoryDAO/FeedDAO contracts; StatusService delegates with
-its existing budget/error policy. PostingWorkHandler validates/processes every
-record and returns individual failures, but has no production Lambda entry point.
+The user requested the next slice and a `milestone-4a` tag. The annotated tag is
+published at `77945e5`, the first parent of PR #19's merge and the state of main
+immediately before that PR. The Vite fix `4aafa09` entered main through PR #19;
+it and the prior handoff commits remain preserved in history after the tag.
 
-December 7 validation: all three workspace builds pass, **380 server tests /
-nineteen suites** and **84 web tests / nine suites** pass, and integration/demo
-TypeScript compilation passes. Baseline was 335 passing server tests with two
-empty scaffold suites failing. Existing npm/Node and bundle-size warnings remain.
-No AWS inspection, deployment, live tests or performance evidence in this slice.
-Source packaging is regenerated for review; generated archives remain ignored.
+Read [docs/ASYNC-STATUS-PROCESSING.md](docs/ASYNC-STATUS-PROCESSING.md), especially
+the December 8 section, for exact current boundaries, protocol and access patterns.
 
-**Next exact task, only after owner-directed review/merge:** start a fresh branch
-from the agreed updated base and design/implement durable acceptance plus
-recoverable dispatch into the first queue behind injected contracts. Specify the
-HTTP/story receipt and post-time audience protocol before changing production
-acknowledgement; test a database commit followed by queue-publication failure
-that completes without a browser retry or live user session. See the design
-note's open decisions; chunked audience/progress, the second queue, infrastructure,
-10k seeding, real presenter integration and measured performance remain undone.
+- `PostingAcceptanceService` accepts an internally authorized/prepared snapshot,
+  atomically saves story + frozen queued journal + outbox, and returns an explicit
+  accepted receipt. Queued mode is distinguished from retained synchronous rows;
+  duplicate receipts preserve canonical IDs/content and never reset delivery.
+- `DynamoStoryDAO.acceptPost` shares the existing version/count-checked transaction
+  path and adds a conditional dispatch-marker put. Synchronous `beginPost` stays
+  marker-free. `DynamoPostingOutboxDAO` queries a known internal partition with
+  bounded, scoped continuation and conditionally removes only identical markers.
+- `PostingDispatchService` publishes each reference through injected PostWorkQueue
+  before deleting its marker, retaining individual failures. `SqsPostWorkQueue`
+  is the SDK adapter; it requires confirmed publication and masks SDK details.
+- The PR #19 work handler and journal delivery service are reused in offline
+  recovery tests. New instances resume after commit/send/delete failures without
+  a browser retry or user session; duplicates retain stable feed keys/progress.
 
-The existing ancestor commits `4aafa09` (owner's Vite build-warning fix) and
-`45ae757` (self-contained handoff/attribution) are preserved in the PR ancestry
-and are separate from the new delivery implementation. Do not reset or rewrite
-them. The remaining sections retain detailed project constraints and the
-original first-slice checklist for review context, not permission to repeat it.
+These services/adapters are not selected by production composition. HTTP remains
+synchronous; public DTOs/messages and SAM still describe fourteen API Lambdas and
+no SQS resources. No queue/recovery trigger, changed IAM, deployment, live AWS
+inspection/test or performance measurement is included in this slice. Do not
+mistake offline recovery tests for a deployed automatic recovery guarantee.
+
+December 8 validation: clean `npm ci`; all three builds; **424 server tests /
+24 suites**, **84 web tests / nine suites**; integration/demo typechecking pass.
+The merged baseline had 380 passing server tests. Existing dependency/runtime and
+bundle-size warnings remain. Source packaging is regenerated for review.
+
+**Next exact task, only after owner-directed review/merge:** start a fresh topic
+branch from agreed updated main and implement bounded immutable audience chunks
+plus planner work/progress into the second queue, with legacy journal recovery.
+Preserve acceptance-time membership; querying current followers after delayed
+acceptance does not reconstruct who followed when the post was accepted. Keep
+current transactional audience capture and HTTP completion until its scalable
+replacement, both queues/workers, dispatch trigger/recovery sweep and observability
+are implemented and reviewed. Do not simply raise synchronous limits to 10k.
+Then complete infrastructure, scoped 10k seeding, real presenter integration,
+reviewed deployment and measured client/capacity evidence in later review slices.
 
 ## Establish the current working state; preserve existing work
 
-- Project repository: https://github.com/BYU-Seamus/tweeter.
-- PRs [#16](https://github.com/BYU-Seamus/tweeter/pull/16) and
-  [#17](https://github.com/BYU-Seamus/tweeter/pull/17) merged November 30 UTC;
-  [#18](https://github.com/BYU-Seamus/tweeter/pull/18) merged persistence into
-  `main` December 2 UTC. There is no outstanding 4A integration-to-main PR.
-- Current branch: **`feature/async-status-processing`**, based on `45ae757`
-  before the delivery extraction. Local `main` points at `4aafa09`; fetched
-  `origin/main` remains `77945e5` on December 7.
-  The one local ancestor commit, `4aafa09` (`fix: resolve build warnings`), is the
-  owner's existing Vite CommonJS configuration fix. Keep it; do not reset, rebase
-  it away or silently discard it. If included in the eventual PR, identify it
-  separately from new 4B work so its scope is visible to the owner.
-- PR #19 was opened December 7 for this branch. Recheck with `gh` and address
-  its reviews before opening another. Default next PR base is
-  `main`; do not resurrect `feature/persistence-integration` as the active base.
-- The six original intent-to-add files were **empty scaffolds at the start** and
-  are now implemented in this review slice:
-  `docs/ASYNC-STATUS-PROCESSING.md`,
-  `tweeter-server/src/queue/PostWorkReference.ts`,
-  `tweeter-server/src/service/PostingDeliveryService.ts`,
-  `tweeter-server/src/handler/PostingWorkHandler.ts`,
-  `tweeter-server/test/PostingDeliveryService.test.ts`, and
-  `tweeter-server/test/PostingWorkHandler.test.ts`.
-  Inspect those implementations and tests before making follow-up changes. Do not overwrite nonempty changes or commit empty stubs.
-  These uncommitted scaffolds may be absent in a fresh checkout; create the
-  first-slice files if needed rather than waiting for another handoff.
-  The empty `*.test.ts` files can make an initial Jest run fail because they have
-  no tests; record that scaffold state and implement their tests in the first
-   slice rather than treating it as a regression in the merged 4A runtime.
-- Run `git status --short --branch`, inspect applicable AGENTS.md, fetch origin,
-  and inspect actual reviews/commits. Preserve this handoff and attribution edits
-  as well as application work. Never clean/reset the checkout, force-push, rewrite
-  pushed history, push directly to main, or merge without owner authorization.
-  No subagents unless explicitly requested.
+- Repository: https://github.com/BYU-Seamus/tweeter. PRs #16–#19 are merged.
+  Before creating another PR, fetch origin, inspect actual branch/review state,
+  and address reviews on the current branch's PR. Default PR base is `main`.
+- Run `git status --short --branch` and inspect applicable AGENTS.md. Preserve
+  owner work, attribution reviews and this handoff. Never reset/clean the checkout,
+  force-push, rewrite pushed history, push directly to main or self-merge.
+- The six original empty scaffolds are implemented since PR #19. Do not recreate
+  or overwrite them. The current slice adds queued acceptance/outbox/dispatch
+  contracts and adapters; inspect actual tests before changing behavior.
+- No subagents unless explicitly requested. Temporary `/tmp` reading/test aids
+  and generated archives are disposable, not portable project dependencies.
 
 ## Required external reading: specifications and course guidance
 
@@ -247,6 +240,7 @@ merely to make a test pass:
 | --- | --- |
 | Current synchronous orchestration | `tweeter-server/src/service/StatusService.ts` |
 | Request/worker composition | `tweeter-server/src/handler/StatusHandler.ts`, `tweeter-server/src/handler/PostStatusLambda.ts`, `tweeter-server/src/handler/Services.ts` |
+| Queued acceptance/dispatch | `tweeter-server/src/service/PostingAcceptanceService.ts`, `tweeter-server/src/service/PostingDispatchService.ts`, `tweeter-server/src/dao/PostingAcceptanceDAO.ts`, `tweeter-server/src/dao/PostingOutboxDAO.ts`, `tweeter-server/src/dao/aws/DynamoPostingOutboxDAO.ts`, `tweeter-server/src/queue/aws/SqsPostWorkQueue.ts` |
 | Abstractions and journal data | `tweeter-server/src/dao/DAOFactory.ts`, `tweeter-server/src/dao/StoryDAO.ts`, `tweeter-server/src/dao/FeedDAO.ts`, `tweeter-server/src/dao/Records.ts` |
 | Concrete journal/feed/follow adapters | `tweeter-server/src/dao/aws/DynamoStoryDAO.ts`, `tweeter-server/src/dao/aws/DynamoFeedDAO.ts`, `tweeter-server/src/dao/aws/DynamoFollowDAO.ts` |
 | Concrete factory/clients | `tweeter-server/src/dao/aws/AwsDAOFactory.ts` |
