@@ -19,7 +19,9 @@ fixture is partially seeded under scope `async-20261210`; private state is in
 accounts. Temporary table/index capacity is 100 RCU/100 WCU and login/register
 memory is 2048 MiB; restore original capacity one and authentication memory 256
 after testing/drain. Cold acknowledgement at 256 MiB took 1430ms; source tuning
-to PostStatusFunction 1024 MiB is pending deployment and measurement. Check actual
+to PostStatusFunction 1024 MiB is deployed: cold loaded-feed acknowledgement 937ms,
+warm 260ms; new-connection cold samples still exceeded one second. Controlled
+after-logout sweep recovery passed and both triggers are restored. Check actual
 stack/configuration before resuming. Browser surfaces are unavailable. Historical
 paragraphs below retain pre-rollout evidence and will be reconciled at completion.
 

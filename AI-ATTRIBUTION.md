@@ -403,3 +403,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Require consecutive empty work-queue snapshots before each timed run, preserve deadline/invalid-observation failures and report queue waits separately. Match an author opening the feed before posting without invoking PostStatus as a warmup, record the actual Node runtime and validate that timed private-feed pages expose the accepted post with exact descending IDs. Thirty-one offline fixture tests and script types pass, including in-flight/delayed work, missing queue attributes and bounded drain failure. Measurements still use one unretried posting request and every expected feed row.
 - Review: TODO
+
+## 2026-12-10: docs/ASYNC-VERIFICATION.md, DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record deployed posting CPU measurements, successful controlled after-logout recovery, restored triggers and scoped IAM simulation evidence.
+- Review: TODO

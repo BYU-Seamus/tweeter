@@ -63,7 +63,7 @@ All **30 real integration tests / three suites pass against the enabled runtime*
 including the actual presenter/notification/story path, every scoped follower's
 exact feed DTOs, retries, private-feed denial, follow/unfollow semantics and CORS.
 Current offline checks: **554 server / 32 suites**, **94 web / ten suites**,
-**27 fixture / four suites** pass; all builds and script types pass. No browser
+**31 fixture / five suites** pass; all builds and script types pass. No browser
 surface is enabled (`apps:[]`, `browsers:[]`); creating an in-app browser reports
 `Browser is not available: iab`. Interactive browser checks remain owner work.
 
@@ -77,7 +77,7 @@ two-queue delivery, and was rendered and visually checked.
 
 The real fixture scope is `async-20261210`, author `@load-async-20261210-author`.
 Private mode-0600 state is `/tmp/tweeter-load-async-20261210.json`. It passed
-**2,288 confirmed members** before the current bounded batch. Terminal process
+**5,538 confirmed members** before the current bounded batch. Terminal process
 interruption at member 1,788 was reconciled from the checkpoint; no profiles,
 counts or edges were reset. Use bounded 250–500 member invocations to avoid long
 terminal lifetimes. Do not declare this fixture verified until all 10k members and
@@ -94,13 +94,37 @@ to eight member operations only with verified empty work queues/DLQs and no load
 posting; defaults stay sequential with conservative pacing/retry delays.
 
 An isolated history-mode post with one follower acknowledged in **1430ms** on a
-cold posting function at 256 MiB. This misses the acknowledgement target. The
-source now allocates **1024 MiB** to PostStatusFunction for cold SDK/session CPU;
-deployment and separate cold/warm measurements of that tuning remain pending.
-The first controlled recovery attempt was inconclusive: its feed was already
-present before manual invocation despite stream/schedule pause, consistent with
-an in-flight invocation. Both triggers were restored immediately. Repeat after
-draining the old invocation; do not count that attempt as forced-recovery proof.
+cold posting function at 256 MiB. The reviewed `posting-cold-cpu-20261210` change
+set deployed **1024 MiB** to PostStatusFunction. An immediately-after-login cold
+sample took **1019ms**; a temporary 2048 MiB diagnostic took **1120ms**, so posting
+returned to the source's 1024 MiB. These misses remain part of the evidence.
+
+At 1024 MiB, a cold post from an already-loaded feed acknowledged in **937ms**
+(Node 22.19.0, no new connection during post). Its Lambda log proves cold execution:
+**417.61ms initialization + 201.99ms duration**. A warm sample took **260ms**.
+This measures the normal loaded-feed composer context; it does not establish a
+subsecond guarantee for a fresh connection. The 10k harness records its context
+and actual runtime separately.
+
+## Controlled recovery and permission checks
+
+The first pause attempt was inconclusive because an old invocation had already
+delivered the post. For the repeated probe, both stream dispatch and scheduled
+recovery were disabled and old invocations were allowed more than 76 seconds to
+drain. An isolated one-follower author's post was accepted, its session was logged
+out and verified unauthorized at **21:40:46.138 UTC**, and a consistent read showed
+the outbox marker present and exact recipient feed row absent. Invoking the actual
+sweep function returned HTTP 200 without FunctionError. At **21:40:55.904 UTC**,
+the feed row existed and the outbox marker was retired. A fresh reader session
+verified the exact status once. Both triggers were restored and read back enabled.
+No browser retry or live author session was used for recovery.
+
+Seven IAM policy simulations produced the intended decisions: feed worker can
+batch-write feeds but cannot put users; planner can send feed work but cannot
+batch-write feeds; dispatcher can delete story outbox records but cannot receive
+post-queue messages; sweeper can query stories. Positive execution is also covered
+by the deployed flow and recovery probe. Negative decisions are simulations, not
+assumed-role mutation tests or a complete organization/resource-policy review.
 
 ## Repeatable measurements
 
@@ -136,7 +160,6 @@ Report failed targets honestly and inspect retained work before retesting.
 
 ## Still pending
 
-Finish and verify the real 10k fixture, deploy/measure the posting-memory tuning,
-repeat controlled recovery after trigger drain, run warm/sustained measurements,
+Finish and verify the real 10k fixture, run warm/sustained measurements,
 inspect worker/queue/throttle evidence and restore temporary capacity/memory.
 Interactive browser checks remain pending because no browser surface is available.
