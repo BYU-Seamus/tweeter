@@ -872,7 +872,7 @@
     },
     "/status/post": {
       "post": {
-        "description": "Post as the session owner using server time/profile and a stable requestId. Atomically freeze a complete audience and story; checkpoint idempotent feed batches. Return success only after delivery completes. Retry the same intent after 409/503 or an ambiguous response.",
+        "description": "Post as the session owner using a stable requestId. With asynchronous posting enabled, success means the story and versioned audience/outbox are durable; feeds update asynchronously. Retained inline intents keep their recovery behavior.",
         "operationId": "PostStatus",
         "consumes": [
           "application/json"
@@ -892,7 +892,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Durably accepted for asynchronous fanout when enabled; legacy synchronous mode completes delivery before success.",
             "schema": {
               "$ref": "#/definitions/PostStatusResponse"
             }
@@ -1694,8 +1694,8 @@
     }
   },
   "x-amazon-apigateway-documentation": {
-    "version": "2026-11-30-persistent-api",
-    "createdDate": "2026-11-30T20:44:43Z",
+    "version": "2026-12-10-asynchronous-api",
+    "createdDate": "2026-12-10T21:14:07Z",
     "documentationParts": [
       {
         "location": {
@@ -1874,7 +1874,7 @@
           "method": "POST"
         },
         "properties": {
-          "description": "Post as the session owner using server time/profile and a stable requestId. Atomically freeze a complete audience and story; checkpoint idempotent feed batches. Return success only after delivery completes. Retry the same intent after 409/503 or an ambiguous response."
+          "description": "Post as the session owner using a stable requestId. With asynchronous posting enabled, success means the story and versioned audience/outbox are durable; feeds update asynchronously. Retained inline intents keep their recovery behavior."
         }
       },
       {
@@ -2714,7 +2714,7 @@
           "statusCode": "200"
         },
         "properties": {
-          "description": "Success"
+          "description": "Durably accepted for asynchronous fanout when enabled; legacy synchronous mode completes delivery before success."
         }
       },
       {
@@ -3183,13 +3183,13 @@
   },
   "x-amazon-apigateway-security-policy": "TLS_1_0",
   "x-amazon-apigateway-gateway-responses": {
-    "DEFAULT_5XX": {
+    "DEFAULT_4XX": {
       "responseParameters": {
         "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
         "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type'"
       }
     },
-    "DEFAULT_4XX": {
+    "DEFAULT_5XX": {
       "responseParameters": {
         "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
         "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type'"

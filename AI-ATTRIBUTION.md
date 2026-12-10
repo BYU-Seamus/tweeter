@@ -383,3 +383,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: After live setup reached only about seventy members per minute, permit opt-in concurrency up to eight under the verified account quota of ten only after operator-confirmed queue drain and with load posting stopped. Expose bounded retry delay tuning for provisioned setup capacity while preserving sequential/five-second defaults, full-batch settlement, ownership checks and contiguous checkpoints. Full synthetic 10k setup now runs at eight-way concurrency; all twenty-seven fixture tests and script types pass. The prior live runner was stopped at its private checkpoint for safe reconciliation on resume; no account or graph data was reset.
 - Review: TODO
+
+## 2026-12-10: docs/api/README.md, docs/api/tweeter-swagger.json, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Publish API Gateway documentation snapshot 2026-12-10-asynchronous-api to dev after discovering the old stage snapshot overrode already-current source descriptions. Save the actual fourteen-route Swagger export with deployed proxy integrations and update durable acceptance, versioned follow membership, independent recovery and preserved legacy semantics. Verify all fourteen described POST operations and proxy integration types; DTO shapes are unchanged. No runtime or data changes in this documentation commit.
+- Review: TODO

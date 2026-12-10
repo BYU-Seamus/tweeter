@@ -1,20 +1,19 @@
-# Deployed persistent API
+# Deployed asynchronous API
 
-Source now supports gated asynchronous acceptance without changing request or
-response DTOs. With AsyncPostingEnabled=true, posting success means the story and
-versioned audience/outbox are durable; feed delivery follows. See the
-[rollout runbook](../ASYNC-RUNTIME.md). This feature has **not** been deployed;
-the export and synchronous descriptions below remain the prior live contract
-until the final deployment/verification PR refreshes them.
+The December 10 rollout enabled asynchronous acceptance without changing request
+or response DTOs. Posting success means the story and versioned audience/outbox
+are durable; independent workers deliver feeds through two SQS queues. See the
+[rollout evidence](../ASYNC-VERIFICATION.md) and [protocol](../ASYNC-RUNTIME.md).
 
 Base URL: `https://sehyctqwy3.execute-api.us-east-1.amazonaws.com/dev`
 
-API Gateway documentation version **2026-11-30-persistent-api** is published to
-`dev`. `tweeter-swagger.json` is the November 30 Swagger 2.0 stage export with
+API Gateway documentation version **2026-12-10-asynchronous-api** is published to
+`dev`. `tweeter-swagger.json` is the December 10 Swagger 2.0 stage export with
 `extensions=apigateway`, fourteen described POST operations, deployed Lambda
 proxy integrations and persistent response definitions. The SAM template remains
-the deployment source. See [verification](../PERSISTENCE-VERIFICATION.md) for
-actual deployment results, limits and pending owner browser checks.
+the deployment source. The source documentation parts were already current;
+publishing the new snapshot removed stale synchronous descriptions from the export.
+Actual browser verification remains unavailable in this session.
 
 All requests use POST and `Content-Type: application/json`. Except login and
 registration, include `authToken: { token: string, timestamp: number }` in the
@@ -57,19 +56,28 @@ sliding inactivity timeout. Logout revokes the stored session. TTL only cleans u
 See [accounts/sessions](../ACCOUNTS-AND-SESSIONS.md) for exact limits and recovery.
 
 Follow mutations derive the actor from the session and atomically update the edge
-and both counters. They reject self, missing, duplicate and absent relationships.
+and both counters, the author's relationship version, and a retained membership
+interval. They reject self, missing, duplicate and absent relationships.
 A failed response may follow a successful write: refresh status/counts before
 retrying. See [persistent follows](../PERSISTENT-FOLLOWS.md).
 
 Stories and feeds are stored; feeds are private to the session owner. Post authors
 and is-follower actors must match that owner. Posting chooses server time/profile/ID,
-freezes the verified audience and checkpoints batches of at most 25 recipients.
+captures its history version/count in a constant-size journal and atomically
+persists that journal, story and outbox under a readiness/version/count check.
+HTTP acceptance never enumerates followers. Planning reads retained membership
+at that version, saves immutable chunks and publishes the second queue; feed
+workers checkpoint stable-key batches of at most 25 recipients.
 A new follow gets future posts only; unfollow preserves earlier feed history.
 `requestId` is 16–100 letters/digits/underscore/hyphen. Reuse the same ID/content
-after an ambiguous failure. Success requires complete delivery. Partial stories
-and feeds may already be visible after failure; recovery requires a caller retry,
-with no worker/scheduler. Synchronous audience/time/size bounds and client intent
-storage limits are in [persistent timelines](../PERSISTENT-TIMELINES.md).
+after an ambiguous failure. Enabled-mode success means durable acceptance;
+delivery continues without a browser retry or live user session. Filtered stream
+dispatch and a scheduled outbox sweep recover publication. Existing inline intents
+retain their original recovery semantics. History mode accepts up to 10,000
+followers; populated retained accounts need verified history before acceptance.
+The client clears its pending intent only on successful acknowledgement. Historical
+synchronous bounds and client storage limits are in
+[persistent timelines](../PERSISTENT-TIMELINES.md).
 
 | Status | Meaning |
 | --- | --- |
@@ -79,7 +87,7 @@ storage limits are in [persistent timelines](../PERSISTENT-TIMELINES.md).
 | 404 | Missing account on relationship operations or posting author |
 | 409 | Duplicate alias, relationship conflict or conflicting posting intent/audience |
 | 500 | Unexpected failure, masked as `Internal server error`; account-created/sign-in-failed is actionable |
-| 503 | Posting audience updating, synchronous bounds or incomplete delivery; retry the same intent |
+| 503 | Audience needs migration, exceeds supported bounds, or legacy delivery remains pending; retry the same intent after resolving readiness/capacity |
 
 Error bodies contain `success: false` and a safe `message`. Proxy responses and
 API Gateway default errors include CORS; SAM supplies OPTIONS preflight. The
