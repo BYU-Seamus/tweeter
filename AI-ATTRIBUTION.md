@@ -468,3 +468,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Spread the 10000-recipient audience over 100 seconds using standard SQS message delays, with stable timing across retries.
 - Review: TODO
+
+## 2026-12-10: tweeter-server/src/handler/Workers.ts, tweeter-server/test/PacedFeedDAO.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Process ready chunks when peers are idle, preserving per-item pacing and bounded retries.
+- Review: TODO

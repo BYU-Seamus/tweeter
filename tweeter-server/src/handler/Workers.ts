@@ -17,7 +17,7 @@ function createWorkers() {
   return { dispatch: new PostingDispatchService(factory.outbox(), postQueue),
     planner: new HistoryPostingPlannerService(factory.asyncPosts(), factory.audienceHistory(), factory.chunks(), feedQueue,
       new PostingPlannerService(factory.plans(), factory.chunks(), feedQueue)),
-    // Five consumers share the course ceiling of 100 WCUs; lower table capacity still relies on retries.
-    feed: new FeedChunkDeliveryService(factory.chunks(), new PacedFeedDAO(factory.feeds(), 20)) };
+    // Publication sets the aggregate schedule. A worker can use available capacity when peers are idle.
+    feed: new FeedChunkDeliveryService(factory.chunks(), new PacedFeedDAO(factory.feeds(), 100)) };
 }
 export function getWorkers() { return workers ??= createWorkers(); }
