@@ -2818,7 +2818,7 @@
         "SqsManagedSseEnabled": true,
         "MessageRetentionPeriod": 1209600,
         "ReceiveMessageWaitTimeSeconds": 20,
-        "VisibilityTimeout": 180,
+        "VisibilityTimeout": 270,
         "RedrivePolicy": {
           "deadLetterTargetArn": {
             "Fn::GetAtt": [
@@ -2996,7 +2996,7 @@
       },
       "Properties": {
         "Handler": "DeliverFeedChunkLambda.handler",
-        "Timeout": 30,
+        "Timeout": 45,
         "MemorySize": 256,
         "LoggingConfig": {
           "LogGroup": {
@@ -3024,12 +3024,12 @@
                   "Arn"
                 ]
               },
-              "BatchSize": 10,
+              "BatchSize": 5,
               "FunctionResponseTypes": [
                 "ReportBatchItemFailures"
               ],
               "ScalingConfig": {
-                "MaximumConcurrency": 2
+                "MaximumConcurrency": 5
               }
             }
           }

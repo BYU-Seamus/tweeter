@@ -17,7 +17,7 @@ function createWorkers() {
   return { dispatch: new PostingDispatchService(factory.outbox(), postQueue),
     planner: new HistoryPostingPlannerService(factory.asyncPosts(), factory.audienceHistory(), factory.chunks(), feedQueue,
       new PostingPlannerService(factory.plans(), factory.chunks(), feedQueue)),
-    // Two consumers share the course ceiling of 100 WCUs; lower table capacity still relies on retries.
-    feed: new FeedChunkDeliveryService(factory.chunks(), new PacedFeedDAO(factory.feeds(), 50)) };
+    // Five consumers share the course ceiling of 100 WCUs; lower table capacity still relies on retries.
+    feed: new FeedChunkDeliveryService(factory.chunks(), new PacedFeedDAO(factory.feeds(), 20)) };
 }
 export function getWorkers() { return workers ??= createWorkers(); }

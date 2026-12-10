@@ -448,3 +448,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Use ten sequential chunk references per SQS invocation to remove measured inter-invocation polling overhead while retaining two consumers, 50-WCU per-consumer pacing, partial failures and a verified invocation-time reserve.
 - Review: TODO
+
+## 2026-12-10: tweeter-server/src/handler/Workers.ts, tweeter-server/template.json, tweeter-server/test/PacedFeedDAO.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Use five consumers paced at 20 WCUs/s each, five sequential references per invocation, and a 45-second timeout with sixfold queue visibility, keeping aggregate demand at 100 while reducing measured polling gaps and balancing work within the account concurrency quota of 10.
+- Review: TODO
