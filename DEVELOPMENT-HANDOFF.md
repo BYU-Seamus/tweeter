@@ -10,13 +10,18 @@ The owner requested completing this next rollout/measurement PR. Keep commits
 small and stop for owner review after opening it; never self-merge or submit.
 
 Read [docs/ASYNC-VERIFICATION.md](docs/ASYNC-VERIFICATION.md) first for fresh rollout
-state and evidence. The second cutover change set is executing with async disabled.
-Registration/follow/unfollow were temporarily paused at 20:50:27 UTC and must be
-restored to their prior unreserved state after safe writer cutover/migration.
-The first attempt rolled back on the shared SQS policy; the second uses one policy
-per queue. Do not assume deployment/migration/measurements completed: inspect the
-stack and that record before resuming. The historical paragraphs below retain
-pre-rollout evidence and should be reconciled when this work completes.
+state and evidence. The corrected cutover and async enablement are complete, all
+25 retained populated authors / 77 memberships were migrated with unchanged counts/
+versions, and graph writers resumed their prior unreserved state at 21:06:16 UTC.
+All thirty deployed tests pass against the enabled async runtime. The real 10k
+fixture is partially seeded under scope `async-20261210`; private state is in
+`/tmp/tweeter-load-async-20261210.json`. Continue bounded batches without resetting
+accounts. Temporary table/index capacity is 100 RCU/100 WCU and login/register
+memory is 2048 MiB; restore original capacity one and authentication memory 256
+after testing/drain. Cold acknowledgement at 256 MiB took 1430ms; source tuning
+to PostStatusFunction 1024 MiB is pending deployment and measurement. Check actual
+stack/configuration before resuming. Browser surfaces are unavailable. Historical
+paragraphs below retain pre-rollout evidence and will be reconciled at completion.
 
 Read [docs/ASYNC-RUNTIME.md](docs/ASYNC-RUNTIME.md) for the authoritative current
 protocol, guarded migration, rollout sequence and verification findings. It

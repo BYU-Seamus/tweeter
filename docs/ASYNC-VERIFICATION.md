@@ -42,6 +42,66 @@ from pending measurements; it is not a passoff or performance claim.
   authors / 77 active edges** for explicit-author migration. This scan discovers
   migration targets; application and migration recipient reads remain keyed queries.
 
+## Completed writer rollout and functional verification
+
+The corrected cutover reached **UPDATE_COMPLETE**, with **83 stack resources**
+and all **18 functions Active/Successful** on code SHA-256
+`33WHWCFYpaQyciVTy3ug78YaeGGruUdeSI5MBeLc7Vw=` (base64). All functions were
+verified with async disabled before migration. The first migration invocation hit
+the MCP's 100-call budget; conditional writes and readback safely resumed in
+explicit-author batches rather than resetting partial state.
+
+All **25 retained populated authors / 77 active memberships** were backfilled and
+read back consistently. Counts and relationship versions match the original
+inventory; every history member is unique, active and valid at the stored version.
+Graph writers returned to their prior unreserved state at **21:06:16 UTC**.
+Change set `enable-async-posting-20261210` then enabled async acceptance through
+18 function environment updates and dependent API/recovery references, with no
+stateful resource changes. The stack is **UPDATE_COMPLETE**.
+
+All **30 real integration tests / three suites pass against the enabled runtime**,
+including the actual presenter/notification/story path, every scoped follower's
+exact feed DTOs, retries, private-feed denial, follow/unfollow semantics and CORS.
+Current offline checks: **554 server / 32 suites**, **94 web / ten suites**,
+**27 fixture / four suites** pass; all builds and script types pass. No browser
+surface is enabled (`apps:[]`, `browsers:[]`); creating an in-app browser reports
+`Browser is not available: iab`. Interactive browser checks remain owner work.
+
+API Gateway documentation version **2026-12-10-asynchronous-api** is published to
+dev and the actual fourteen-route export is saved. Current documentation parts
+were already correct; the old published snapshot had overridden them in exports.
+The matching sequence source/PDF now shows durable acceptance and independent
+two-queue delivery, and was rendered and visually checked.
+
+## Fixture and tuning in progress
+
+The real fixture scope is `async-20261210`, author `@load-async-20261210-author`.
+Private mode-0600 state is `/tmp/tweeter-load-async-20261210.json`. It passed
+**2,288 confirmed members** before the current bounded batch. Terminal process
+interruption at member 1,788 was reconciled from the checkpoint; no profiles,
+counts or edges were reset. Use bounded 250–500 member invocations to avoid long
+terminal lifetimes. Do not declare this fixture verified until all 10k members and
+the complete author graph pass the final check.
+
+Users, sessions, follows and FolloweeIndex are temporarily **100 RCU/100 WCU**;
+story/feed capacity is also temporarily **100 RCU/100 WCU**. Original values were
+one for every table/index. Login and registration are temporarily **2048 MiB**,
+originally 256. Restore both memory settings and all temporary capacity after
+verification/queue drain. Existing credentials are reused without copying them.
+Live registration duration fell from about three seconds to about 430ms; setup
+also avoids intentionally failed bcrypt logins for new members. Setup permits up
+to eight member operations only with verified empty work queues/DLQs and no load
+posting; defaults stay sequential with conservative pacing/retry delays.
+
+An isolated history-mode post with one follower acknowledged in **1430ms** on a
+cold posting function at 256 MiB. This misses the acknowledgement target. The
+source now allocates **1024 MiB** to PostStatusFunction for cold SDK/session CPU;
+deployment and separate cold/warm measurements of that tuning remain pending.
+The first controlled recovery attempt was inconclusive: its feed was already
+present before manual invocation despite stream/schedule pause, consistent with
+an in-flight invocation. Both triggers were restored immediately. Repeat after
+draining the old invocation; do not count that attempt as forced-recovery proof.
+
 ## Repeatable measurements
 
 `npm run fixture:measure` uses the completed private fixture state and verified
@@ -68,8 +128,7 @@ Report failed targets honestly and inspect retained work before retesting.
 
 ## Still pending
 
-Confirm second cutover completion, migrate all 25 retained populated authors,
-verify readiness/count/version/history, enable async acceptance, restore graph
-writers, create and verify the real 10k fixture, run actual API/browser and
-warm/sustained measurements, inspect worker/queue/throttle evidence, restore
-temporary capacity, and refresh the deployed API export and sequence PDF.
+Finish and verify the real 10k fixture, deploy/measure the posting-memory tuning,
+repeat controlled recovery after trigger drain, run warm/sustained measurements,
+inspect worker/queue/throttle evidence and restore temporary capacity/memory.
+Interactive browser checks remain pending because no browser surface is available.

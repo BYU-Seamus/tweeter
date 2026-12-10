@@ -2307,7 +2307,7 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "When enabled, acknowledge a durable story, version-selected membership and outbox; retained inline journals use their existing retry path.",
+          "why": "When enabled, acknowledge a durable story, version-selected membership and outbox; retained inline journals use their existing retry path. Allocate CPU for cold SDK/session setup within the author acknowledgement budget; fanout remains outside HTTP acceptance.",
           "must": [
             "Authorize once and derive actor/profile/time on the server.",
             "No follower enumeration in the history acceptance path.",
@@ -2441,7 +2441,8 @@
             ]
           }
         ],
-        "Timeout": 30
+        "Timeout": 30,
+        "MemorySize": 1024
       }
     },
     "UsersTable": {

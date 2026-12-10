@@ -393,3 +393,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Update the editable PlantUML and matching vector PDF to show input authorization/validation, constant-size version/count/readiness acceptance, atomic story/journal/outbox commit, independent stream/sweep plus two-queue delivery, and Successfully Posted! after durable acceptance. Preserve exact retry identity and omitted legacy-path notes. Wrap labels, regenerate through the pinned compatible renderer and visually inspect the final PNG for clipping, overlap, warnings and readable zoomed labels.
 - Review: TODO
+
+## 2026-12-10: tweeter-server/template.json, docs/ASYNC-VERIFICATION.md, DEVELOPMENT-HANDOFF.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: An isolated real history-mode post acknowledged in 1430ms at 256 MiB, exceeding the one-second target. Allocate 1024 MiB to PostStatusFunction for cold SDK/session/acceptance CPU without changing its protocol or moving fanout into HTTP. SAM lint and scoped Guard remain unchanged. Update the rollout record/handoff with completed eighteen-function deployment, 25-author/77-membership migration, resumed writers, passing live async tests, current fixture checkpoint and required temporary-resource restoration. Record the inconclusive first forced-recovery attempt and unavailable browser honestly; tuned cold/warm performance is still pending.
+- Review: TODO
