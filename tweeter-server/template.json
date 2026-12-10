@@ -1,7 +1,7 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
   "Transform": "AWS::Serverless-2016-10-31",
-  "Description": "Tweeter development API with persistent accounts, sessions, relationships, stories and precomputed feeds; synchronous fanout uses durable posting intents.",
+  "Description": "Tweeter development API with persistent accounts and versioned follow-time audiences; two SQS work queues deliver precomputed feeds after durable story/outbox acceptance.",
   "Globals": {
     "Function": {
       "Runtime": "nodejs22.x",
@@ -31,6 +31,9 @@
           "FOLLOWER_INDEX": "FolloweeIndex",
           "SESSION_INACTIVITY_MINUTES": {
             "Ref": "SessionInactivityMinutes"
+          },
+          "ASYNC_POSTING_ENABLED": {
+            "Ref": "AsyncPostingEnabled"
           }
         }
       }
@@ -792,7 +795,7 @@
             },
             "/status/post": {
               "post": {
-                "description": "Post as the session owner using server time/profile and a stable requestId. Atomically freeze a complete audience and story; checkpoint idempotent feed batches. Return success only after delivery completes. Retry the same intent after 409/503 or an ambiguous response.",
+                "description": "Post as the session owner using a stable requestId. With asynchronous posting enabled, success means the story and versioned audience/outbox are durable; feeds update asynchronously. Retained inline intents keep their recovery behavior.",
                 "consumes": [
                   "application/json"
                 ],
@@ -801,7 +804,7 @@
                 ],
                 "responses": {
                   "200": {
-                    "description": "Success",
+                    "description": "Durably accepted for asynchronous fanout when enabled; legacy synchronous mode completes delivery before success.",
                     "schema": {
                       "$ref": "#/definitions/PostStatusResponse"
                     }
@@ -1898,11 +1901,11 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Follow the target as the session owner, atomically updating the edge and both counts. Reject self-follow with 400, missing users with 404, duplicates/conflicts with 409. Return the target's fresh follower and followee counts.",
+          "why": "Atomically change the directional edge, counts, author relationship version and membership interval for follow-time planning.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers.",
-            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
-            "Derive the follower from the session and change its edge plus both stored counts in one transaction."
+            "Keep all four writes in one transaction.",
+            "Retain closed history intervals.",
+            "Retry only proven version races; never repeat an uncertain mutation blindly."
           ]
         }
       },
@@ -1993,6 +1996,20 @@
                     ]
                   }
                 ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:PutItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "StoriesTable",
+                      "Arn"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -2003,11 +2020,11 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Unfollow the target as the session owner, atomically removing the edge and decrementing both counts. Reject self-unfollow with 400, missing users with 404, absent edges/conflicts with 409. Return the target's fresh counts.",
+          "why": "Atomically change the directional edge, counts, author relationship version and membership interval for follow-time planning.",
           "must": [
-            "Delegate to the server FollowService; return JSON with CORS headers.",
-            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
-            "Derive the follower from the session and change its edge plus both stored counts in one transaction."
+            "Keep all four writes in one transaction.",
+            "Retain closed history intervals.",
+            "Retry only proven version races; never repeat an uncertain mutation blindly."
           ]
         }
       },
@@ -2094,6 +2111,34 @@
                   {
                     "Fn::GetAtt": [
                       "SessionsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "StoriesTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FollowsTable",
                       "Arn"
                     ]
                   }
@@ -2262,12 +2307,12 @@
       "Type": "AWS::Serverless::Function",
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Post as the session owner using server time/profile and a stable requestId. Atomically freeze a complete audience and story; checkpoint idempotent feed batches. Return success only after delivery completes. Retry the same intent after 409/503 or an ambiguous response.",
+          "why": "When enabled, acknowledge a durable story, version-selected membership and outbox; retained inline journals use their existing retry path.",
           "must": [
-            "Delegate to the server StatusService; return JSON with CORS headers.",
-            "Authorize and refresh the stored session using server time before feature access; logout deletes without refreshing.",
-            "Preserve full status IDs across pagination; never return posting journal rows in timelines.",
-            "Freeze recipients with a transactional relationship-version/count check; only acknowledge completed fanout and retain retry identity/progress on failure."
+            "Authorize once and derive actor/profile/time on the server.",
+            "No follower enumeration in the history acceptance path.",
+            "Do not acknowledge unless the selected complete history version and outbox commit atomically.",
+            "Keep legacy permissions only for rollout and retained-intent recovery."
           ]
         }
       },
@@ -2537,20 +2582,28 @@
           }
         ],
         "ProvisionedThroughput": {
-          "ReadCapacityUnits": 1,
-          "WriteCapacityUnits": 1
+          "ReadCapacityUnits": {
+            "Ref": "TimelineReadCapacity"
+          },
+          "WriteCapacityUnits": {
+            "Ref": "StoryWriteCapacity"
+          }
         },
         "SSESpecification": {
           "SSEEnabled": true
+        },
+        "StreamSpecification": {
+          "StreamViewType": "NEW_IMAGE"
         }
       },
       "Metadata": {
         "com.aws.cloudformation.Context": {
-          "why": "Co-locate ordered public story rows and author-scoped durable posting intents without a new table.",
+          "why": "Store public stories, accepted journals, versioned membership intervals, immutable work chunks and retained outbox; enable filtered stream dispatch with independent query recovery.",
           "must": [
-            "Retain stored data on replacement/deletion.",
-            "Numeric status-key range excludes !post# intent records from public story queries.",
-            "Create story and intent with the audience version/count check atomically."
+            "Retain existing rows and encryption.",
+            "Numeric public queries exclude internal keys.",
+            "Commit accepted story/journal/outbox with the selected audience version/count.",
+            "Do not delete membership intervals needed by accepted posts."
           ]
         }
       }
@@ -2581,8 +2634,12 @@
           }
         ],
         "ProvisionedThroughput": {
-          "ReadCapacityUnits": 1,
-          "WriteCapacityUnits": 1
+          "ReadCapacityUnits": {
+            "Ref": "TimelineReadCapacity"
+          },
+          "WriteCapacityUnits": {
+            "Ref": "FeedWriteCapacity"
+          }
         },
         "SSESpecification": {
           "SSEEnabled": true
@@ -2659,6 +2716,860 @@
           ]
         }
       }
+    },
+    "PostWorkDLQ": {
+      "Type": "AWS::SQS::Queue",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Retain failed work for inspection/recovery without purging unrelated messages.",
+          "must": [
+            "SSE-SQS encryption and TLS-only access.",
+            "Do not delete or replace retained failures without review."
+          ]
+        }
+      },
+      "Properties": {
+        "SqsManagedSseEnabled": true,
+        "MessageRetentionPeriod": 1209600
+      }
+    },
+    "FeedWorkDLQ": {
+      "Type": "AWS::SQS::Queue",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Retain failed work for inspection/recovery without purging unrelated messages.",
+          "must": [
+            "SSE-SQS encryption and TLS-only access.",
+            "Do not delete or replace retained failures without review."
+          ]
+        }
+      },
+      "Properties": {
+        "SqsManagedSseEnabled": true,
+        "MessageRetentionPeriod": 1209600
+      }
+    },
+    "OutboxStreamDLQ": {
+      "Type": "AWS::SQS::Queue",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Retain failed work for inspection/recovery without purging unrelated messages.",
+          "must": [
+            "SSE-SQS encryption and TLS-only access.",
+            "Do not delete or replace retained failures without review."
+          ]
+        }
+      },
+      "Properties": {
+        "SqsManagedSseEnabled": true,
+        "MessageRetentionPeriod": 1209600
+      }
+    },
+    "PostWorkQueue": {
+      "Type": "AWS::SQS::Queue",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Standard work queue with idempotent consumers, bounded concurrency and retained failed work.",
+          "must": [
+            "Visibility at least six times consumer timeout.",
+            "Partial batch failure reporting and no credentials in payloads."
+          ]
+        }
+      },
+      "Properties": {
+        "SqsManagedSseEnabled": true,
+        "MessageRetentionPeriod": 1209600,
+        "ReceiveMessageWaitTimeSeconds": 20,
+        "VisibilityTimeout": 360,
+        "RedrivePolicy": {
+          "deadLetterTargetArn": {
+            "Fn::GetAtt": [
+              "PostWorkDLQ",
+              "Arn"
+            ]
+          },
+          "maxReceiveCount": 10
+        }
+      }
+    },
+    "FeedWorkQueue": {
+      "Type": "AWS::SQS::Queue",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Standard work queue with idempotent consumers, bounded concurrency and retained failed work.",
+          "must": [
+            "Visibility at least six times consumer timeout.",
+            "Partial batch failure reporting and no credentials in payloads."
+          ]
+        }
+      },
+      "Properties": {
+        "SqsManagedSseEnabled": true,
+        "MessageRetentionPeriod": 1209600,
+        "ReceiveMessageWaitTimeSeconds": 20,
+        "VisibilityTimeout": 180,
+        "RedrivePolicy": {
+          "deadLetterTargetArn": {
+            "Fn::GetAtt": [
+              "FeedWorkDLQ",
+              "Arn"
+            ]
+          },
+          "maxReceiveCount": 10
+        }
+      }
+    },
+    "WorkQueueTlsPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Deny insecure requests to all work and failed-work queues.",
+          "must": [
+            "Denial only; grants remain scoped to worker roles."
+          ]
+        }
+      },
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "PostWorkQueue"
+          },
+          {
+            "Ref": "FeedWorkQueue"
+          },
+          {
+            "Ref": "PostWorkDLQ"
+          },
+          {
+            "Ref": "FeedWorkDLQ"
+          },
+          {
+            "Ref": "OutboxStreamDLQ"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "PostWorkQueue",
+                    "Arn"
+                  ]
+                },
+                {
+                  "Fn::GetAtt": [
+                    "FeedWorkQueue",
+                    "Arn"
+                  ]
+                },
+                {
+                  "Fn::GetAtt": [
+                    "PostWorkDLQ",
+                    "Arn"
+                  ]
+                },
+                {
+                  "Fn::GetAtt": [
+                    "FeedWorkDLQ",
+                    "Arn"
+                  ]
+                },
+                {
+                  "Fn::GetAtt": [
+                    "OutboxStreamDLQ",
+                    "Arn"
+                  ]
+                }
+              ],
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "PlanPostingFunctionLog": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "RetentionInDays": 14
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Retain bounded worker logs for retry and failed-work diagnosis.",
+          "must": [
+            "No credentials or message bodies in application logs."
+          ]
+        }
+      }
+    },
+    "PlanPostingFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Page immutable membership at the accepted version, prepare bounded chunks, publish and checkpoint only confirmed second-stage work.",
+          "must": [
+            "Use injected warm clients and reference-only messages.",
+            "Leave failed work retryable/observable.",
+            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS mappings cap consumers at two each."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "PlanPostingLambda.handler",
+        "Timeout": 60,
+        "MemorySize": 256,
+        "LoggingConfig": {
+          "LogGroup": {
+            "Ref": "PlanPostingFunctionLog"
+          },
+          "LogFormat": "JSON"
+        },
+        "Environment": {
+          "Variables": {
+            "POST_WORK_QUEUE_URL": {
+              "Ref": "PostWorkQueue"
+            },
+            "FEED_WORK_QUEUE_URL": {
+              "Ref": "FeedWorkQueue"
+            }
+          }
+        },
+        "Events": {
+          "Queue": {
+            "Type": "SQS",
+            "Properties": {
+              "Queue": {
+                "Fn::GetAtt": [
+                  "PostWorkQueue",
+                  "Arn"
+                ]
+              },
+              "BatchSize": 1,
+              "FunctionResponseTypes": [
+                "ReportBatchItemFailures"
+              ],
+              "ScalingConfig": {
+                "MaximumConcurrency": 2
+              }
+            }
+          }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem",
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "StoriesTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:Query"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "StoriesTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "sqs:SendMessage"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FeedWorkQueue",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "sqs:ReceiveMessage",
+                  "sqs:DeleteMessage",
+                  "sqs:GetQueueAttributes"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "PostWorkQueue",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "DeliverFeedChunkFunctionLog": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "RetentionInDays": 14
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Retain bounded worker logs for retry and failed-work diagnosis.",
+          "must": [
+            "No credentials or message bodies in application logs."
+          ]
+        }
+      }
+    },
+    "DeliverFeedChunkFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Write stable-key feed batches and checkpoint each chunk independently.",
+          "must": [
+            "Use injected warm clients and reference-only messages.",
+            "Leave failed work retryable/observable.",
+            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS mappings cap consumers at two each."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "DeliverFeedChunkLambda.handler",
+        "Timeout": 30,
+        "MemorySize": 256,
+        "LoggingConfig": {
+          "LogGroup": {
+            "Ref": "DeliverFeedChunkFunctionLog"
+          },
+          "LogFormat": "JSON"
+        },
+        "Environment": {
+          "Variables": {
+            "POST_WORK_QUEUE_URL": {
+              "Ref": "PostWorkQueue"
+            },
+            "FEED_WORK_QUEUE_URL": {
+              "Ref": "FeedWorkQueue"
+            }
+          }
+        },
+        "Events": {
+          "Queue": {
+            "Type": "SQS",
+            "Properties": {
+              "Queue": {
+                "Fn::GetAtt": [
+                  "FeedWorkQueue",
+                  "Arn"
+                ]
+              },
+              "BatchSize": 1,
+              "FunctionResponseTypes": [
+                "ReportBatchItemFailures"
+              ],
+              "ScalingConfig": {
+                "MaximumConcurrency": 2
+              }
+            }
+          }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetItem",
+                  "dynamodb:UpdateItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "StoriesTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:BatchWriteItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FeedsTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "sqs:ReceiveMessage",
+                  "sqs:DeleteMessage",
+                  "sqs:GetQueueAttributes"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "FeedWorkQueue",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "DispatchOutboxFunctionLog": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "RetentionInDays": 14
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Retain bounded worker logs for retry and failed-work diagnosis.",
+          "must": [
+            "No credentials or message bodies in application logs."
+          ]
+        }
+      }
+    },
+    "DispatchOutboxFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Promptly dispatch outbox inserts; retained markers and the independent sweep recover failures beyond stream retention.",
+          "must": [
+            "Use injected warm clients and reference-only messages.",
+            "Leave failed work retryable/observable.",
+            "ListStreams has no resource-level ARN support; its read-only Resource * allow is restricted to this region. Stream data reads use the exact stream ARN.",
+            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS mappings cap consumers at two each."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "DispatchOutboxLambda.handler",
+        "Timeout": 30,
+        "MemorySize": 256,
+        "LoggingConfig": {
+          "LogGroup": {
+            "Ref": "DispatchOutboxFunctionLog"
+          },
+          "LogFormat": "JSON"
+        },
+        "Environment": {
+          "Variables": {
+            "POST_WORK_QUEUE_URL": {
+              "Ref": "PostWorkQueue"
+            },
+            "FEED_WORK_QUEUE_URL": {
+              "Ref": "FeedWorkQueue"
+            }
+          }
+        },
+        "Events": {
+          "Outbox": {
+            "Type": "DynamoDB",
+            "Properties": {
+              "Stream": {
+                "Fn::GetAtt": [
+                  "StoriesTable",
+                  "StreamArn"
+                ]
+              },
+              "StartingPosition": "TRIM_HORIZON",
+              "BatchSize": 10,
+              "MaximumRetryAttempts": 3,
+              "MaximumRecordAgeInSeconds": 300,
+              "BisectBatchOnFunctionError": true,
+              "FunctionResponseTypes": [
+                "ReportBatchItemFailures"
+              ],
+              "DestinationConfig": {
+                "OnFailure": {
+                  "Type": "SQS",
+                  "Destination": {
+                    "Fn::GetAtt": [
+                      "OutboxStreamDLQ",
+                      "Arn"
+                    ]
+                  }
+                }
+              },
+              "FilterCriteria": {
+                "Filters": [
+                  {
+                    "Pattern": "{\"eventName\":[\"INSERT\"],\"dynamodb\":{\"NewImage\":{\"ownerAlias\":{\"S\":[\"!posting-outbox\"]}}}}"
+                  }
+                ]
+              },
+              "ParallelizationFactor": 1
+            }
+          }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:DeleteItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "StoriesTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "sqs:SendMessage"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "PostWorkQueue",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:GetRecords",
+                  "dynamodb:GetShardIterator",
+                  "dynamodb:DescribeStream"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "StoriesTable",
+                      "StreamArn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:ListStreams"
+                ],
+                "Resource": "*",
+                "Condition": {
+                  "StringEquals": {
+                    "aws:RequestedRegion": {
+                      "Ref": "AWS::Region"
+                    }
+                  }
+                }
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "sqs:SendMessage"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "OutboxStreamDLQ",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "SweepOutboxFunctionLog": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "RetentionInDays": 14
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Retain bounded worker logs for retry and failed-work diagnosis.",
+          "must": [
+            "No credentials or message bodies in application logs."
+          ]
+        }
+      }
+    },
+    "SweepOutboxFunction": {
+      "Type": "AWS::Serverless::Function",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Recover durable pending publication independently of HTTP, browser/session state or DynamoDB stream retention.",
+          "must": [
+            "Use injected warm clients and reference-only messages.",
+            "Leave failed work retryable/observable.",
+            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS mappings cap consumers at two each."
+          ]
+        }
+      },
+      "Properties": {
+        "Handler": "SweepOutboxLambda.handler",
+        "Timeout": 60,
+        "MemorySize": 256,
+        "LoggingConfig": {
+          "LogGroup": {
+            "Ref": "SweepOutboxFunctionLog"
+          },
+          "LogFormat": "JSON"
+        },
+        "Environment": {
+          "Variables": {
+            "POST_WORK_QUEUE_URL": {
+              "Ref": "PostWorkQueue"
+            },
+            "FEED_WORK_QUEUE_URL": {
+              "Ref": "FeedWorkQueue"
+            }
+          }
+        },
+        "Events": {
+          "Recovery": {
+            "Type": "Schedule",
+            "Properties": {
+              "Schedule": "rate(1 minute)",
+              "Enabled": true
+            }
+          }
+        },
+        "Policies": [
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:DeleteItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "StoriesTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "sqs:SendMessage"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "PostWorkQueue",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:Query"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "StoriesTable",
+                      "Arn"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "PostWorkDLQAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Expose retained failed work in CloudWatch without configuring an unsolicited notification recipient.",
+          "must": [
+            "Inspect failures and redrive only their owned work."
+          ]
+        }
+      },
+      "Properties": {
+        "AlarmDescription": "Retained asynchronous work requires inspection/recovery.",
+        "Namespace": "AWS/SQS",
+        "MetricName": "ApproximateNumberOfMessagesVisible",
+        "Dimensions": [
+          {
+            "Name": "QueueName",
+            "Value": {
+              "Fn::GetAtt": [
+                "PostWorkDLQ",
+                "QueueName"
+              ]
+            }
+          }
+        ],
+        "Statistic": "Maximum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching"
+      }
+    },
+    "FeedWorkDLQAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Expose retained failed work in CloudWatch without configuring an unsolicited notification recipient.",
+          "must": [
+            "Inspect failures and redrive only their owned work."
+          ]
+        }
+      },
+      "Properties": {
+        "AlarmDescription": "Retained asynchronous work requires inspection/recovery.",
+        "Namespace": "AWS/SQS",
+        "MetricName": "ApproximateNumberOfMessagesVisible",
+        "Dimensions": [
+          {
+            "Name": "QueueName",
+            "Value": {
+              "Fn::GetAtt": [
+                "FeedWorkDLQ",
+                "QueueName"
+              ]
+            }
+          }
+        ],
+        "Statistic": "Maximum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching"
+      }
+    },
+    "OutboxStreamDLQAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Expose retained failed work in CloudWatch without configuring an unsolicited notification recipient.",
+          "must": [
+            "Inspect failures and redrive only their owned work."
+          ]
+        }
+      },
+      "Properties": {
+        "AlarmDescription": "Retained asynchronous work requires inspection/recovery.",
+        "Namespace": "AWS/SQS",
+        "MetricName": "ApproximateNumberOfMessagesVisible",
+        "Dimensions": [
+          {
+            "Name": "QueueName",
+            "Value": {
+              "Fn::GetAtt": [
+                "OutboxStreamDLQ",
+                "QueueName"
+              ]
+            }
+          }
+        ],
+        "Statistic": "Maximum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching"
+      }
+    },
+    "OutboxRecoveryErrors": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmDescription": "Outbox recovery reported retained failures.",
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "SweepOutboxFunction"
+            }
+          }
+        ],
+        "Statistic": "Sum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching"
+      },
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Make independent publication recovery failures visible.",
+          "must": [
+            "Do not treat absence of Lambda exceptions as proof that queues are drained."
+          ]
+        }
+      }
     }
   },
   "Outputs": {
@@ -2667,6 +3578,18 @@
       "Value": {
         "Fn::Sub": "https://${TweeterApi}.execute-api.${AWS::Region}.amazonaws.com/dev"
       }
+    },
+    "PostWorkQueueUrl": {
+      "Value": {
+        "Ref": "PostWorkQueue"
+      },
+      "Description": "Internal work queue; never expose AWS credentials to the client."
+    },
+    "FeedWorkQueueUrl": {
+      "Value": {
+        "Ref": "FeedWorkQueue"
+      },
+      "Description": "Internal work queue; never expose AWS credentials to the client."
     }
   },
   "Metadata": {
@@ -2681,6 +3604,36 @@
       "MinValue": 1,
       "MaxValue": 1440,
       "Description": "Server-enforced inactivity expiry; DynamoDB TTL is cleanup only."
+    },
+    "AsyncPostingEnabled": {
+      "Type": "String",
+      "Default": "false",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Description": "Deploy false first, drain old relationship writers and migrate retained audiences, then enable fast queued acceptance."
+    },
+    "FeedWriteCapacity": {
+      "Type": "Number",
+      "Default": 1,
+      "MinValue": 1,
+      "MaxValue": 100,
+      "Description": "Provisioned capacity; increase only for bounded measured tests and restore afterwards."
+    },
+    "TimelineReadCapacity": {
+      "Type": "Number",
+      "Default": 1,
+      "MinValue": 1,
+      "MaxValue": 100,
+      "Description": "Provisioned capacity; increase only for bounded measured tests and restore afterwards."
+    },
+    "StoryWriteCapacity": {
+      "Type": "Number",
+      "Default": 1,
+      "MinValue": 1,
+      "MaxValue": 200,
+      "Description": "Provisioned capacity; increase only for bounded measured tests and restore afterwards."
     }
   }
 }
