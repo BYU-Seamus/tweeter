@@ -4,19 +4,21 @@ import { AuthToken, Dto, Status } from "tweeter-shared";
 import { DAOFactory } from "../dao/DAOFactory";
 import { StoredStatus } from "../dao/Records";
 import { ConflictError, StorageError } from "../dao/Errors";
-import { REQUEST_ID_PATTERN, STATUS_ID_PATTERN } from "../dao/StatusIdentity";
+import { STATUS_ID_PATTERN } from "../dao/StatusIdentity";
 import { AuthorizationService, Clock } from "./AuthorizationService";
 import { ForbiddenError, ServiceError } from "./ServiceError";
 import { PostingDeliveryService } from "./PostingDeliveryService";
 import { PostWorkReference } from "../queue/PostWorkReference";
 
-export const MAX_POST_BYTES = 10_000;
+import { PostingOperation } from "./AsyncPostService";
+import { validatePostingInput } from "./PostingInput";
+export { MAX_POST_BYTES } from "./PostingInput";
 export const MAX_SYNCHRONOUS_FOLLOWERS = 1000;
 
 export class StatusService {
   constructor(private readonly factory: DAOFactory, private readonly authorization: AuthorizationService,
     private readonly clock: Clock = Date.now, private readonly uniqueId: () => string = randomUUID,
-    private readonly budgetMs = 20_000) {}
+    private readonly budgetMs = 20_000, private readonly posting?: PostingOperation) {}
 
   public async loadMoreFeedItems(authToken: AuthToken, userAlias: string, pageSize: number,
     lastItem: Status | null): Promise<[Status[], boolean]> {
@@ -38,14 +40,13 @@ export class StatusService {
   }
 
   public async postStatus(authToken: AuthToken, newStatus: Status, requestId: string): Promise<void> {
+    if (this.posting) return this.posting.postStatus(authToken, newStatus, requestId);
     const started = this.clock();
     const actor = await this.authorization.authorize(authToken);
-    if (newStatus.user.alias !== actor) throw new ForbiddenError();
-    if (!REQUEST_ID_PATTERN.test(requestId) || !newStatus.post.trim() || Buffer.byteLength(newStatus.post, "utf8") > MAX_POST_BYTES) {
-      throw new ServiceError(400, "A valid posting request ID and a nonblank post up to 10000 UTF-8 bytes are required.");
-    }
+    validatePostingInput(actor, newStatus, requestId);
     const stories = this.factory.stories();
     let posting = await stories.getPost(actor, requestId);
+    if ((posting as { deliveryMode?: string } | null)?.deliveryMode === "history") throw new ServiceError(503, "This accepted post requires asynchronous posting to be enabled.");
     if (!posting) {
       const author = await this.factory.users().get(actor);
       if (!author) throw new ServiceError(404, "User not found.");

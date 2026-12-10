@@ -15,15 +15,20 @@ export interface PostingDispatchResult {
 export class PostingDispatchService {
   constructor(private readonly outbox: PostingOutboxDAO, private readonly queue: PostWorkQueue) {}
 
-  async dispatch(page: PageRequest): Promise<PostingDispatchResult> {
+  async publish(reference: PostWorkReference): Promise<void> {
+    await this.queue.send(reference);
+    await this.outbox.remove(reference);
+  }
+
+  async dispatch(page: PageRequest, beforePublish: () => void = () => {}): Promise<PostingDispatchResult> {
     const pending = await this.outbox.pending(page);
     if (!pending.items.length && pending.cursor !== null) throw new StorageError("Empty nonterminal outbox page");
     const failures: PostingDispatchResult["failures"] = [];
     let dispatched = 0;
     for (const reference of pending.items) {
       try {
-        await this.queue.send(reference);
-        await this.outbox.remove(reference);
+        beforePublish();
+        await this.publish(reference);
         dispatched++;
       } catch (error) { failures.push({ reference, error }); }
     }
