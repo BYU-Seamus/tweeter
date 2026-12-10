@@ -373,3 +373,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Record verified preflight, current cutover change set, the resolved SQS policy failure and rollback, paused graph writers and prior unreserved state, bounded capacity requiring restoration, and the explicit retained-author inventory. Document the timed measurement contract and pending real evidence without claiming deployment or passoff completion. Update the handoff so interrupted work resumes from actual stack state; preserve owner reviews.
 - Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/load-fixture/SeedFixture.ts, tweeter-web/test/fixture/SeedFixture.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Use direct registration for new owned fixture members after live CloudWatch data showed roughly three seconds each for the previous login and registration calls at 256 MiB. Reconcile uncertain registration outcomes with login on retry and require credential ownership on alias conflicts; preserve foreign accounts, private state and interrupted checkpoints. Twenty-seven fixture tests and integration/script types pass. Temporary authentication memory was raised separately for live setup and must return to 256 MiB after verification.
+- Review: TODO

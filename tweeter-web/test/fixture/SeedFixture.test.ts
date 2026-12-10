@@ -13,8 +13,10 @@ class RetainedApi implements FixtureApi {
   lostRegistration = false;
   lostFollow = false;
   duplicatePage = false;
+  unknownLogins = 0;
   async login(request: LoginRequest): Promise<[User, AuthToken]> {
     const value = this.users.get(request.alias);
+    if (!value) this.unknownLogins++;
     if (!value || value.password !== request.password) throw { statusCode: 401 };
     const token = new AuthToken(`session-${this.tokens.size}-${request.alias}`, 0);
     this.tokens.set(token.token, request.alias);
@@ -67,6 +69,7 @@ it("seeds and verifies all 10000 followers, then reruns without changing account
   expect(api.users.size).toBe(10_001);
   expect(api.followers.size).toBe(10_000);
   expect(api.tokens.size).toBe(0);
+  expect(api.unknownLogins).toBe(1); // Only the initial author lookup; new members register directly.
   const again = await seedFixture(api, first.state, save, options);
   expect(again.complete).toBe(true);
   expect(api.registerWrites).toBe(10_001);

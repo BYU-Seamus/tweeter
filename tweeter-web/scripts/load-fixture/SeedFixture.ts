@@ -49,15 +49,29 @@ export async function seedFixture(api: FixtureApi, state: FixtureState,
   }
   async function account(member: number | "author"): Promise<Account> {
     const alias = fixtureAlias(state, member);
+    let createFirst = member !== "author";
     return retry(async () => {
+      if (!createFirst) {
+        try {
+          const [user, token] = await request(() => api.login({ alias, password: state.password }));
+          return { user, token };
+        } catch (error) { if (statusCode(error) !== 401) throw error; }
+      }
+      // New members need no intentionally failed bcrypt login. After an uncertain write,
+      // the next attempt logs in first; a collision must still prove credential ownership.
+      createFirst = false;
       try {
-        const [user, token] = await request(() => api.login({ alias, password: state.password }));
+        const [user, token] = await request(() => api.register({ alias, password: state.password,
+          firstName: "Load", lastName: member === "author" ? "Author" : `Member ${member}`,
+          imageStringBase64: png, imageFileExtension: "png" }));
         return { user, token };
-      } catch (error) { if (statusCode(error) !== 401) throw error; }
-      const [user, token] = await request(() => api.register({ alias, password: state.password,
-        firstName: "Load", lastName: member === "author" ? "Author" : `Member ${member}`,
-        imageStringBase64: png, imageFileExtension: "png" }));
-      return { user, token };
+      } catch (error) {
+        if (statusCode(error) !== 409) throw error;
+        try {
+          const [user, token] = await request(() => api.login({ alias, password: state.password }));
+          return { user, token };
+        } catch (loginError) { if (statusCode(loginError) === 401) throw error; throw loginError; }
+      }
     });
   }
   async function logout(value: Account) {
