@@ -73,25 +73,28 @@ were already correct; the old published snapshot had overridden them in exports.
 The matching sequence source/PDF now shows durable acceptance and independent
 two-queue delivery, and was rendered and visually checked.
 
-## Fixture and tuning in progress
+## Verified real fixture and posting CPU
 
 The real fixture scope is `async-20261210`, author `@load-async-20261210-author`.
-Private mode-0600 state is `/tmp/tweeter-load-async-20261210.json`. It passed
-**5,538 confirmed members** before the current bounded batch. Terminal process
-interruption at member 1,788 was reconciled from the checkpoint; no profiles,
-counts or edges were reset. Use bounded 250–500 member invocations to avoid long
-terminal lifetimes. Do not declare this fixture verified until all 10k members and
-the complete author graph pass the final check.
+At **22:31:29.982 UTC**, all **10,000 member accounts** were created through the
+public registration/follow APIs and every ordered follower page matched the full
+expected set, with no duplicates, missing or foreign aliases. Author metadata was
+read consistently: follower count **10,000**, followee count **0**, relationship
+version **10,000**, history ready **true**. The measurement preflight separately
+checks every active history membership before posting.
+
+Private mode-0600 state remains `/tmp/tweeter-load-async-20261210.json`; no passwords
+or tokens are in the repository. Bounded 500-member invocations resumed checkpoints
+without resetting profiles, edges or counts. One earlier terminal interruption was
+reconciled safely. Setup permits at most eight member operations only with verified
+empty work queues/DLQs and no concurrent load posting; defaults remain sequential.
 
 Users, sessions, follows and FolloweeIndex are temporarily **100 RCU/100 WCU**;
-story/feed capacity is also temporarily **100 RCU/100 WCU**. Original values were
-one for every table/index. Login and registration are temporarily **2048 MiB**,
-originally 256. Restore both memory settings and all temporary capacity after
-verification/queue drain. Existing credentials are reused without copying them.
-Live registration duration fell from about three seconds to about 430ms; setup
-also avoids intentionally failed bcrypt logins for new members. Setup permits up
-to eight member operations only with verified empty work queues/DLQs and no load
-posting; defaults stay sequential with conservative pacing/retry delays.
+stories are **100 RCU/100 WCU** and feeds **1000 RCU/100 WCU**. The feed read increase
+is solely for the all-recipient observer; feed writes remain capped at 100. Original
+values were one for every table/index. Login and registration are temporarily
+**2048 MiB**, originally 256. Restore authentication memory and temporary capacity
+after verification/queue drain. Existing credentials are reused without copying.
 
 An isolated history-mode post with one follower acknowledged in **1430ms** on a
 cold posting function at 256 MiB. The reviewed `posting-cold-cpu-20261210` change
@@ -160,6 +163,6 @@ Report failed targets honestly and inspect retained work before retesting.
 
 ## Still pending
 
-Finish and verify the real 10k fixture, run warm/sustained measurements,
+Run warm/sustained measurements,
 inspect worker/queue/throttle evidence and restore temporary capacity/memory.
 Interactive browser checks remain pending because no browser surface is available.

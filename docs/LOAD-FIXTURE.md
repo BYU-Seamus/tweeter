@@ -110,3 +110,12 @@ complete deterministic recipient set from this scope; a global table-count delta
 or one sampled feed cannot establish all-recipient delivery. Warm/drain/repeat
 with bounded provisioned capacity per the [performance guidance](https://github.com/BYU-CS-340/softwaredesign/blob/main/tweeter/milestone-4b/performance-test.md).
 No live 10k fixture, deployment or performance result is claimed by this source PR.
+
+## Development fixture verified December 10
+
+Scope `async-20261210` completed at 22:31:29.982 UTC: 10,000 real follower
+accounts plus the author, every follower page equal to the expected ordered set,
+author counts 10,000 followers / zero followees, relationship version 10,000 and
+history readiness true. See [ASYNC-VERIFICATION.md](ASYNC-VERIFICATION.md) for
+measurement conditions and results. The resumable credentials remain private in
+`/tmp/tweeter-load-async-20261210.json`; preserve this state to reuse the fixture.

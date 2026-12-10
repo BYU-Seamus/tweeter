@@ -413,3 +413,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Update the runtime guide to point to the deployed December 10 rollout and distinguish historical preflight observations from current state.
 - Review: TODO
+
+## 2026-12-10: docs/ASYNC-VERIFICATION.md, docs/LOAD-FIXTURE.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Record all 10000 public-API-created follower accounts, complete graph verification, history metadata and explicit temporary observation capacity.
+- Review: TODO
