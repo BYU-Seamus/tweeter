@@ -423,3 +423,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Fix the real sustained 100-WCU failure by treating fully throttled BatchWrite errors like unprocessed keys, with capped jittered backoff and bounded exhaustion; retain permanent failure handling.
 - Review: TODO
+
+## 2026-12-10: docs/ASYNC-VERIFICATION.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Document the failed fifth 10k run, six partial SQS retries, later exact recovery and the tested correction without treating eventual delivery as a latency pass.
+- Review: TODO

@@ -62,7 +62,7 @@ stateful resource changes. The stack is **UPDATE_COMPLETE**.
 All **30 real integration tests / three suites pass against the enabled runtime**,
 including the actual presenter/notification/story path, every scoped follower's
 exact feed DTOs, retries, private-feed denial, follow/unfollow semantics and CORS.
-Current offline checks: **554 server / 32 suites**, **94 web / ten suites**,
+Current offline checks: **558 server / 32 suites**, **94 web / ten suites**,
 **31 fixture / five suites** pass; all builds and script types pass. No browser
 surface is enabled (`apps:[]`, `browsers:[]`); creating an in-app browser reports
 `Browser is not available: iab`. Interactive browser checks remain owner work.
@@ -161,8 +161,34 @@ burst credit from sustained provisioned throughput. A completed plan, an empty
 queue snapshot or one sampled feed cannot substitute for all-recipient evidence.
 Report failed targets honestly and inspect retained work before retesting.
 
+## Observed sustained-load failure and correction
+
+The first four 10k posts passed while the table could use accumulated burst credit:
+acknowledgements 950/261/210/125ms, all-row observation 24.0/17.5/18.5/13.8s.
+The fifth request, `25f0a9ad-a848-446f-ae8c-31c1f922153c`, acknowledged in 131ms but
+only **9,425 / 10,000** rows were observed at **180.004s**. This is a failed target.
+CloudWatch showed feed-write throttling and six partial queue-record failures;
+those records waited for the 180-second visibility timeout. A later exact-key
+observation at **22:41:11.174 UTC** verified all 10,000 rows, proving eventual
+recovery, not timely delivery.
+
+`DynamoFeedDAO` previously retried returned UnprocessedItems but immediately
+propagated a fully throttled SDK exception after the SDK's retries. It now retains
+those same pending keys for bounded local retries for the three documented throttle
+exception names, with capped jittered exponential backoff. Ten attempts remain a
+hard limit; permanent errors still fail immediately and partial progress is never
+acknowledged as complete. Regression tests cover each throttle name, stable keys,
+unprocessed-only retries, permanent errors and bounded exhaustion. All **558 server
+tests / 32 suites** and the server build pass.
+
+The corrected bundle SHA-256 is
+`800fcef3ea601e76e0771c3b39a30f18d7f94470988ef2176dafd5dee3cfa9e0`.
+Reviewed change set `feed-throttle-retry-20261210` updates eighteen function bundles
+and dependent API/recovery references; no table, bucket or queue changes/replacements.
+Corrected sustained measurements remain pending until deployment completes.
+
 ## Still pending
 
-Run warm/sustained measurements,
-inspect worker/queue/throttle evidence and restore temporary capacity/memory.
-Interactive browser checks remain pending because no browser surface is available.
+Run corrected warm/sustained measurements, inspect worker/queue/throttle evidence
+and restore temporary capacity/memory. Interactive browser checks remain pending
+because no browser surface is available.
