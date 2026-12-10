@@ -333,3 +333,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Save generated scoped credentials before any remote fixture mutation and atomically checkpoint progress in private owner-only files. Reject API/scope/count reuse, corrupt state, public permissions and symlinks. Add a dedicated offline Node test command without changing browser test assumptions. Ten fixture state tests and integration TypeScript compilation pass; no remote seed has run.
 - Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/load-fixture/SeedFixture.ts, tweeter-web/test/fixture/SeedFixture.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Implement paced sequential owned-account setup with configurable per-run limits, checkpoint resumption, bounded transient retries, strong-edge reconciliation after uncertain writes and cleanup of setup sessions. Let deployed application transactions maintain hashed accounts, stored counts, relationship versions and history; never directly seed AWS-shaped rows or overwrite collisions. Verify every expected follower through complete duplicate-free pages and exact author/member counts. Fifteen offline fixture tests include a full synthetic 10000-follower run and rerun, lost acknowledgements, interrupted checkpoints, collisions and corrupt pagination; integration types pass. No live seed or performance result.
+- Review: TODO
