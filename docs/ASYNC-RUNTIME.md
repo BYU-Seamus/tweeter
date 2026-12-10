@@ -1,9 +1,12 @@
 # Asynchronous runtime and rollout
 
-Source implemented December 9, 2026, after PR #21 merged as `a559951`.
-This is the first remaining passoff-focused PR: a complete runtime path and its
-infrastructure. It has **not been deployed**. The template defaults
-`AsyncPostingEnabled=false` for the controlled history cutover below.
+Source implemented December 9, 2026, after PR #21 merged as `a559951`; deployed
+and enabled December 10 after PR #23 merged. The existing development stack now
+runs all eighteen functions and both queues. All 25 retained populated authors /
+77 memberships were migrated before enablement. See
+[ASYNC-VERIFICATION.md](ASYNC-VERIFICATION.md) for actual rollout, recovery and
+measurement evidence and remaining checks. The template still defaults
+`AsyncPostingEnabled=false` for a new controlled history cutover below.
 
 ## Acceptance and follow-time membership
 
@@ -195,14 +198,14 @@ rather than customer-managed KMS, visible alarms without notification actions,
 and the necessary region-restricted ListStreams wildcard resource. No template
 suppression hides these findings.
 
-Read-only official AWS MCP checks verified account 697589240884/us-east-1,
+Historical pre-rollout, read-only official AWS MCP checks verified account 697589240884/us-east-1,
 UPDATE_COMPLETE stack with 52 resources, fourteen deployed functions and account
 concurrency 10. The posting function was last modified December 2, code SHA-256
-`i/aqCI1Ag8l45DBgjbJ01qq8dvfK5uTlzf1ksswRzLU=`. No resources, code, capacity,
-policies, data, migrations, change sets or quotas were changed on AWS. Service
-pre-deployment validation and live IAM/runtime behavior remain deployment work.
+`i/aqCI1Ag8l45DBgjbJ01qq8dvfK5uTlzf1ksswRzLU=`. At that pre-rollout checkpoint no resources, code, capacity,
+policies, data, migrations, change sets or quotas had changed. The December 10
+rollout and scoped live verification are recorded separately in ASYNC-VERIFICATION.md.
 
-After review/merge, the remaining planned PRs are (1) the repeatable real 10k
-fixture and required presenter integration test, with async deployed-suite
-adaptation, then (2) reviewed deployment, measurements/tuning and passoff evidence.
-No additional architecture phase is a prerequisite.
+The repeatable fixture and required presenter integration suite merged in PR #23.
+The active rollout PR completes live measurements and reviewable evidence; owner
+interactive browser checks and final passoff review remain separate. No additional
+architecture phase is a prerequisite.

@@ -408,3 +408,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Record deployed posting CPU measurements, successful controlled after-logout recovery, restored triggers and scoped IAM simulation evidence.
 - Review: TODO
+
+## 2026-12-10: docs/ASYNC-RUNTIME.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Update the runtime guide to point to the deployed December 10 rollout and distinguish historical preflight observations from current state.
+- Review: TODO
