@@ -40,3 +40,18 @@ it.each([
 it("surfaces storage failures instead of counting a recipient as delivered", async () => {
   await expect(observeDelivery(["@one"], expected, async () => { throw new Error("denied"); }, performance.now())).rejects.toThrow("denied");
 });
+
+it("retains completed observations when another batch reaches its abort deadline", async () => {
+  let time = 0;
+  const aliases = Array.from({ length: 101 }, (_, index) => `@member-${index}`);
+  const result = await observeDelivery(aliases, expected, async batch => {
+    if (batch.length === 100) return batch.map(row);
+    time = 1001; throw Object.assign(new Error("deadline"), { name: "AbortError" });
+  }, 0, { now: () => time, timeoutMs: 1000 });
+  expect(result).toMatchObject({ complete: false, expected: 101, observed: 100 });
+});
+it("surfaces an abort before the observation deadline", async () => {
+  await expect(observeDelivery(["@one"], expected, async () => {
+    throw Object.assign(new Error("early abort"), { name: "AbortError" });
+  }, 0, { now: () => 1, timeoutMs: 1000 })).rejects.toThrow("early abort");
+});

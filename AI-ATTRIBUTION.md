@@ -438,3 +438,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Add an injected feed adapter that paces conservative per-item UTF-8 write-unit costs at 50 WCUs per worker, matching two consumers to the course 100-WCU ceiling, subtracts write time and preserves retries and feed reads.
 - Review: TODO
+
+## 2026-12-10: tweeter-web/scripts/load-fixture/ObserveDelivery.ts, tweeter-web/test/fixture/ObserveDelivery.test.ts, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Settle bounded observation reads and retain confirmed rows when a sibling read reaches the overall timeout, while still surfacing earlier aborts and permanent storage failures.
+- Review: TODO

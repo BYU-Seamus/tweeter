@@ -25,10 +25,15 @@ export async function observeDelivery(aliases: readonly string[], expected: Expe
     // Four concurrent BatchGet requests, at most 100 exact keys each.
     for (let offset = 0; offset < remaining.length && now() - started < timeoutMs; offset += 400) {
       const batches = Array.from({ length: Math.ceil(Math.min(400, remaining.length - offset) / 100) }, (_, index) => remaining.slice(offset + index * 100, offset + (index + 1) * 100));
-      const results = await Promise.all(batches.map(batch => read(batch, Math.max(1, timeoutMs - (now() - started)))));
+      const results = await Promise.allSettled(batches.map(batch => read(batch, Math.max(1, timeoutMs - (now() - started)))));
       for (let index = 0; index < results.length; index++) {
+        const result = results[index];
+        if (result.status === "rejected") {
+          if (now() - started >= timeoutMs && ["AbortError", "TimeoutError"].includes((result.reason as Error)?.name)) continue;
+          throw result.reason;
+        }
         const requested = new Set(batches[index]);
-        for (const row of results[index]) {
+        for (const row of result.value) {
           const status = row.status;
           if (!requested.delete(row.ownerAlias) || row.statusKey !== expected.id || status?.id !== expected.id ||
             status.post !== expected.post || status.timestamp !== expected.timestamp || !status.author ||
