@@ -473,3 +473,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Process ready chunks when peers are idle, preserving per-item pacing and bounded retries.
 - Review: TODO
+
+## 2026-12-10: Makefile, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Provide make m4b-tests for the real login, presenter post, notification and persisted story checks.
+- Review: TODO
