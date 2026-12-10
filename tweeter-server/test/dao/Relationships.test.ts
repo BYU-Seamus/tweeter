@@ -6,14 +6,21 @@ import { ConflictError, InvalidStorageInputError, StorageError } from "../../src
 
 describe("relationship storage", () => {
   const client = mock(DynamoDBDocumentClient);
-  const dao = new DynamoFollowDAO(instance(client), "follows", "users", "followers-index");
+  const dao = new DynamoFollowDAO(instance(client), "follows", "users", "followers-index", "stories");
   beforeEach(() => reset(client));
 
   it("changes the edge and both directional counts in one conditional transaction", async () => {
-    when(client.send(anything())).thenResolve({ $metadata: {} });
+    let count = 1, version = 7;
+    when(client.send(anything())).thenCall(async command => {
+      if (command instanceof GetCommand) return { $metadata: {}, Item: command.input.TableName === "users"
+        ? { followerCount: count, relationshipVersion: version, audienceHistoryReady: true }
+        : { followerAlias: "@a", followeeAlias: "@b", createdAt: 1, historyStartVersion: 8 } };
+      const delta = command.input.TransactItems[2].Update.ExpressionAttributeValues[":delta"];
+      count += delta; version++; return { $metadata: {} };
+    });
     await dao.follow({ followerAlias: "@a", followeeAlias: "@b", createdAt: 1 });
     const writes = (capture(client.send).last()[0] as TransactWriteCommand).input.TransactItems!;
-    expect(writes).toHaveLength(3);
+    expect(writes).toHaveLength(4);
     expect(writes[0].Put?.ConditionExpression).toBe("attribute_not_exists(followerAlias)");
     expect(writes[1].Update?.Key).toEqual({ alias: "@a" });
     expect(writes[1].Update?.ExpressionAttributeNames).toEqual({ "#count": "followeeCount" });
@@ -21,12 +28,14 @@ describe("relationship storage", () => {
     expect(writes[2].Update?.ExpressionAttributeNames).toEqual({ "#count": "followerCount", "#version": "relationshipVersion" });
     expect(writes[2].Update?.UpdateExpression).toContain("#version :one");
     expect(writes[2].Update?.ExpressionAttributeValues?.[":one"]).toBe(1);
-    expect(writes.slice(1).map(write => write.Update?.ConditionExpression)).toEqual(["attribute_exists(alias)", "attribute_exists(alias)"]);
+    expect(writes[1].Update?.ConditionExpression).toContain("attribute_exists(alias)");
+    expect(writes[2].Update?.ConditionExpression).toContain("attribute_exists(alias)");
+    expect(writes[3].Put?.Item?.startVersion).toBe(8);
     await dao.unfollow("@a", "@b");
     const removed = (capture(client.send).last()[0] as TransactWriteCommand).input.TransactItems!;
     expect(removed[0].Delete?.ConditionExpression).toBe("attribute_exists(followerAlias)");
     expect(removed[1].Update?.ConditionExpression).toContain("#count >= :one");
-    expect(removed[2].Update?.ConditionExpression).toContain("#count >= :one");
+    expect(removed[2].Update?.ConditionExpression).toContain("#count = :count");
     expect(removed[2].Update?.ExpressionAttributeValues?.[":delta"]).toBe(-1);
     expect(removed[2].Update?.UpdateExpression).toContain("#version :one");
     expect(removed[2].Update?.ExpressionAttributeValues?.[":one"]).toBe(1);
@@ -41,7 +50,12 @@ describe("relationship storage", () => {
     const cancelled = Object.assign(new Error("private detail"), {
       name: "TransactionCanceledException", CancellationReasons: [{ Code: "ConditionalCheckFailed" }]
     });
-    when(client.send(anything())).thenReject(cancelled);
+    when(client.send(anything())).thenCall(async command => {
+      if (command instanceof GetCommand) return { $metadata: {}, Item: command.input.TableName === "users"
+        ? { followerCount: 1, relationshipVersion: 7, audienceHistoryReady: true }
+        : { followerAlias: "@a", followeeAlias: "@b", createdAt: 1 } };
+      throw cancelled;
+    });
     await expect(dao.unfollow("@a", "@b")).rejects.toBeInstanceOf(ConflictError);
     cancelled.CancellationReasons = [{ Code: "ProvisionedThroughputExceeded" }];
     await expect(dao.unfollow("@a", "@b")).rejects.toBeInstanceOf(StorageError);

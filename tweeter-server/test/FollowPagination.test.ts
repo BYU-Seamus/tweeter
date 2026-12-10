@@ -21,7 +21,7 @@ describe("relationship pagination across the JSON boundary", () => {
       followeeAlias: direction === "followers" ? owner : alias, createdAt: 1 }));
     const key = (i: number) => ({ followerAlias: edges[i].followerAlias, followeeAlias: edges[i].followeeAlias });
     const client = mock(DynamoDBDocumentClient), factory = mock<DAOFactory>(), users = mock<UserDAO>(), authorization = mock<AuthorizationService>();
-    when(factory.follows()).thenReturn(new DynamoFollowDAO(instance(client), "follows", "users", "inverse-index"));
+    when(factory.follows()).thenReturn(new DynamoFollowDAO(instance(client), "follows", "users", "inverse-index", "stories"));
     when(factory.users()).thenReturn(instance(users));
     when(authorization.authorize(anything())).thenResolve("@viewer"); // Public relationship lists can belong to another user.
     when(users.get(anything())).thenCall(async alias => ({ profile: profile(alias), passwordHash: "never-public", followerCount: 0, followeeCount: 0 }));
