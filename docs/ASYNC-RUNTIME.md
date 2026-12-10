@@ -84,9 +84,12 @@ responses. Payloads contain identity only. Application logs record failure count
 not credentials, event bodies or private SDK messages. All work/DLQ queues use
 SSE-SQS and a TLS-only denial policy. Work queues/DLQs retain messages for 14 days;
 queues also have CloudFormation Retain policies. Source queues use maxReceiveCount
-10, visibility 360 seconds for the 60-second planner and 180 seconds for the
-30-second feed worker. Each SQS mapping caps concurrency at two and uses batch size
-one. Stream parallelization is one per shard; the sweep is scheduled once a minute.
+10, visibility 360 seconds for the 60-second planner and 270 seconds for the
+45-second feed worker. Planning uses two consumers and batch size one; feed
+delivery uses five consumers and five references sequentially per invocation, with
+partial failures and a remaining-time reserve. Each feed consumer paces at 20 WCUs/s
+using conservative per-item byte sizes, bounding demand at the 100-WCU course
+ceiling. Lower provisioned capacity still relies on DynamoDB retries. Stream parallelization is one per shard; the sweep is scheduled once a minute.
 
 The verified account Lambda concurrency quota is only **10**. No reserved worker
 allocations are made under this small account quota. SQS caps,

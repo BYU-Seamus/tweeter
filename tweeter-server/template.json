@@ -2854,7 +2854,7 @@
           "must": [
             "Use injected warm clients and reference-only messages.",
             "Leave failed work retryable/observable.",
-            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS mappings cap consumers at two each."
+            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS caps planner consumers at two and paced feed consumers at five."
           ]
         }
       },
@@ -2990,7 +2990,7 @@
           "must": [
             "Use injected warm clients and reference-only messages.",
             "Leave failed work retryable/observable.",
-            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS mappings cap consumers at two each."
+            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS caps planner consumers at two and paced feed consumers at five."
           ]
         }
       },
@@ -3113,7 +3113,7 @@
             "Use injected warm clients and reference-only messages.",
             "Leave failed work retryable/observable.",
             "ListStreams has no resource-level ARN support; its read-only Resource * allow is restricted to this region. Stream data reads use the exact stream ARN.",
-            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS mappings cap consumers at two each."
+            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS caps planner consumers at two and paced feed consumers at five."
           ]
         }
       },
@@ -3282,7 +3282,7 @@
           "must": [
             "Use injected warm clients and reference-only messages.",
             "Leave failed work retryable/observable.",
-            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS mappings cap consumers at two each."
+            "The verified account concurrency quota is 10; do not allocate reserved concurrency unless the account quota is raised first. SQS caps planner consumers at two and paced feed consumers at five."
           ]
         }
       },
