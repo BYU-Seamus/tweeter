@@ -1,32 +1,59 @@
-# Tweeter-Web
+# Tweeter
 
-Tweeter uses a persistent AWS development API for accounts, sessions, relationships,
-stories and precomputed feeds. See [current verification](docs/PERSISTENCE-VERIFICATION.md)
-for setup commands, repeatable demo data and the pending browser checklist, and
-[the handoff](DEVELOPMENT-HANDOFF.md) for PR/review state. API details are in
-[docs/api](docs/api/README.md).
-The scoped 10,000-follower setup command and rollout prerequisites are documented
-in [the load fixture runbook](docs/LOAD-FIXTURE.md).
+Tweeter is a full-stack social application built with React and TypeScript. It has a
+TypeScript API on AWS Lambda, with DynamoDB for accounts, sessions, relationships,
+stories, feeds, and posting state; S3 stores profile images; SQS handles background
+feed delivery.
 
-## Setting Up the Project
+Users can register, sign in, follow accounts, browse paginated follower/followee
+lists and timelines, and publish posts. Posting records the story and delivery intent
+first. Queue workers then plan and deliver feed updates with stable IDs and saved
+checkpoints, so retries can resume without duplicating feeds.
 
-1. cd into the project root folder
-1. Run 'npm install'
-1. cd into the tweeter-shared folder
-1. Run 'npm install'
-1. Run 'npm run build'
-1. cd into the tweeter-web folder
-1. Run 'npm install'
-1. Run 'npm run build'
+## Run the web app
 
-**Note:** VS Code seems to have a bug. After doing this, you should be able to run the project but code editors report that they can't see the 'tweeter-shared' module. Restarting VS Code fixes the problem. You will likely need to restart VS Code every time you compile or build the 'tweeter-shared' module.
+The web client runs locally and uses the development API. Install the workspace
+dependencies and build the shared package:
 
-**Note:** If you are using Windows, make sure to use a Git Bash terminal instead of Windows Powershell. Otherwise, the scripts won't run properly in tweeter-shared and it will cause errors when building tweeter-web.
+```sh
+npm ci
+npm run build --workspace tweeter-shared
+```
 
-## Rebuilding the Project
+Copy `tweeter-web/.env.example` to `tweeter-web/.env.local`. Set `VITE_API_URL` to
+the API Gateway base URL you want to use, then start the client:
 
-Rebuild either module of the project (tweeter-shared or tweeter-web) by running 'npm run build' after making any code or configuration changes in the module. The 'tweeter-web' module is dependent on 'tweeter-shared', so if you change 'tweeter-shared' you will also need to rebuild 'tweeter-web'. After rebuilding 'tweeter-shared' you will likely need to restart VS Code (see note above under 'Setting Up the Project').
+```sh
+npm run start --workspace tweeter-web
+```
 
-## Running the Project
+The default development API URL is also set in the root `Makefile`; `make start`
+builds all three workspaces and starts Vite with that URL. The client needs no AWS
+credentials. Do not put AWS keys in frontend environment files.
 
-Run the project by running 'npm start' from within the 'tweeter-web' folder.
+## Build and check
+
+```sh
+npm run build --workspace tweeter-shared
+npm run build --workspace tweeter-server
+npm run build --workspace tweeter-web
+npm test --workspace tweeter-server
+npm test --workspace tweeter-web -- --runInBand
+```
+
+The server tests use local fakes and mocks; they do not need AWS credentials. The
+web integration tests have separate setup and may call a deployed API. See
+[verification notes](docs/ASYNC-VERIFICATION.md) for the latest recorded runtime
+checks and their limits.
+
+## Project docs
+
+- [Architecture and runtime](docs/ASYNC-RUNTIME.md)
+- [Rollout and live verification](docs/ASYNC-VERIFICATION.md)
+- [Local and deployed verification commands](docs/LOAD-FIXTURE.md)
+- [API reference](docs/api/README.md)
+- [AWS storage and data model](docs/PERSISTENCE-STORAGE.md)
+- [Account and session behavior](docs/ACCOUNTS-AND-SESSIONS.md)
+- [Follow behavior](docs/PERSISTENT-FOLLOWS.md)
+- [Stories, feeds, and posting](docs/PERSISTENT-TIMELINES.md)
+- [Development handoff and review status](DEVELOPMENT-HANDOFF.md)
