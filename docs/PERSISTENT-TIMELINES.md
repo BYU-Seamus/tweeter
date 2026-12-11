@@ -6,6 +6,16 @@ the persistence PR 4 implementation record. The subsequent November 30 deploymen
 and live evidence are in [PERSISTENCE-VERIFICATION.md](PERSISTENCE-VERIFICATION.md).
 Browser verification remains pending; the checks below retain their PR 4 scope.
 
+## Current posting runtime
+
+The posting protocol described below is the original synchronous fanout design.
+The deployed runtime now accepts posts against versioned follower history and
+delivers feeds through two SQS queues, with an outbox, immutable chunks, and saved
+checkpoints. Use [the current runtime guide](ASYNC-RUNTIME.md) for current behavior
+and rollout instructions, and [the latest verification record](ASYNC-VERIFICATION.md)
+for deployment and measurement results. The sections below remain useful as the
+historical timeline implementation record.
+
 ## Identity, authorization, and pagination
 
 Posts use the authenticated session owner, the stored public profile, server time,

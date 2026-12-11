@@ -478,3 +478,8 @@ Note from project owner: I worked through a detailed plan with OpenAI Codex and 
 - Tool: OpenAI Codex
 - Task: Provide make m4b-tests for the real login, presenter post, notification and persisted story checks.
 - Review: This gives us one command for the required real presenter integration test. I ran it; the test passed against the deployed API and verified the success notification and persisted story.
+
+## 2026-12-11: README.md, docs/README.md, docs/PERSISTENT-TIMELINES.md, tweeter-server/README.md, AI-ATTRIBUTION.md
+- Tool: OpenAI Codex
+- Task: Refresh the project and server READMEs with current setup and async posting behavior, add a documentation index, and mark the timeline implementation notes as historical against the deployed runtime.
+- Review: TODO
