@@ -87,9 +87,10 @@ queues also have CloudFormation Retain policies. Source queues use maxReceiveCou
 10, visibility 360 seconds for the 60-second planner and 270 seconds for the
 45-second feed worker. Planning uses two consumers and batch size one; feed
 delivery uses five consumers and five references sequentially per invocation, with
-partial failures and a remaining-time reserve. Each feed consumer paces at 20 WCUs/s
-using conservative per-item byte sizes, bounding demand at the 100-WCU course
-ceiling. Lower provisioned capacity still relies on DynamoDB retries. Stream parallelization is one per shard; the sweep is scheduled once a minute.
+partial failures and a remaining-time reserve. For history-mode posts the planner schedules each chunk against the accepted post time,
+allowing one second per 100 recipients. SQS message delays implement that schedule.
+Each active consumer can write up to 100 units per second, using conservative
+per-item byte sizes. The feed table is provisioned at 100 WCUs for passoff. Lower provisioned capacity still relies on DynamoDB retries. Stream parallelization is one per shard; the sweep is scheduled once a minute.
 
 The verified account Lambda concurrency quota is only **10**. No reserved worker
 allocations are made under this small account quota. SQS caps,

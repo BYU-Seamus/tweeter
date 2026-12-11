@@ -62,8 +62,8 @@ stateful resource changes. The stack is **UPDATE_COMPLETE**.
 All **30 real integration tests / three suites pass against the enabled runtime**,
 including the actual presenter/notification/story path, every scoped follower's
 exact feed DTOs, retries, private-feed denial, follow/unfollow semantics and CORS.
-Current offline checks: **558 server / 32 suites**, **94 web / ten suites**,
-**31 fixture / five suites** pass; all builds and script types pass. No browser
+Current offline checks: **566 server / 33 suites**, **94 web / ten suites**,
+**33 fixture / five suites** pass; all builds and script types pass. No browser
 surface is enabled (`apps:[]`, `browsers:[]`); creating an in-app browser reports
 `Browser is not available: iab`. Interactive browser checks remain owner work.
 
@@ -90,7 +90,7 @@ reconciled safely. Setup permits at most eight member operations only with verif
 empty work queues/DLQs and no concurrent load posting; defaults remain sequential.
 
 Users, sessions, follows and FolloweeIndex are temporarily **100 RCU/100 WCU**;
-stories are **100 RCU/100 WCU** and feeds **1000 RCU/100 WCU**. The feed read increase
+stories are **100 RCU/100 WCU** and feeds initially **1000 RCU/100 WCU**, then **10000 RCU/100 WCU**. The feed read increase
 is solely for the all-recipient observer; feed writes remain capped at 100. Original
 values were one for every table/index. Login and registration are temporarily
 **2048 MiB**, originally 256. Restore authentication memory and temporary capacity
@@ -185,10 +185,87 @@ The corrected bundle SHA-256 is
 `800fcef3ea601e76e0771c3b39a30f18d7f94470988ef2176dafd5dee3cfa9e0`.
 Reviewed change set `feed-throttle-retry-20261210` updates eighteen function bundles
 and dependent API/recovery references; no table, bucket or queue changes/replacements.
-Corrected sustained measurements remain pending until deployment completes.
+The change set reached UPDATE_COMPLETE and all eighteen functions were read back
+Active/Successful on base64 code hash `gA/O8+pgHnbgdxw7OaMPGNf5RHCYjvIXba/V3uPPqeA=`.
+All thirty live integration tests / three suites pass again against this correction.
 
-## Still pending
+The first corrected sustained run observed every row in **101.148s** with a **128ms**
+acknowledgement and **587ms** slowest sampled page. The next accepted request,
+`ddfbe143-f805-42c7-b879-5b0b511c5255`, lost its observation when the local exact-row
+reader exhausted 1000 RCUs and its SDK retries. It has **no complete timed delivery
+result** and is not counted as a pass. All 10k exact rows were verified later at
+22:52:04.733 UTC, without inferring a completion latency from that later check.
+Temporary observation reads increased to 10000 RCUs; write capacity stayed 100.
+The harness now checkpoints accepted identity/acknowledgement before observation,
+so a later observer failure leaves explicit incomplete evidence. Completed reports
+alone establish delivery and target results.
 
-Run corrected warm/sustained measurements, inspect worker/queue/throttle evidence
-and restore temporary capacity/memory. Interactive browser checks remain pending
-because no browser surface is available.
+## Pacing correction after the repeated stress failure
+
+The retry-only bundle's request `fc697f1a-e5db-4045-9f98-308c50c39796` also failed
+to establish timely delivery. A worker ran **26.028s**, then returned one unfinished
+queue record when its remaining invocation budget was exhausted. Observation hit
+its 180s deadline; the accepted-post checkpoint retains its 125ms acknowledgement,
+but there is no complete timed delivery result. Every exact row was verified later
+at **23:02:03.865 UTC**; that is recovery evidence, not a latency pass.
+
+An injected `PacedFeedDAO` now caps each of the two consumers at **50 WCUs/s**, using
+conservative UTF-8 per-item sizes rounded separately to whole WCUs. It subtracts
+actual write time from its delay, preserves returned/fully-throttled retry handling
+and leaves API feed reads unchanged. Two consumers therefore share the course's
+100-WCU ceiling instead of consuming burst credit and then aggressively throttling.
+Lower provisioned capacity still relies on DynamoDB retries; the 10k performance
+condition is explicitly 100 feed WCUs. Size, duplicate, elapsed-time, failure and
+consumer-cap regressions pass. Offline totals are **566 server / 33 suites** and
+**33 fixture / five suites**, with script types passing. At its deadline the observer
+now settles bounded reads and preserves already confirmed rows in an incomplete
+report instead of losing that partial evidence to AbortError.
+
+Reviewed `pace-feed-workers-20261210` reached UPDATE_COMPLETE with no stateful
+changes. All eighteen functions are Active/Successful on bundle SHA-256
+`3c9cdc3357066279bf18fa1ed7435dea8c74621b7307f06b2356ed5713c032d2`
+(base64 `PJzcM1cGYnm/GPoe10Nd6ox0YhtzB/BrI1btVxPAMtI=`).
+Pacing with batch size one eliminated retryable worker failures but still missed
+the target: all-row observations were **167.667s / 174.091s**. Every row arrived;
+these are failed latency targets. For the first run, logs show 100 successful feed
+invocations totaling **204.974s** of execution across a **163.372s** wall interval,
+with no partial failures. The planner completed in 10.174s. Gaps between individual
+SQS invocations prevented the two workers from sustaining the configured rate.
+
+Change set `batch-paced-feed-work-20261210` updates only feed mapping batch size
+**1 -> 10** and a generated API body reference, with no replacement or bundle change.
+References are processed sequentially with per-record partial failures. Ten
+single-WCU, 100-recipient chunks require about 20s of pacing, below the 30s timeout
+and its 5s reserve. The regression ties batch size, two-consumer limit and timeout
+reserve together. SAM lint and fresh scoped Guard results remain **18 pass / 10 fail /
+14 skip** with the same documented exceptions, not a compliance pass. The stack is
+UPDATE_COMPLETE and the mapping is Enabled, batch size 10, maximum concurrency 2.
+Both batched runs delivered all rows in 136.469s and 127.347s. Five consumers paced at 20 units each then took 166.815s and 162.375s. All four missed the 120s target. The next release schedules SQS publication against the accepted post time at one chunk per second and lets each active consumer use the available write budget.
+
+## Remaining passoff work
+
+The scheduled-feed measurements and end-to-end presenter test are complete; see
+the results below. Restore temporary read/write capacity and authentication memory
+after any remaining passoff checks to limit cost. Interactive browser checks remain
+owner work because no browser surface is available here.
+
+## Updated scheduled-feed measurements — December 10, 2026
+
+After deploying the accepted-time chunk scheduling and feed-consumer capacity
+corrections, three successive live runs against scope `async-20261210` each began
+with both work queues empty and completed exact-key observation for all 10,000
+followers. Feed-table capacity was **100 WCUs** for every run. Results:
+
+| Run | Request ID | Post acknowledgement | All 10,000 feeds observed | Slowest sampled feed page |
+| --- | --- | ---: | ---: | ---: |
+| 1 | `63cf1377-b9d9-4ac0-be11-23fa039f0a48` | 250.7 ms | 100.599 s | 575.3 ms |
+| 2 | `5eb44353-0a42-473c-bf09-1eb441da947d` | 296.3 ms | 101.158 s | 312.2 ms |
+| 3 | `e9d600b4-4859-4466-9e32-73c52544ad33` | 182.3 ms | 100.964 s | 315.2 ms |
+
+All three runs met the measured targets: acknowledgement under one second,
+complete delivery within 120 seconds, feed pages under one second, and no more
+than 100 feed-table WCUs. The observer used 10,000 feed-table RCUs to verify all
+recipients; this read-capacity increase is temporary. Reports are in the private
+local directory `/tmp/tweeter-measure-async-20261210/`. Earlier failed runs remain
+historical evidence for the prior runtime; these three measurements verify the
+updated deployed runtime.
